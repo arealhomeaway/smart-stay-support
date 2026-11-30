@@ -177,11 +177,13 @@ export function OnboardingBreezewaySection({
   // Help #74: pre-pick the template whose name matches the Task, once, before anyone chooses.
   const [autoPicked, setAutoPicked] = useState(false);
   useEffect(() => {
-    if (autoPicked || templateId !== null || !templates.data) return;
+    if (autoPicked || templateId !== null || !templates.data || !state.data) return;
     setAutoPicked(true);
-    const m = matchBreezewayTemplate(defaultTitle, templates.data.templates ?? []);
+    // Help #33: the plan step's template first, then a name match.
+    const list = templates.data.templates ?? [];
+    const m = list.find((t) => t.id === state.data!.stepTemplateId) ?? matchBreezewayTemplate(defaultTitle, list);
     if (m) chooseTemplate(String(m.id));
-  }, [autoPicked, templateId, templates.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [autoPicked, templateId, templates.data, state.data]); // eslint-disable-line react-hooks/exhaustive-deps
   if (state.isLoading) return <p className="text-sm text-muted-foreground">Loading Breezeway details…</p>;
   if (state.error) return <p className="text-sm text-destructive">{(state.error as Error).message}</p>;
   const data = state.data!;
@@ -223,6 +225,9 @@ export function OnboardingBreezewaySection({
           {data.mirror ? (
             <>
               <p className="text-muted-foreground">Breezeway number {linkedId} · Status: {workOrderStatusLabel(data.mirror.stage, data.mirror.status, data.mirror.scheduled_date)}</p>
+              {/finish|complete|closed/i.test(`${data.mirror.status ?? ""} ${data.mirror.stage ?? ""}`) ? (
+                <p className="font-medium">Breezeway marked this finished. Check the work at the home before you count it as ready.</p>
+              ) : null}
               {data.reopenReason ? <p className="font-medium text-late">Reopened: {data.reopenReason}</p> : null}
               {data.instructionsError ? <p className="text-late">The instructions did not reach Breezeway: {data.instructionsError} Add them in Breezeway.</p> : null}
               <div className="space-y-1">

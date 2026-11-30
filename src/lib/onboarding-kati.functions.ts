@@ -82,6 +82,8 @@ export type OnboardingBreezewayState = {
   people: { id: number; name: string }[];
   history: number;
   sendSwitchOn: boolean;
+  /** Help #33: the Breezeway template set on the plan step this Task came from, if any. */
+  stepTemplateId: number | null;
   home: { eligible: boolean; reason: string | null } | null;
   /** Why the Task reopened from its Breezeway work order, if it did. */
   reopenReason: string | null;
@@ -97,7 +99,7 @@ export const onboardingBreezewayStateFn = createServerFn({ method: "POST" })
   .handler(async ({ context, data }): Promise<OnboardingBreezewayState> => {
     const db = context.supabase as unknown as Loose;
     const [task, link, outbound, people, flag, history] = await Promise.all([
-      db.from("onboarding_tasks").select("id, title, property_id").eq("id", data.taskId).maybeSingle(),
+      db.from("onboarding_tasks").select("id, title, property_id, template_task_id").eq("id", data.taskId).maybeSingle(),
       db.from("onboarding_task_breezeway_links").select("*").eq("task_id", data.taskId).maybeSingle(),
       db.from("breezeway_outbound_tasks").select("breezeway_task_id, status, created_at")
         .eq("onboarding_task_id", data.taskId).order("created_at", { ascending: false }).limit(1),
@@ -150,6 +152,12 @@ export const onboardingBreezewayStateFn = createServerFn({ method: "POST" })
       }
     }
     const sendSwitchOn = flag.data?.enabled === true;
+    let stepTemplateId: number | null = null;
+    if (task.data.template_task_id) {
+      const st = await db.from("onboarding_template_tasks").select("breezeway_template_id").eq("id", task.data.template_task_id).maybeSingle();
+      const n = Number(String(st.data?.breezeway_template_id ?? "").trim());
+      stepTemplateId = !st.error && Number.isInteger(n) && n > 0 ? n : null;
+    }
     // The home check only matters once the switch is on; it is never asked otherwise.
     let home: OnboardingBreezewayState["home"] = null;
     if (sendSwitchOn) {
@@ -168,6 +176,7 @@ export const onboardingBreezewayStateFn = createServerFn({ method: "POST" })
         .map((p) => ({ id: Number(p.breezeway_person_id), name: [p.first_name, p.last_name].filter(Boolean).join(" ").trim() || `Person ${p.breezeway_person_id}` })),
       history: history.count ?? 0,
       sendSwitchOn,
+      stepTemplateId,
       home,
       instructions,
       ...(await workOrderExtras(db, data.taskId)),

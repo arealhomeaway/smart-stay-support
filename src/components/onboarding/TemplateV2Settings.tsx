@@ -4,7 +4,10 @@
  * handoff-blocking / active / module / due-date offset, Active Owner
  * Opportunity content, and publishing an immutable version.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { SearchablePicker } from "@/components/SearchablePicker";
+import { onboardingBreezewayTemplatesFn } from "@/lib/onboarding-kati.functions";
+import { breezewayTemplateOptions } from "@/lib/searchable-picker";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -146,6 +149,14 @@ function StepDialog({ step, onClose, onSave, onRemove, saving, fileSources, stag
   const [detail, setDetail] = useState(step.detail ?? "");
   const [useBreezeway, setUseBreezeway] = useState(Boolean(step.breezeway_template_id));
   const [bzTemplate, setBzTemplate] = useState(step.breezeway_template_id ?? "");
+  const bzTemplatesFn = useServerFn(onboardingBreezewayTemplatesFn);
+  const bzTemplates = useQuery({ queryKey: ["onboarding-breezeway-templates"], queryFn: () => bzTemplatesFn(), staleTime: 10 * 60_000 });
+  const bzOptions = useMemo(() => {
+    const opts = breezewayTemplateOptions(bzTemplates.data?.templates ?? []);
+    const saved = bzTemplate.trim();
+    const extra = saved && !opts.some((o) => o.value === saved) ? [{ value: saved, label: `Template ${saved}` }] : [];
+    return [{ value: "none", label: "No template" }, ...extra, ...opts];
+  }, [bzTemplates.data, bzTemplate]);
   const [role, setRole] = useState(step.functional_role ?? "none");
   const [required, setRequired] = useState(step.is_required);
   const lockHandoff = handoffLocked(step);
@@ -255,8 +266,17 @@ function StepDialog({ step, onClose, onSave, onRemove, saving, fileSources, stag
           </label>
           {useBreezeway ? (
             <div className="space-y-1">
-              <Label htmlFor="bz">Breezeway template ID</Label>
-              <Input id="bz" value={bzTemplate} onChange={(e) => setBzTemplate(e.target.value)} />
+              <Label htmlFor="bz">Breezeway template</Label>
+              <SearchablePicker
+                id="bz"
+                label="Breezeway template"
+                value={bzTemplate.trim() || null}
+                options={bzOptions}
+                onChange={(v) => setBzTemplate(v === "none" ? "" : v)}
+                placeholder="No template"
+                searchPlaceholder="Type part of the template name"
+                loading={bzTemplates.isLoading}
+              />
               <p className="text-xs text-muted-foreground">Saving never creates a Breezeway task. Staff still send it deliberately from the Task.</p>
             </div>
           ) : null}
