@@ -188,7 +188,8 @@ export function checkAnswersProblem(kind: LiveCheck, a: CheckAnswers): string | 
   if (kind === "guest_review" && a.outcome !== "not_applicable") {
     if (!(a.replyText ?? "").trim()) return "Paste what we replied.";
     if (!a.postedOn || !POST_PLACES.some((p) => p.value === a.postedOn)) return "Choose where you posted it.";
-    if (!a.repeatIssue || !REPEAT_OPTIONS.some((r) => r.value === a.repeatIssue)) return "Answer whether this is a repeat issue at this home.";
+    // Optional (Help #85): a 5-star review with no issue has nothing to call repeat. Only a given answer must be valid.
+    if (a.repeatIssue && !REPEAT_OPTIONS.some((r) => r.value === a.repeatIssue)) return "Answer whether this is a repeat issue at this home.";
   }
   if (a.outcome === "needs_follow_up") {
     if (!(a.issue ?? "").trim()) return "Say what needs fixing.";
@@ -348,7 +349,7 @@ export const PANEL_COPY = {
   replyLabel: "What we replied",
   postedLabel: "Where did you post it?",
   postedHelp: "Post your reply on Airbnb or in OwnerRez first, then paste it here so we have a record.",
-  repeatLabel: "Is this a repeat issue at this home?",
+  repeatLabel: "Is this a repeat issue at this home? (optional)",
   notesLabel: "Notes (optional)",
   save: "Save this check",
   saved: "Saved. Thank you for taking care of it.",

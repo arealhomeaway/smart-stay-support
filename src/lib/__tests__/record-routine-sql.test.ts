@@ -117,6 +117,18 @@ describe("pending record_routine_check SQL", () => {
     expect(row.answers.posted_on).toBe("airbnb");
   });
 
+  it("practice: docs/pending/quick-fixes-nov30 makes the repeat answer optional, and its undo restores it", async () => {
+    await asUser(STAFF);
+    const Q = "docs/pending/quick-fixes-nov30";
+    await db.exec(readFileSync(`${Q}/apply_record_routine_check.sql`, "utf8"));
+    const r = { kind: "guest_review", feedback_id: REVIEW, property_id: HOME, title: "Review", outcome: "looks_good" };
+    const ok = await save({ ...r, event_key: "review:fivestar", answers: { reply_text: "Thanks", posted_on: "airbnb" } });
+    expect(ok.routine_id).toBeTruthy();
+    await expect(save({ ...r, event_key: "review:bad", answers: { reply_text: "Thanks", posted_on: "airbnb", repeat_issue: "maybe" } })).rejects.toThrow(/repeat issue/);
+    await db.exec(readFileSync(`${Q}/undo_record_routine_check.sql`, "utf8"));
+    await expect(save({ ...r, event_key: "review:after-undo", answers: { reply_text: "Thanks", posted_on: "airbnb" } })).rejects.toThrow(/repeat issue/);
+  });
+
   it("no issue found opens no ticket", async () => {
     await asUser(STAFF);
     const before = await count("SELECT count(*) n FROM public.tickets");

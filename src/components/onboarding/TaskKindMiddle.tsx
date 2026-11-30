@@ -101,7 +101,7 @@ export function TaskKindMiddle({
   if (kind === "upload_files") {
     return (
       <p className="rounded-lg border border-border p-4 text-sm text-muted-foreground">
-        Upload the files above. They show on later steps that list this step under Show files from.
+        Add files above if you have them (optional). They show on later steps that list this step under Show files from.
       </p>
     );
   }

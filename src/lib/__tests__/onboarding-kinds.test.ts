@@ -25,9 +25,9 @@ describe("each kind's main button and completion rule", () => {
     expect(completionBlock("fill_in", { missingFields: ["Closing date"] })).toBe("Fill in Closing date.");
     expect(completionBlock("fill_in", { missingFields: [] })).toBeNull();
   });
-  it("Upload files: at least one file", () => {
+  it("Upload files: files are optional (Help #65, #69, #76, #80)", () => {
     expect(mainButtonLabel("upload_files")).toBe("Complete");
-    expect(completionBlock("upload_files", { fileCount: 0 })).toBe("Upload at least one file.");
+    expect(completionBlock("upload_files", { fileCount: 0 })).toBeNull();
     expect(completionBlock("upload_files", { fileCount: 1 })).toBeNull();
   });
   it("Work order: no button; it follows Breezeway", () => {

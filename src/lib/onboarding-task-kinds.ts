@@ -190,7 +190,8 @@ export function completionBlock(kind: TaskKindCode, s: CompletionState): string 
     case "fill_in":
       return (s.missingFields ?? []).length ? `Fill in ${s.missingFields!.join(", ")}.` : null;
     case "upload_files":
-      return (s.fileCount ?? 0) > 0 ? null : "Upload at least one file.";
+      // Nov 30 (Help #65, #69, #76, #80): files are optional; receipts and orders are tracked elsewhere.
+      return null;
     case "work_order":
       return s.workOrderSent ? null : "Completes by itself when Breezeway marks the job done.";
     case "send_to_owner":

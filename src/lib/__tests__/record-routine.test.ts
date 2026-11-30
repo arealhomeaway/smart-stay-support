@@ -134,9 +134,8 @@ describe("guest review reply fields", () => {
   it("needs the reply, where it was posted and the repeat answer", () => {
     expect(checkAnswersProblem("guest_review", base)).toBe("Paste what we replied.");
     expect(checkAnswersProblem("guest_review", { ...base, replyText: "Thank you" })).toBe("Choose where you posted it.");
-    expect(checkAnswersProblem("guest_review", { ...base, replyText: "Thank you", postedOn: "airbnb" })).toBe(
-      "Answer whether this is a repeat issue at this home.",
-    );
+    // Help #85: the repeat answer is optional.
+    expect(checkAnswersProblem("guest_review", { ...base, replyText: "Thank you", postedOn: "airbnb" })).toBeNull();
     expect(
       checkAnswersProblem("guest_review", { ...base, replyText: "Thank you", postedOn: "airbnb", repeatIssue: "no" }),
     ).toBeNull();
