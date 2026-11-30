@@ -6,6 +6,7 @@
  * lists that row's Tasks in every stage; no plan Task is hidden by its date, stage or kind.
  * Selection reuses the plan catch-up bar; the rules live in src/lib/onboarding-home-page.ts.
  */
+import { groupWorkOrders } from "@/lib/onboarding-breezeway";
 import { useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -135,6 +136,8 @@ export function TasksTab(p: {
   };
   const dueOn = dueSel.length > 0;
   const dueCount = dueCounts(inScope, p.today);
+  // Help #75: open draft work orders in this view, grouped by type for review.
+  const draftGroups = groupWorkOrders(inScope.filter((t) => t.task_kind === "work_order" && t.status !== "complete" && t.status !== "skipped"));
   const lists = stageLists(p.tasks, { stage: p.stage, today: p.today, tag: p.tag, viewerId: p.viewerId, pmId: p.pmId, due: dueSel });
   const late = allLate ? lateEverywhere(p.tasks, { today: p.today, tag: p.tag, viewerId: p.viewerId, pmId: p.pmId }) : [];
   // Nov 23: the same search as My Tasks (text, type, role and tag), the Whose Task tag included.
@@ -437,6 +440,19 @@ export function TasksTab(p: {
             </div>
             </>
             )}
+            {draftGroups.length > 0 ? (
+              <details className="surface overflow-hidden">
+                <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-medium">Draft work orders by type ({draftGroups.reduce((n, g) => n + g.tasks.length, 0)})</summary>
+                <div className="border-t border-border">
+                  {draftGroups.map((g) => (
+                    <div key={g.group}>
+                      <p className="border-b border-border bg-muted/30 px-3 py-2 text-xs font-semibold tracking-wide text-muted-foreground">{g.group.toUpperCase()} · {g.tasks.length}</p>
+                      <ul className="divide-y divide-border">{g.tasks.map((t) => row(t))}</ul>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            ) : null}
             {lists.done.length > 0 ? (
               <details className="surface overflow-hidden">
                 <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm text-muted-foreground">Done ({lists.done.length})</summary>

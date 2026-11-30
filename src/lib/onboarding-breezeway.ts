@@ -132,3 +132,68 @@ function firstSentence(text: string | null | undefined): string {
   const m = body.match(/^(.+?[.!?])(\s|$)/);
   return (m ? m[1]! : body).trim();
 }
+
+/** Help #74: the Breezeway template whose name matches the Task title, or null when none clearly does. */
+export function matchBreezewayTemplate<T extends { id: number; name: string }>(taskTitle: string | null | undefined, templates: readonly T[]): T | null {
+  const norm = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, " ").trim();
+  const title = norm(stripWorkOrderPrefix(taskTitle ?? ""));
+  if (title.length < 3) return null;
+  const named = templates.map((t) => ({ t, n: norm(t.name) })).filter((x) => x.n.length >= 3);
+  const exact = named.filter((x) => x.n === title);
+  if (exact.length === 1) return exact[0]!.t;
+  if (exact.length > 1) return null;
+  const contained = named.filter((x) => title.includes(x.n) || x.n.includes(title));
+  if (!contained.length) return null;
+  contained.sort((a, b) => b.n.length - a.n.length);
+  if (contained.length > 1 && contained[0]!.n.length === contained[1]!.n.length) return null;
+  return contained[0]!.t;
+}
+
+/** Help #75: draft work order groups, in the order the Project Manager reviews them. */
+export const WORK_ORDER_GROUPS = [
+  "Internet and Wi-Fi",
+  "Security and access",
+  "Inspections and repairs",
+  "Safety and maintenance",
+  "Deliveries and furniture",
+  "Essentials and supplies",
+  "Installation and staging",
+  "Linens and beds",
+  "Property documentation",
+  "Exterior care",
+  "Cleaning and removal",
+  "Final inspection and photography",
+  "Other work orders",
+] as const;
+export type WorkOrderGroup = (typeof WORK_ORDER_GROUPS)[number];
+
+const GROUP_RULES: [WorkOrderGroup, RegExp][] = [
+  ["Final inspection and photography", /final inspection|photographer/],
+  ["Property documentation", /photos? of|take photos|manufacturer|labels?\b/],
+  ["Internet and Wi-Fi", /internet|wi ?fi/],
+  ["Security and access", /\blocks?\b|lockbox|keypad|\bring\b|camera|surveillance|door keys?|security/],
+  ["Safety and maintenance", /carbon monoxide|smoke|air filter|detector/],
+  ["Inspections and repairs", /inspection|repair|carpet|paint/],
+  ["Deliveries and furniture", /deliver|furniture|appliance|assemble/],
+  ["Essentials and supplies", /essentials|supply|supplies|dishware/],
+  ["Installation and staging", /curtain|tv mount|roku|remote|\bstage|staging|decor|décor/],
+  ["Linens and beds", /linen|\bbeds?\b/],
+  ["Exterior care", /lawn|landscap|yard|exterior/],
+  ["Cleaning and removal", /clean|trash|dispose|disposal|transport|removal/],
+];
+
+export function workOrderGroup(title: string | null | undefined): WorkOrderGroup {
+  const t = stripWorkOrderPrefix(title ?? "").toLowerCase();
+  for (const [g, re] of GROUP_RULES) if (re.test(t)) return g;
+  return "Other work orders";
+}
+
+/** Groups in fixed order; empty groups left out. */
+export function groupWorkOrders<T extends { title: string | null }>(tasks: readonly T[]): { group: WorkOrderGroup; tasks: T[] }[] {
+  const by = new Map<WorkOrderGroup, T[]>();
+  for (const t of tasks) {
+    const g = workOrderGroup(t.title);
+    by.set(g, [...(by.get(g) ?? []), t]);
+  }
+  return WORK_ORDER_GROUPS.filter((g) => by.has(g)).map((g) => ({ group: g, tasks: by.get(g)! }));
+}

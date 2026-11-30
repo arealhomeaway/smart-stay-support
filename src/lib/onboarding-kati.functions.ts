@@ -223,8 +223,8 @@ export const sendOnboardingWorkOrderFn = createServerFn({ method: "POST" })
     z
       .object({
         taskId: z.string().uuid(),
-        /** B2: the Breezeway template is required; the title comes from the Task, the instructions from the template. */
-        templateId: z.number().int().positive(),
+        /** Help #73: the Breezeway template is optional; without one the title and instructions box are sent as written. */
+        templateId: z.number().int().positive().nullable().default(null),
         priority: z.enum(["low", "normal", "high", "urgent", "watch"]).default("normal"),
         title: z.string().trim().min(3).max(200).optional(),
         description: z.string().trim().max(4000).nullable().optional(),

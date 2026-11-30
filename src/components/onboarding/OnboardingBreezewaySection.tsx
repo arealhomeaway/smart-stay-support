@@ -32,6 +32,7 @@ import {
   nextBreezewayTitle,
   parseBreezewayRef,
   sendToBreezewayRefusal,
+  matchBreezewayTemplate,
 } from "@/lib/onboarding-breezeway";
 import { Textarea } from "@/components/ui/textarea";
 import { useTemplateInstructions } from "@/components/onboarding/useTemplateInstructions";
@@ -134,7 +135,7 @@ export function OnboardingBreezewaySection({
       return sendFn({
         data: {
           taskId,
-          templateId: Number(templateId),
+          templateId: templateId ? Number(templateId) : null,
           priority: priority as (typeof PRIORITIES)[number]["code"],
           title: title.trim(),
           description: description.trim() || null,
@@ -173,6 +174,14 @@ export function OnboardingBreezewaySection({
     );
     setTemplateId(id);
   };
+  // Help #74: pre-pick the template whose name matches the Task, once, before anyone chooses.
+  const [autoPicked, setAutoPicked] = useState(false);
+  useEffect(() => {
+    if (autoPicked || templateId !== null || !templates.data) return;
+    setAutoPicked(true);
+    const m = matchBreezewayTemplate(defaultTitle, templates.data.templates ?? []);
+    if (m) chooseTemplate(String(m.id));
+  }, [autoPicked, templateId, templates.data]); // eslint-disable-line react-hooks/exhaustive-deps
   if (state.isLoading) return <p className="text-sm text-muted-foreground">Loading Breezeway details…</p>;
   if (state.error) return <p className="text-sm text-destructive">{(state.error as Error).message}</p>;
   const data = state.data!;
@@ -186,7 +195,6 @@ export function OnboardingBreezewaySection({
       tentativeDate: date || null,
       alreadyLinked: Boolean(linkedId),
     }) ??
-    (!templateId ? "Choose a Breezeway template." : null) ??
     (instructions.loading ? "Loading the template's instructions." : null) ??
     (title.trim().length < 3 ? "Give the work order a title." : null);
   const dirty =
@@ -268,7 +276,7 @@ export function OnboardingBreezewaySection({
               value={templateId}
               options={templateOptions}
               onChange={chooseTemplate}
-              placeholder="Choose a template"
+              placeholder="No template"
               searchPlaceholder="Type part of the template name"
               loading={templates.isLoading}
               disabled={disabled}
