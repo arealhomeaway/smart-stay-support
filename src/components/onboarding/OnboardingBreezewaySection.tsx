@@ -293,6 +293,11 @@ export function OnboardingBreezewaySection({
           <Input id={`bz-date-${taskId}`} type="date" className="min-h-11" value={date} disabled={disabled}
             onChange={(e) => setDate(e.target.value)} />
         </div>
+        <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto"
+          disabled={disabled || save.isPending || !dirty || Boolean(parsed && !parsed.ok)}
+          onClick={() => save.mutate()}>
+          {save.isPending ? "Saving…" : "Save date and Assign to"}
+        </Button>
         {!linkedId ? (
           <>
             <div className="grid gap-1.5">
