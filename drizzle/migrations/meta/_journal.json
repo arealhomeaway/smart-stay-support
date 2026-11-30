@@ -2738,6 +2738,13 @@
       "when": 1796067739490,
       "tag": "0390_email_template_libraries",
       "breakpoints": true
+    },
+    {
+      "idx": 391,
+      "version": "7",
+      "when": 1796080317977,
+      "tag": "0391_quick_fixes_nov30_repeat_issue_optional",
+      "breakpoints": true
     }
   ]
 }

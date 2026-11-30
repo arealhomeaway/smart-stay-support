@@ -8,4 +8,4 @@ Makes the "Is this a repeat issue at this home?" answer optional when recording 
 - undo_record_routine_check.sql: the exact live definition before the change
 - Practice: src/lib/__tests__/record-routine-sql.test.ts ("practice: docs/pending/quick-fixes-nov30 ...")
 
-Apply only after: `Approved: apply quick-fixes-nov30`
+Applied Nov 30, 2026 as migration 0391 after `Approved: apply quick-fixes-nov30`. Undo: run undo_record_routine_check.sql.
