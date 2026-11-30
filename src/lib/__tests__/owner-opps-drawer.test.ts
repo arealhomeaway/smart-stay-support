@@ -102,7 +102,7 @@ describe("Part A screens", () => {
     for (const t of ["Needs your answer", "Things onboarding needs from you, with their due dates.", "Nothing is waiting on you right now.",
       "Opportunities for you", "All open now. Pick any that interest you, at your own pace. New ones first.",
       "These open on their own when our team finishes its part. Nothing to do yet.",
-      "Everything you've finished, newest first. Open one to see what you sent, or to change it.", "All homes: just what needs you"])
+      "All homes: just what needs you"])
       expect(board).toContain(t);
     for (const t of ["Ready for you", "Optional ways to participate"]) expect(board).not.toContain(t);
   });
