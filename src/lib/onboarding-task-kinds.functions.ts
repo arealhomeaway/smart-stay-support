@@ -35,7 +35,7 @@ export const readStepKindsFn = createServerFn({ method: "POST" })
     const db = context.supabase as unknown as Loose;
     const [steps, templates, trades] = await Promise.all([
       db.from("onboarding_template_tasks").select("id, task_kind, kind_settings").eq("template_id", data.templateId),
-      db.from("email_templates").select("id, name, contexts").eq("active", true).order("name"),
+      db.from("email_templates").select("id, name, contexts").eq("active", true).eq('contexts', ['onboarding_task']).order("name"),
       db.from("vendor_service_categories").select("label").eq("active", true).order("sort_order"),
     ]);
     const ready = !steps.error;

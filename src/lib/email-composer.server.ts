@@ -1,5 +1,6 @@
 import { partTimeLeft } from "@/lib/owner-tab";
 import { formatPropertyLabel } from "@/lib/property-label";
+import { loadEmailHomeowners } from './email-homeowner.server';
 /**
  * Server-only context gathering for the Contextual Email Composer.
  *
@@ -15,6 +16,7 @@ export type ComposerRecipient = {
   name: string | null;
   email: string;
   audience: MessageAudience;
+  firstName?: string | null;
 };
 
 export type ComposerContextData = {
@@ -25,6 +27,7 @@ export type ComposerContextData = {
   ccSuggestions?: { name: string | null; email: string }[];
   /** Task title, so the composer can suggest a template linked by name. */
   suggestFor?: string | null;
+  ownerRecipient?: ComposerRecipient | null;
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -34,33 +37,28 @@ const valid = (value: unknown): value is string =>
 type Client = SupabaseClient<never, never, never>;
 
 async function propertyBits(supabase: Client, propertyId: string | null) {
-  if (!propertyId) return { name: null, address: null, recipients: [] as ComposerRecipient[] };
-  const { data: property } = await (supabase as never as Client)
+  if (!propertyId) return { name: null, address: null, recipients: [] as ComposerRecipient[], ownerName: null, ownerFirstName: null, ccSuggestions: [], ownerRecipient: null };
+  const { data: property, error } = await (supabase as never as Client)
     .from("properties")
-    .select("name, nickname, formatted_address, address_line1, unit, city, state, postal_code, ownerrez_property_id")
+    .select("name, nickname, formatted_address, address_line1, unit, city, state, postal_code, ownerrez_property_id, owner_record_id")
     .eq("id", propertyId)
     .maybeSingle();
-
-  const { data: contacts } = await (supabase as never as Client)
-    .from("property_owner_contacts")
-    .select("owner_name, owner_email")
-    .eq("property_id", propertyId);
-
+  if (error || !property) throw new Error('This home could not be loaded. Please try again.');
   const row = property as { [k: string]: string | null } | null;
-  const recipients: ComposerRecipient[] = ((contacts ?? []) as { [k: string]: string | null }[])
-    .filter((c) => valid(c["owner_email"]))
-    .map((c) => ({
-      label: `Homeowner: ${c["owner_name"] ?? c["owner_email"]}`,
-      name: c["owner_name"] ?? null,
-      email: String(c["owner_email"]).trim(),
-      audience: "owner" as const,
-    }));
-
+  const contacts = await loadEmailHomeowners(supabase as unknown as SupabaseClient, row?.['owner_record_id'] ?? null, propertyId);
+  const primary = contacts.primary;
+  const ownerRecipient: ComposerRecipient | null = primary ? {
+    label: `Homeowner: ${primary.name ?? primary.email}`, name: primary.name,
+    email: primary.email, audience: 'owner', firstName: primary.firstName,
+  } : null;
   return {
     name: row ? formatPropertyLabel(row).primary : null,
     address: row ? formatPropertyLabel(row).full : null,
-    recipients,
-    ownerName: recipients[0]?.name ?? null,
+    recipients: ownerRecipient ? [ownerRecipient] : [],
+    ownerName: contacts.name,
+    ownerFirstName: contacts.firstName,
+    ccSuggestions: contacts.coOwners,
+    ownerRecipient,
   };
 }
 
@@ -136,10 +134,13 @@ export async function gatherComposerContext(
     return {
       heading: property.name ?? "Property",
       recipients: dedupe(property.recipients),
+      ownerRecipient: property.ownerRecipient,
+      ccSuggestions: property.ccSuggestions,
       mergeValues: {
         property: property.name,
         property_address: property.address,
         owner_name: property.ownerName,
+        owner_first_name: property.ownerFirstName,
         sender_name: senderName,
       },
     };
@@ -153,21 +154,19 @@ export async function gatherComposerContext(
       .maybeSingle();
     const task = (data ?? {}) as { [k: string]: string | null };
     const property = await propertyBits(supabase, task["property_id"] ?? null);
-    const { splitHomeowners, firstName } = await import("./task-email");
-    const owners = dedupe(property.recipients);
-    const split = splitHomeowners(owners.map((r) => ({ name: r.name, email: r.email })));
     // Only the home label, owner names and sender are merged: never the Task
     // detail, codes, guests or internal notes.
     return {
       heading: task["title"] ?? "Onboarding step",
-      recipients: split.primary ? owners.filter((r) => r.email === split.primary!.email) : [],
-      ccSuggestions: split.coOwners,
+      recipients: property.recipients,
+      ownerRecipient: property.ownerRecipient,
+      ccSuggestions: property.ccSuggestions,
       suggestFor: task["title"] ?? null,
       mergeValues: {
         property: property.name,
         property_address: property.address,
         owner_name: property.ownerName,
-        owner_first_name: firstName(property.ownerName),
+        owner_first_name: property.ownerFirstName,
         arha_contact: senderName ? `${senderName}, A Real Home Away` : "A Real Home Away",
         task_title: task["title"],
         task_due: task["due_on"] ? new Date(`${task["due_on"]}T00:00:00`).toLocaleDateString("en-US") : null,
@@ -189,10 +188,13 @@ export async function gatherComposerContext(
     return {
       heading: order["title"] ?? "Work Order",
       recipients: dedupe([...vendors, ...property.recipients]),
+      ownerRecipient: property.ownerRecipient,
+      ccSuggestions: property.ccSuggestions,
       mergeValues: {
         property: property.name,
         property_address: property.address,
         owner_name: property.ownerName,
+        owner_first_name: property.ownerFirstName,
         vendor_name: order["vendor_name"],
         work_order_title: order["title"],
         scheduled_for: order["scheduled_for"]
@@ -225,10 +227,13 @@ export async function gatherComposerContext(
   return {
     heading: ticket["ref"] ? `${ticket["ref"]} · ${ticket["title"] ?? ""}`.trim() : "Ticket",
     recipients: dedupe([...guest, ...property.recipients]),
+    ownerRecipient: property.ownerRecipient,
+    ccSuggestions: property.ccSuggestions,
     mergeValues: {
       property: property.name,
       property_address: property.address,
       owner_name: property.ownerName,
+      owner_first_name: property.ownerFirstName,
       guest_name: ticket["guest_name"],
       vendor_name: ticket["vendor_name"],
       ticket_ref: ticket["ref"],

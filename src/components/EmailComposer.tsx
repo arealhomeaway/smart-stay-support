@@ -58,13 +58,12 @@ import {
   type ComposerContext,
   type MessageAudience,
 } from "@/lib/email-composer";
+import { EmailTemplateLibrary } from "@/components/EmailTemplateLibrary";
 import { RecipientCombobox } from "@/components/RecipientCombobox";
 import { getMailboxStatus } from "@/lib/mailbox.functions";
 import {
   getComposerContext,
   getMessageHistory,
-  retireEmailTemplate,
-  saveEmailTemplate,
   saveMySignature,
   sendComposedEmail,
 } from "@/lib/email-composer.functions";
@@ -74,6 +73,7 @@ import { bracketSegments, emptyBrackets, fillBrackets } from "@/lib/onboarding-t
 
 type Props = {
   context: ComposerContext;
+  department?: 'onboarding' | 'operations';
   recordId: string;
   /** Optional trigger label; defaults to "Write an email". */
   label?: string;
@@ -112,6 +112,7 @@ const BLANK = "__blank__";
 
 export function EmailComposer({
   context,
+  department,
   recordId,
   label = "Write an email",
   initialSubject,
@@ -134,10 +135,11 @@ export function EmailComposer({
           <Mail className="size-4" aria-hidden /> {label}
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] w-[min(760px,95vw)] max-w-[95vw] overflow-y-auto">
+      <DialogContent className="max-h-[90vh] w-[min(760px,95vw)] max-w-[95vw] overflow-x-hidden overflow-y-auto [&>*]:min-w-0 [&_button[role=combobox]]:min-w-0 [&_button[role=combobox]]:max-w-full [&_button[role=combobox]]:overflow-hidden [&_button[role=combobox]>span]:min-w-0 [&_button[role=combobox]>span]:truncate">
         {open ? (
           <ComposerBody
             context={context}
+            {...(department ? { department } : {})}
             recordId={recordId}
             {...(initialSubject === undefined ? {} : { initialSubject })}
             {...(initialBody === undefined ? {} : { initialBody })}
@@ -159,6 +161,7 @@ export function EmailComposer({
 
 function ComposerBody({
   context,
+  department,
   recordId,
   initialSubject,
   initialBody,
@@ -170,6 +173,7 @@ function ComposerBody({
   vendorOrgId = null,
 }: {
   context: ComposerContext;
+  department?: 'onboarding' | 'operations';
   recordId: string;
   initialSubject?: string;
   initialBody?: string;
@@ -186,8 +190,8 @@ function ComposerBody({
   const send = useServerFn(sendComposedEmail);
 
   const ctx = useQuery({
-    queryKey: ["composer-context", context, recordId],
-    queryFn: () => loadContext({ data: { context, recordId } }),
+    queryKey: ["composer-context", context, recordId, department],
+    queryFn: () => loadContext({ data: { context, recordId, ...(department ? { department } : {}) } }),
   });
   const history = useQuery({
     queryKey: ["composer-history", context, recordId],
@@ -205,11 +209,7 @@ function ComposerBody({
   const recipients = ctx.data?.recipients ?? [];
   const templates = (ctx.data?.templates ?? []) as TemplateRow[];
   const extraKey = JSON.stringify(extraMergeValues ?? {});
-  const mergeValues = useMemo(
-    () => ({ ...(ctx.data?.mergeValues ?? {}), ...(extraMergeValues ?? {}) }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ctx.data?.mergeValues, extraKey],
-  );
+
 
   const [recipientKey, setRecipientKey] = useState<string>(initialTo ? CUSTOM : "");
   const [customTo, setCustomTo] = useState(initialTo ?? "");
@@ -218,6 +218,13 @@ function ComposerBody({
   const [body, setBody] = useState(initialBody ?? "");
   const [audience, setAudience] = useState<MessageAudience>("guest");
   const [signature, setSignature] = useState("");
+  const mergeValues = useMemo(() => {
+    const address = recipientKey === CUSTOM ? customTo : recipientKey;
+    const selected = recipients.find((r) => r.audience === 'owner' && r.email.toLowerCase() === address.trim().toLowerCase());
+    return { ...(ctx.data?.mergeValues ?? {}), ...(selected ? { owner_name: selected.name, owner_first_name: selected.firstName } : {}), ...(extraMergeValues ?? {}) };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx.data?.mergeValues, recipients, recipientKey, customTo, extraKey]);
+
 
   // The writer's own sign-off, loaded once and then theirs to edit. It goes on
   // the foot of the draft automatically, and never twice.
@@ -252,11 +259,12 @@ function ComposerBody({
 
   // Pick the first known contact as soon as the record answers.
   useEffect(() => {
-    if (!recipientKey && recipients[0]) {
-      setRecipientKey(recipients[0].email);
-      setAudience(recipients[0].audience);
+    const primary = context === 'onboarding_task' || context === 'property' ? ctx.data?.ownerRecipient : recipients[0];
+    if (!recipientKey && primary) {
+      setRecipientKey(primary.email);
+      setAudience(primary.audience);
     }
-  }, [recipients, recipientKey]);
+  }, [recipients, recipientKey, context, ctx.data?.ownerRecipient]);
 
   // Anything typed before is offered back rather than silently reinstated,
   // so nobody sends a half-message they had already abandoned.
@@ -325,7 +333,7 @@ function ComposerBody({
     setSubject(fill(picked.subject));
     setBody(withSignature(fill(picked.body), signature));
     setAudience(picked.audience as MessageAudience);
-    const match = recipients.find((r) => r.audience === picked.audience);
+    const match = picked.audience === 'owner' ? ctx.data?.ownerRecipient : recipients.find((r) => r.audience === picked.audience);
     if (match && !initialTo) setRecipientKey(match.email);
   }
 
@@ -558,7 +566,7 @@ function ComposerBody({
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Email: {ctx.data?.heading ?? CONTEXT_LABELS[context]}</DialogTitle>
+        <DialogTitle className="break-words">Email: {ctx.data?.heading ?? CONTEXT_LABELS[context]}</DialogTitle>
         <DialogDescription>
           Sent from the shared A Real Home Away inbox. Replies come back to the team.
         </DialogDescription>
@@ -574,6 +582,7 @@ function ComposerBody({
         </TabsList>
 
         <TabsContent value="write" className="space-y-4 pt-4">
+          {ctx.isError && <p role="alert" className="text-sm text-destructive">{ctx.error.message}</p>}
           {mailbox.data && !mailbox.data.connected ? (
             <div
               role="status"
@@ -1049,158 +1058,13 @@ function ComposerBody({
 
         {ctx.data?.canManageTemplates ? (
           <TabsContent value="templates" className="pt-4">
-            <TemplateManager
-              templates={templates}
-              onChanged={() => {
-                void ctx.refetch();
-              }}
-            />
+            <EmailTemplateLibrary department={ctx.data?.department ?? 'operations'} />
           </TabsContent>
         ) : null}
       </Tabs>
     </>
   );
 }
-
-function TemplateManager({
-  templates,
-  onChanged,
-}: {
-  templates: TemplateRow[];
-  onChanged: () => void;
-}) {
-  const save = useServerFn(saveEmailTemplate);
-  const retire = useServerFn(retireEmailTemplate);
-
-  const [editing, setEditing] = useState<TemplateRow | null>(null);
-  const [name, setName] = useState("");
-  const [audience, setAudience] = useState<MessageAudience>("guest");
-  const [contexts, setContexts] = useState<ComposerContext[]>(["ticket"]);
-  const [subject, setSubject] = useState("");
-  const [body, setBody] = useState("");
-
-  function edit(template: TemplateRow | null) {
-    setEditing(template);
-    setName(template?.name ?? "");
-    setAudience((template?.audience as MessageAudience) ?? "guest");
-    setContexts((template?.contexts as ComposerContext[]) ?? ["ticket"]);
-    setSubject(template?.subject ?? "");
-    setBody(template?.body ?? "");
-  }
-
-  const saving = useMutation({
-    mutationFn: () =>
-      save({
-        data: { id: editing?.id ?? null, name, audience, contexts, subject, body },
-      }),
-    onSuccess: () => {
-      toast.success("Template saved.");
-      edit(null);
-      onChanged();
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
-  const retiring = useMutation({
-    mutationFn: (id: string) => retire({ data: { id } }),
-    onSuccess: () => {
-      toast.success("Template retired.");
-      onChanged();
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
-  return (
-    <div className="space-y-4">
-      <div className="space-y-2">
-        {templates.map((t) => (
-          <div key={t.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
-            <div>
-              <p className="font-medium">{t.name}</p>
-              <p className="text-sm text-muted-foreground">
-                {AUDIENCE_LABELS[t.audience as MessageAudience]} ·{" "}
-                {t.contexts.map((c) => CONTEXT_LABELS[c as ComposerContext]).join(", ")}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button size="sm" variant="ghost" onClick={() => edit(t)}>
-                Edit
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => retiring.mutate(t.id)}>
-                Retire
-              </Button>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <Separator />
-
-      <div className="space-y-3">
-        <p className="font-medium">{editing ? `Editing ${editing.name}` : "New template"}</p>
-        <div className="grid gap-2">
-          <Label>Name</Label>
-          <Input value={name} onChange={(e) => setName(e.target.value)} />
-        </div>
-        <div className="grid gap-2">
-          <Label>Who it is for</Label>
-          <Select value={audience} onValueChange={(v) => setAudience(v as MessageAudience)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(AUDIENCE_LABELS).map(([value, text]) => (
-                <SelectItem key={value} value={value}>
-                  {text}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-2">
-          <Label>Where it can be used</Label>
-          <div className="flex flex-wrap gap-4">
-            {(Object.keys(CONTEXT_LABELS) as ComposerContext[]).map((value) => (
-              <label key={value} className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  checked={contexts.includes(value)}
-                  onCheckedChange={(checked) =>
-                    setContexts((prev) =>
-                      checked ? [...new Set([...prev, value])] : prev.filter((c) => c !== value),
-                    )
-                  }
-                />
-                {CONTEXT_LABELS[value]}
-              </label>
-            ))}
-          </div>
-        </div>
-        <div className="grid gap-2">
-          <Label>Subject</Label>
-          <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
-        </div>
-        <div className="grid gap-2">
-          <Label>Body</Label>
-          <Textarea value={body} rows={10} onChange={(e) => setBody(e.target.value)} />
-          <p className="text-xs text-muted-foreground">
-            Fill-in fields: {MERGE_FIELDS.map((f) => `{{${f.key}}}`).join("  ")}
-          </p>
-        </div>
-        <div className="flex justify-end gap-2">
-          {editing ? (
-            <Button variant="ghost" onClick={() => edit(null)}>
-              Cancel
-            </Button>
-          ) : null}
-          <Button disabled={saving.isPending} onClick={() => saving.mutate()}>
-            {saving.isPending ? "Saving…" : "Save template"}
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 
 /** Keeps the highlight layer lined up with the text box as it scrolls. */
 function syncScroll(e: UIEvent<HTMLInputElement | HTMLTextAreaElement>) {

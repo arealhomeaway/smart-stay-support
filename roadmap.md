@@ -156,3 +156,10 @@
 - [x] Preview build (page, lock UI, P1-P3 words, Ticket type, panel buttons, New ticket)
 - [ ] Apply ticket-due-date then guest-ready-standards (waits on Emily's approval words)
 - [ ] Change 2 of 5: Team B view (waits; questions answered Nov 24)
+
+## Canonical homeowner email and separate template libraries (Nov 30)
+- [x] Use canonical homeowner contacts for recipient autofill and merge fields; valid co-owners optional CC.
+- [x] Add Onboarding Email Templates tab with stage filtering and separate Operations library under Playbooks.
+- [ ] Database-level department boundaries staged with preflight/undo and passing isolated practice; waits on "Approved: apply email-template-libraries". App library reads/writes enforce department access now.
+- [x] Verified signed-in desktop/phone Task autofill, template lists and Introduction editor; 62 related tests pass. No sending or publishing.
+- [x] Confirmed Onboarding template editing stays with Directors and Admin, not Project Managers.

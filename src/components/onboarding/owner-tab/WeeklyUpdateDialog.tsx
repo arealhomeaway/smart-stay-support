@@ -89,7 +89,7 @@ export function WeeklyUpdateDialog(p: {
               <div className="[&_button]:min-h-11">
                 <EmailComposer
                   key={`weekly-${text}`}
-                  context="property"
+                  context="property" department="onboarding"
                   recordId={p.propertyId}
                   label="Send to the owner"
                   variant="primary"

@@ -7,6 +7,8 @@
  * policy, spending authority, safety, owner obligations, compensation,
  * escalation thresholds or material risk needs the Director of Operations.
  */
+import { EmailTemplateLibrary } from "@/components/EmailTemplateLibrary";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -117,7 +119,7 @@ function usePlaybooks() {
 
 function PlaybooksPage() {
   const qc = useQueryClient();
-  const { readOnly: previewOnly, roles, access } = useRole();
+  const { readOnly: previewOnly, roles, access, onboardingOnly } = useRole();
   // One editor rule for saving, approving, archiving and SOP upload (DB
   // can_save_playbooks). Everyone else reads the library.
   const isDirector = canEditPlaybooks(roles, access.seats);
@@ -173,6 +175,9 @@ function PlaybooksPage() {
         )}
       </div>
 
+      <Tabs defaultValue="playbooks">
+        <TabsList className="h-auto flex-wrap"><TabsTrigger className="min-h-11" value="playbooks">Playbooks</TabsTrigger>{!onboardingOnly && <TabsTrigger className="min-h-11" value="emails">Email Templates</TabsTrigger>}</TabsList>
+        <TabsContent value="playbooks" className="space-y-6 pt-4">
       {!libraryOnly && <div className="flex flex-wrap gap-2">
         {FILTERS.map((f) => (
           <Button
@@ -227,6 +232,9 @@ function PlaybooksPage() {
         </div>
       )}
 
+        </TabsContent>
+        {!onboardingOnly && <TabsContent value="emails" className="pt-4"><EmailTemplateLibrary department="operations" /></TabsContent>}
+      </Tabs>
       <Sheet open={Boolean(selected)} onOpenChange={(o) => !o && setOpenId(null)}>
         <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
           {selected && (

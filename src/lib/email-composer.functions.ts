@@ -9,8 +9,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ComposerContext, MessageAudience } from "./email-composer";
+import { templateDepartment, type EmailDepartment } from './email-template-library';
 
 const CONTEXTS = ["ticket", "work_order", "property", "onboarding_task"];
+const TEMPLATE_CONTEXTS = [...CONTEXTS, 'direct_booking'];
 const AUDIENCES = ["guest", "owner", "vendor", "staff"];
 
 type Ctx = { supabase: { rpc: (name: string, args: unknown) => Promise<{ data: unknown; error?: unknown }> } & Record<string, unknown>; userId: string };
@@ -21,23 +23,6 @@ async function assertStaff(context: Ctx) {
 }
 
 const TEMPLATE_NOT_SAVED = "The template was not saved. Ask an Admin to check your template access.";
-
-/** Shared templates are saved by Supervisors and the Director of Onboarding. Reading is for all staff. */
-async function canManageEmailTemplates(context: Ctx) {
-  const [sup, director] = await Promise.all([
-    context.supabase.rpc("is_supervisor", { _user_id: context.userId }),
-    context.supabase.rpc("is_onboarding_director", { _user_id: context.userId }),
-  ]);
-  if (sup.data === true || director.data === true) return true;
-  // Neither answer came back: say so instead of a false refusal.
-  if (sup.error || director.error) throw new Error("Your access could not be checked. Try again.");
-  return false;
-}
-
-async function assertSupervisor(context: Ctx) {
-  if (!(await canManageEmailTemplates(context)))
-    throw new Error("Only supervisors and the Director of Onboarding can change the shared templates.");
-}
 
 type ProfileBits = { full_name: string | null; email_signature: string | null };
 
@@ -80,9 +65,10 @@ export const saveMySignature = createServerFn({ method: "POST" })
 /** Recipients, merge values and the shared templates for one record. */
 export const getComposerContext = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { context: ComposerContext; recordId: string }) => {
+  .inputValidator((input: { context: ComposerContext; recordId: string; department?: EmailDepartment }) => {
     if (!CONTEXTS.includes(input?.context)) throw new Error("Unknown record type.");
     if (!input?.recordId) throw new Error("Pick a record to write about.");
+    if (input.department && !['onboarding', 'operations'].includes(input.department)) throw new Error('Choose a department.');
     return input;
   })
   .handler(async ({ data, context }) => {
@@ -103,23 +89,19 @@ export const getComposerContext = createServerFn({ method: "GET" })
       gathered.recipients.map((r) => r.email),
     );
 
-    const { data: templates } = await context.supabase
-      .from("email_templates")
-      .select("id, name, audience, contexts, subject, body")
-      .eq("active", true)
-      .order("name");
-
-    // Opening the composer never fails on this check; saving re-checks and says why.
-    const canManage = await canManageEmailTemplates(context as never as Ctx).catch(() => false);
+    const { loadEmailLibrary } = await import('./email-template-library.server');
+    const department = data.context === 'onboarding_task' ? 'onboarding' : data.department ?? 'operations';
+    const library = await loadEmailLibrary(context.supabase, context.userId, department);
 
     return {
       ...gathered,
       previousContacts,
       signature: profile.email_signature,
       senderName: profile.full_name,
-      canManageTemplates: Boolean(canManage),
-      templates: (templates ?? []).filter((t) =>
-        ((t["contexts"] as string[] | null) ?? []).includes(data.context),
+      canManageTemplates: library.canEdit,
+      department,
+      templates: library.templates.filter((t) =>
+        t.active && t.contexts.includes(department === 'onboarding' ? 'onboarding_task' : data.context),
       ),
     };
   });
@@ -292,22 +274,30 @@ export const saveEmailTemplate = createServerFn({ method: "POST" })
       id?: string | null;
       name: string;
       audience: MessageAudience;
-      contexts: ComposerContext[];
+      contexts: string[];
       subject: string;
       body: string;
       active?: boolean;
     }) => {
       if ((input?.name ?? "").trim().length < 3) throw new Error("Name the template.");
       if (!AUDIENCES.includes(input?.audience)) throw new Error("Pick who it is for.");
-      if (!input?.contexts?.length || input.contexts.some((c) => !CONTEXTS.includes(c)))
+      if (!input?.contexts?.length || input.contexts.some((c) => !TEMPLATE_CONTEXTS.includes(c)))
         throw new Error("Pick where it can be used.");
+      if (!templateDepartment(input.contexts)) throw new Error('Keep Onboarding and Operations templates separate.');
       if ((input?.subject ?? "").trim().length < 3) throw new Error("Give it a subject line.");
       if ((input?.body ?? "").trim().length < 10) throw new Error("Write the template body.");
       return input;
     },
   )
   .handler(async ({ data, context }) => {
-    await assertSupervisor(context as never as Ctx);
+    const { assertEmailLibraryAccess } = await import('./email-template-library.server');
+    const department = templateDepartment(data.contexts);
+    if (!department) throw new Error('Keep Onboarding and Operations templates separate.');
+    await assertEmailLibraryAccess(context.supabase, context.userId, department, true);
+    if (data.id) {
+      const existing = await context.supabase.from('email_templates').select('contexts').eq('id', data.id).maybeSingle();
+      if (existing.error || !existing.data || templateDepartment(existing.data.contexts) !== department) throw new Error('This template belongs to another department.');
+    }
     const row = {
       name: data.name.trim(),
       audience: data.audience,
@@ -347,7 +337,11 @@ export const retireEmailTemplate = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data, context }) => {
-    await assertSupervisor(context as never as Ctx);
+    const existing = await context.supabase.from('email_templates').select('contexts').eq('id', data.id).maybeSingle();
+    const department = existing.data ? templateDepartment(existing.data.contexts) : null;
+    if (existing.error || !department) throw new Error('This template could not be loaded.');
+    const { assertEmailLibraryAccess } = await import('./email-template-library.server');
+    await assertEmailLibraryAccess(context.supabase, context.userId, department, true);
     const { data: saved, error } = await context.supabase
       .from("email_templates")
       .update({ active: false, updated_by: context.userId } as never)

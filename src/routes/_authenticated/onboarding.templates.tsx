@@ -1,3 +1,5 @@
+import { EmailTemplateLibrary } from "@/components/EmailTemplateLibrary";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useShellPageLabel } from "@/components/nav/ShellNav";
 /**
  * Onboarding plan templates. The onboarding director creates and edits the
@@ -171,6 +173,9 @@ function TemplatesPage() {
         }
       />
 
+      <Tabs defaultValue="plans">
+        <TabsList className="h-auto flex-wrap"><TabsTrigger className="min-h-11" value="plans">Workflow Templates</TabsTrigger><TabsTrigger className="min-h-11" value="emails">Email Templates</TabsTrigger></TabsList>
+        <TabsContent value="plans" className="space-y-6 pt-4">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
@@ -286,6 +291,9 @@ function TemplatesPage() {
       ) : null}
 
       <OwnerEmailCopyCard canEdit={allowed} />
+        </TabsContent>
+        <TabsContent value="emails" className="pt-4"><EmailTemplateLibrary department="onboarding" /></TabsContent>
+      </Tabs>
 
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
         <DialogContent>

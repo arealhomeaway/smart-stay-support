@@ -307,6 +307,7 @@ export const getDirectBooking = createServerFn({ method: "POST" })
       .from("email_templates")
       .select("name, subject, body")
       .in("name", ["Direct booking reply", "Direct booking follow-up"])
+      .eq('contexts', ['direct_booking'])
       .eq("active", true);
     const source = lead.inquiry_source_id
       ? (await db.from("inquiry_sources").select("id, name, cleaning_fee, application_fee, pet_fee_per_pet, security_deposit").eq("id", lead.inquiry_source_id).maybeSingle()).data

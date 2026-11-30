@@ -321,7 +321,7 @@ export function OwnerTab(p: {
                       pref === "email" || !link ? (
                         <div className="[&_button]:h-11 [&_button]:px-0 [&_button]:text-sm">
                           <EmailComposer
-                            context="property"
+                            context="property" department="onboarding"
                             recordId={p.propertyId}
                             label="Send a reminder now"
                             initialSubject={`Reminder: ${r.title}`}
@@ -708,7 +708,7 @@ function ConversationTimeline(p: {
               <div className="[&_button]:min-h-11">
                 <EmailComposer
                   key={`email-${text}`}
-                  context="property"
+                  context="property" department="onboarding"
                   recordId={p.propertyId}
                   label="Write the email"
                   variant="primary"

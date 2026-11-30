@@ -153,7 +153,7 @@ export function OnboardingHomeHeader(p: {
           </Button>
         ) : (
           <div className="w-full sm:w-auto [&_button]:min-h-11 [&_button]:w-full sm:[&_button]:w-auto">
-            <EmailComposer context="property" recordId={p.propertyId} label="Email owner" variant="primary" />
+            <EmailComposer context="property" department="onboarding" recordId={p.propertyId} label="Email owner" variant="primary" />
           </div>
         )}
         {/* Part 3 (3.7): on a phone Chat floats at the bottom instead. */}
