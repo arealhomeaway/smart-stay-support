@@ -90,7 +90,7 @@ export function PlanCardForm({ planCardId, programId, propertyId = null, title =
     },
     onSuccess: () => {
       clearCardDraft(draftKey);
-      toast.success(`Saved: your answer${title ? ` to "${title}"` : ""}${files.length ? ` with ${files.length === 1 ? "1 file" : `${files.length} files`}` : ""}. It is under Completed, and your team has it.`);
+      toast.success(`Saved: your answer${title ? ` to "${title}"` : ""}${files.length ? ` with ${files.length === 1 ? "1 file" : `${files.length} files`}` : ""}. Your team has it, and it is in My history.`);
       void qc.invalidateQueries({ queryKey: ["ao-owner-plan", programId] });
       void qc.invalidateQueries({ queryKey: ["ao-card-answer", planCardId] });
     },

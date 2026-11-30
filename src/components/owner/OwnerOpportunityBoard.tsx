@@ -44,7 +44,6 @@ import {
   answerReviewLine,
   completedLine,
   entriesForCard,
-  newestCompletedFirst,
   newestOpenedFirst,
   portalGroupFor,
   portalGroupForItem,
@@ -407,12 +406,11 @@ export function OwnerOpportunityBoard({
   const loading = plan.isLoading || opp.loading || onboarding.isLoading || approvals.isLoading;
   const home = variant === "home";
   // Approved mockup (Nov 16): every open item that is not waiting on an answer is an Opportunity for you, new ones first.
-  const forYou = newestOpenedFirst([...view.with_arha, ...view.ready, ...view.optional]);
+  const forYou = newestOpenedFirst([...view.ready, ...view.optional]); // Nov 30: saved work leaves the board; it lives in My history.
   const grouped = PORTAL_GROUPS.map((g) => ({ ...g, items: forYou.filter((i) => portalGroupForItem(i) === g.id) }));
   // Open items with no card group (an Opportunity started from the older Library): still shown under All, with no heading,
   // so open work never disappears. Older Library items the Admin placed are grouped by library template.
   const ungrouped = forYou.filter((i) => portalGroupForItem(i) === null);
-  const done = newestCompletedFirst(view.done);
 
   const openItem = (i: Item) => setOpenKey(i.key);
   const card = (i: Item, kind: "open" | "done" = "open") => (
@@ -536,11 +534,7 @@ export function OwnerOpportunityBoard({
             )}
           </section>
 
-          <section className="space-y-3" aria-label="Completed">
-            <GroupHead title={loading ? "Completed" : `Completed (${done.length})`} />
-            <p className="text-sm text-portal-muted">Everything you've finished, newest first. Open one to see what you sent, or to change it.</p>
-            {loading ? <p className="text-sm text-portal-muted">Loading…</p> : done.length === 0 ? null : <ul className="grid gap-3 min-[900px]:grid-cols-2">{done.map((i) => card(i, "done"))}</ul>}
-          </section>
+          {/* Nov 30: finished work lives only in My history; the Completed section is hidden here. */}
         </>
       )}
 
@@ -741,7 +735,7 @@ function ItemPanel({
     return (
       <OpportunityDetail
         item={w}
-        workForm={<OwnerWorkForm programId={programId} source="opportunity" cardId={item.id} propertyId={item.propertyIds[0] ?? null} title={item.title} readOnly={readOnly} {...(w?.responseTypes.includes("decision") ? { decisionChoices: [{ value: "authorize", label: "Approve" }, { value: "changes", label: "Request changes" }] } : {})} />}
+        workForm={<OwnerWorkForm programId={programId} source="opportunity" cardId={item.id} propertyId={item.propertyIds[0] ?? null} title={item.title} readOnly={readOnly} onSaved={onClose} {...(w?.responseTypes.includes("decision") ? { decisionChoices: [{ value: "authorize", label: "Approve" }, { value: "changes", label: "Request changes" }] } : {})} />}
         onClose={onClose}
         readOnly={readOnly}
         homes={homes}
@@ -759,7 +753,7 @@ function ItemPanel({
       <OwnerSidePanel open onOpenChange={onOpenChange} status={item.status} title={item.title} home={[home, item.from].filter(Boolean).join(" · ")} sentAt={item.sentAt} answerBy={item.answerBy} footer={null}>
         {item.question ? <p className="whitespace-pre-wrap text-sm">{item.question}</p> : null}
         {item.sharedFiles?.map(f => <SavedWorkFile key={f.document_id} file={f} />)}
-        <OwnerWorkForm programId={programId} source={item.source} cardId={item.id} propertyId={item.propertyIds[0] ?? null} title={item.title} readOnly={readOnly} {...(item.publicationId ? { publicationId: item.publicationId } : {})} decisionChoices={[{value:"approved",label:"Approve"},{value:"declined",label:"Request changes"}]} />
+        <OwnerWorkForm programId={programId} source={item.source} cardId={item.id} propertyId={item.propertyIds[0] ?? null} title={item.title} readOnly={readOnly} onSaved={onClose} {...(item.publicationId ? { publicationId: item.publicationId } : {})} decisionChoices={[{value:"approved",label:"Approve"},{value:"declined",label:"Request changes"}]} />
       </OwnerSidePanel>
     );
   }
@@ -808,7 +802,7 @@ function PlanCardPanel({
         <LoadError what="The instructions" onRetry={outsideState.retry} />
       ) : outsideLine || row.what_text ? <PanelSection label="What we're asking"><p className="whitespace-pre-wrap text-muted-foreground">{outsideLine ?? row.what_text}</p></PanelSection> : null}
       {item.allHomes ? <p className="text-sm text-muted-foreground">Answer once and it counts for every one of your homes.</p> : null}
-      {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
+      {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} onSaved={() => onOpenChange(false)} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
       {row.owner_review_id ? <OwnerItemConversation reviewId={row.owner_review_id} side="owner" readOnly={readOnly} /> : null}
       {/* Nov 18: a closed card in her Completed list can still take more from her. */}
       {view.kind === "closed" && row.owner_review_id && !readOnly ? (
