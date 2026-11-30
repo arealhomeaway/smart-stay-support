@@ -109,7 +109,8 @@ function RoutinesPage() {
   const overdue = visible.filter((r) => routineDueState(r) === "overdue");
   const today = visible.filter((r) => routineDueState(r) === "today");
   const upcoming = visible.filter((r) => routineDueState(r) === "upcoming");
-  const recent = data.filter((r) => r.status === "completed").slice(0, 12);
+  // Help #19: retired checks (Checkout, Cleaning Review) are not shown; their rows stay in the database.
+  const recent = data.filter((r) => r.status === "completed" && !RETIRED_ROUTINE_KINDS.has(r.kind)).slice(0, 12);
 
   return (
     <div className="space-y-6">
@@ -120,7 +121,7 @@ function RoutinesPage() {
             ? `${overdue.length} routine ${overdue.length === 1 ? "check is" : "checks are"} late`
             : "Routine work is on track"
         }
-        description="Arrival checks, guest touch bases, work order reviews and guest reviews. Checkout and Cleaning Review are retired: the Departure Review in the Team Queue covers them. Past checks stay here for history."
+        description="Arrival checks, guest touch bases, work order reviews and guest reviews."
         actions={
           <>
             <div className="flex rounded-lg border border-border p-0.5">
