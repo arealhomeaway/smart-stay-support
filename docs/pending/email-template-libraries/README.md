@@ -1,6 +1,6 @@
 # Department email template boundaries
 
-Not applied. Authorization required: `Approved: apply email-template-libraries`.
+Applied Nov 30, 2026 as migration 0390 after `Approved: apply email-template-libraries`. Undo: apply.undo.sql.
 
 The app now filters and checks department access in its template library functions. The live database still has broad staff reads; the staged restrictive policies are needed to enforce that same boundary for direct database access. No template rows, emails, schedules, switches, task links or existing authorization functions change.
 

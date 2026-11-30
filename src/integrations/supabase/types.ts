@@ -21111,6 +21111,10 @@ export type Database = {
         Returns: boolean
       }
       email_intake_sweep_job: { Args: never; Returns: Json }
+      email_template_department_access: {
+        Args: { _contexts: string[]; _edit?: boolean }
+        Returns: boolean
+      }
       end_my_shift: {
         Args: {
           _at: string

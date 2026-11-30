@@ -2731,6 +2731,13 @@
       "when": 1795699016714,
       "tag": "0389_owner_history_duplicates_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 390,
+      "version": "7",
+      "when": 1796067739490,
+      "tag": "0390_email_template_libraries",
+      "breakpoints": true
     }
   ]
 }
