@@ -1,5 +1,9 @@
 # Roadmap
 
+## Group 1 (Emily, Dec 1): clean build, no duplicates
+- [x] #68 one list of six stage names on every plan view; old phase labels map into the six.
+- [ ] #32 access and closing dates: waits on Emily's choices (Active Owner start on access, release of locked cards, which date save path stays).
+
 ## Full suite and publish readiness (Emily, Nov 26)
 - [x] Diagnose and correct the six failures against approved rules; rerun affected tests without changing live data or publishing.
 - [x] Complete Bun test suite passes in memory-safe batches; no live data changed.

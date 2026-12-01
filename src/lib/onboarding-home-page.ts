@@ -92,15 +92,8 @@ export function showBackToAttention(search: TabSearch, tab: PageTab): boolean {
 
 /* -------------------------------------------------------------- stages */
 
-/** The six stage names as this page writes them (1.4). The stored stage keys are unchanged. */
-export const PAGE_STAGE_NAMES = [
-  "Intake",
-  "Pre-Close",
-  "Ordering and Repairs",
-  "Setup and Staging",
-  "Preparing for Handoff",
-  "Handoff",
-] as const;
+/** The six stage names: the one list in onboarding-board. The stored stage keys are unchanged. */
+export const PAGE_STAGE_NAMES = SIX_STAGES;
 
 /** 0 to 5 for a Task's stage, or -1 when its stage is not on the six stage map. */
 export function stageIndexOf(stage: string | null | undefined): number {

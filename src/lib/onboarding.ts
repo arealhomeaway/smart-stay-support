@@ -1,3 +1,4 @@
+import { sixStageFor } from "@/lib/onboarding-board";
 /** Property lifecycle + onboarding model (browser-safe). */
 
 export type LifecycleStatus =
@@ -95,8 +96,10 @@ const LEGACY_STAGE_LABELS: Record<string, string> = {
   verification: "Inspection & verification",
 };
 
+/** Any stored stage reads as one of the six plan stages; only unmapped values keep their old label. */
 export function stageLabel(value: string | null | undefined) {
   return (
+    sixStageFor(value) ??
     ONBOARDING_STAGES.find((s) => s.value === value)?.label ??
     LEGACY_STAGE_LABELS[value ?? ""] ??
     ONBOARDING_STAGES[0].label

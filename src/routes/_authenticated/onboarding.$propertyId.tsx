@@ -89,6 +89,7 @@ import {
   isFinished,
   shortDate,
   stepperFor,
+  SIX_STAGES,
   type BoardTask,
   type ProjectDetails,
 } from "@/lib/onboarding-board";
@@ -1402,7 +1403,7 @@ function NewTaskDialog({
   onSave: (values: Record<string, unknown>) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [stage, setStage] = useState<string>(ONBOARDING_STAGES[0].value);
+  const [stage, setStage] = useState<string>(SIX_STAGES[0]);
   const [title, setTitle] = useState("");
   const [detail, setDetail] = useState("");
   const [assignedTo, setAssignedTo] = useState("unassigned");
@@ -1436,9 +1437,9 @@ function NewTaskDialog({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {ONBOARDING_STAGES.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
+                {SIX_STAGES.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -1547,7 +1548,7 @@ function NewTaskDialog({
                 dependsOn: dependsOn === "none" ? [] : [dependsOn],
               });
               setOpen(false);
-              setStage(ONBOARDING_STAGES[0].value);
+              setStage(SIX_STAGES[0]);
               setTitle("");
               setDetail("");
               setAssignedTo("unassigned");

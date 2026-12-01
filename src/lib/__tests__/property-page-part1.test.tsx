@@ -95,7 +95,7 @@ describe("1.4 stage and status", () => {
   it("the stage is the earliest stage that still has an open Task", () => {
     expect(computedStage([t({ stage: "Intake", status: "complete" }), t({ stage: "Pre-Close" }), t({ stage: "Handoff" })])).toBe(2);
     expect(computedStage([t({ stage: "Intake", status: "complete" })])).toBe(6);
-    expect(PAGE_STAGE_NAMES).toEqual(["Intake", "Pre-Close", "Ordering and Repairs", "Setup and Staging", "Preparing for Handoff", "Handoff"]);
+    expect(PAGE_STAGE_NAMES).toEqual(["Intake", "Pre-Close", "Ordering & Repairs", "Setup & Staging", "Preparing for Handoff", "Handoff"]);
   });
   it("the Status map is seeded exactly", () => {
     expect(DEFAULT_STATUS_STAGE_MAP).toEqual({
@@ -119,7 +119,7 @@ describe("1.4 stage and status", () => {
   it("the mismatch chip shows only when the mapped stage differs; Contract Fell Through never", () => {
     expect(stageMismatch("Staging/Furniture Setup", 4, DEFAULT_STATUS_STAGE_MAP)).toBeNull();
     expect(stageMismatch("Waiting for Design", 4, DEFAULT_STATUS_STAGE_MAP)).toEqual({
-      label: "Status says Pre-Close, Tasks say Setup and Staging",
+      label: "Status says Pre-Close, Tasks say Setup & Staging",
       computed: 4,
     });
     expect(stageMismatch("Contract Fell Through", 1, DEFAULT_STATUS_STAGE_MAP)).toBeNull();
@@ -242,7 +242,7 @@ describe("1.2 Needs attention", () => {
       ownerWaitingOnUs: 2,
       ownerDecisionsDue: 1,
       yoursLate: 3,
-      mismatch: { label: "Status says Pre-Close, Tasks say Setup and Staging", computed: 4 },
+      mismatch: { label: "Status says Pre-Close, Tasks say Setup & Staging", computed: 4 },
       missingRoles: ["Designer"],
       committedMissing: true,
     });
@@ -250,7 +250,7 @@ describe("1.2 Needs attention", () => {
       "Owner replied, waiting on us: 2",
       "Owner decision due tomorrow: 1",
       "Yours late: 3",
-      "Status says Pre-Close, Tasks say Setup and Staging",
+      "Status says Pre-Close, Tasks say Setup & Staging",
       "Designer not assigned",
       "Committed handoff date not set",
     ]);
