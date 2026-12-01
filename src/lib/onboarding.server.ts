@@ -813,8 +813,8 @@ export async function submitOwnerApproval(
 async function sendTaskAsOwnerItem(
   supabase: Client,
   userId: string,
-  task: { id: string; due_on: string | null },
-  input: { taskId: string; note: string; version: string; documentIds: string[]; respondBy?: string | null | undefined },
+  task: { id: string; due_on: string | null; title?: string | null },
+  input: { taskId: string; note: string; version: string; documentIds: string[]; respondBy?: string | null | undefined; title?: string | undefined },
 ) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const note = input.version.trim() ? `${input.note.trim()}\n\nLooking at: ${input.version.trim()}` : input.note.trim();
