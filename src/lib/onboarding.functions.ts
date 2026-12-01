@@ -348,6 +348,8 @@ export const sendTaskToOwnerInput = z.object({
   documentIds: z.array(z.string().uuid()).max(25).default([]),
   /** Optional answer-by date (YYYY-MM-DD); blank keeps today's rule (the Task's own due date). */
   respondBy: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  /** Homeowner-facing card title; blank or unchanged keeps the Task title. */
+  title: z.string().trim().max(200).optional(),
 });
 
 export const sendTaskToOwnerFn = createServerFn({ method: "POST" })
