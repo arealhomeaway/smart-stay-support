@@ -1,5 +1,7 @@
 # owner-send-title
 
+SUPERSEDED Dec 1, 2026. Do not apply. Emily withdrew staff-written card titles: sends must reuse the pre-created catalog card and preserve its title. The replacement package is `owner-card-unlock-fern`.
+
 Lets staff choose the homeowner-facing card title when sending a Task to the homeowner.
 - 01-apply.sql: new caller-authenticated `send_task_to_owner_item_titled(task, note, respond_by, title)`. It sets a
   transaction-local title and calls the existing `send_task_to_owner_item`, which now reads that title (else the Task title).

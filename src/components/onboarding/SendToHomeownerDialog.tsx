@@ -60,7 +60,6 @@ export function SendToHomeownerSection({
 }) {
   const router = useRouter();
   const [note, setNote] = useState("");
-  const [cardTitle, setCardTitle] = useState(taskTitle);
   const [answerBy, setAnswerBy] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
   const queryClient = useQueryClient();
@@ -79,7 +78,7 @@ export function SendToHomeownerSection({
   const sharedCount = shareable.filter((f) => f.visibility === "owner_shared").length;
 
   const mutation = useMutation({
-    mutationFn: (input: { taskId: string; note: string; version: string; documentIds: string[]; respondBy: string | null; title: string }) =>
+    mutationFn: (input: { taskId: string; note: string; version: string; documentIds: string[]; respondBy: string | null }) =>
       send({ data: input }),
     onSuccess: (result) => {
       toast.success(
@@ -115,9 +114,9 @@ export function SendToHomeownerSection({
 
   const toggle = (id: string) => setPicked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
   const item = sent.data?.available ? sent.data.data : null;
-  const ready = !disabled && !item && !sent.isError && !sendBlocked && note.trim().length >= 20 && cardTitle.trim().length >= 3 && !mutation.isPending;
+  const ready = !disabled && !item && !sent.isError && !sendBlocked && note.trim().length >= 20 && !mutation.isPending;
   useEffect(() => onReady?.(ready), [ready, onReady]);
-  const submit = () => mutation.mutate({ taskId, note: note.trim(), version: "", documentIds: picked, respondBy: answerBy || null, title: cardTitle.trim() });
+  const submit = () => mutation.mutate({ taskId, note: note.trim(), version: "", documentIds: picked, respondBy: answerBy || null });
 
   return (
     <section className="space-y-3 rounded-lg border border-primary/40 bg-primary/5 p-4" aria-label="Send to the homeowner">
@@ -150,17 +149,6 @@ export function SendToHomeownerSection({
           {alreadyWaiting && (
             <p className="text-xs text-muted-foreground">Already waiting on the homeowner. Sending again records a fresh request.</p>
           )}
-          <div className="space-y-1.5">
-            <Label htmlFor={`send-owner-title-${taskId}`}>Title the homeowner sees</Label>
-            <Input
-              id={`send-owner-title-${taskId}`}
-              className="min-h-11"
-              value={cardTitle}
-              maxLength={200}
-              onChange={(e) => setCardTitle(e.target.value)}
-              disabled={disabled}
-            />
-          </div>
           <div className="space-y-1.5">
             <Label htmlFor={`send-owner-note-${taskId}`}>What you&apos;re asking</Label>
             <Textarea

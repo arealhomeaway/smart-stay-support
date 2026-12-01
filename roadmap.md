@@ -1,5 +1,11 @@
 # Roadmap
 
+## Automatic Active Owner card unlock and Fern Ave cleanup (Emily, Dec 1)
+- [x] Reuse the card already linked to an onboarding Task; unlock it and keep its catalog title and description instead of creating another card.
+- [x] Remove the staff title input and the alternate custom-title server call.
+- [x] Stage `owner-card-unlock-fern` with preflight, isolated apply/undo practice and exact Fern IDs; apply only on exact approval.
+- [x] Verified 5,119 passing tests, 5 skipped, 0 failed across 545 files; preview build passed. Live Fern Ave changes wait on "Approved: apply owner-card-unlock-fern". No publishing.
+
 ## Group 1 (Emily, Dec 1): clean build, no duplicates
 - [x] #68 one list of six stage names on every plan view; old phase labels map into the six.
 - [x] #32 one closing/access save path; Pre-Close stays tied to closing; Active Owner homes use the existing automatic start.

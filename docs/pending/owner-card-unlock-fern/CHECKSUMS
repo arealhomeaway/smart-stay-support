@@ -1,0 +1,4 @@
+ac6f6cd3d5fe4f4925dc1b2ac6ca95a2a82a202965e36c21be6cf90efe5859ba  docs/pending/owner-card-unlock-fern/00-preflight.sql
+ddd7448f522eba173b005d793205a8898892b1255c7647a0958f7be7606c17ba  docs/pending/owner-card-unlock-fern/01-apply.sql
+d07b73b7d4db1b3015dfa2a67bff103f628d08213e87d0de3bae1a077261881b  docs/pending/owner-card-unlock-fern/99-undo.sql
+33895e7793b1d2cc40611ac93ed855b109bad3503dc862151f8f03939bff48b5  docs/pending/owner-card-unlock-fern/README.md

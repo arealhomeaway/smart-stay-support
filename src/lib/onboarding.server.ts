@@ -814,7 +814,7 @@ async function sendTaskAsOwnerItem(
   supabase: Client,
   userId: string,
   task: { id: string; due_on: string | null; title?: string | null },
-  input: { taskId: string; note: string; version: string; documentIds: string[]; respondBy?: string | null | undefined; title?: string | undefined },
+  input: { taskId: string; note: string; version: string; documentIds: string[]; respondBy?: string | null | undefined },
 ) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
   const note = input.version.trim() ? `${input.note.trim()}\n\nLooking at: ${input.version.trim()}` : input.note.trim();
@@ -831,10 +831,7 @@ async function sendTaskAsOwnerItem(
     const viewer = await loadViewer(supabase, userId);
     for (const documentId of input.documentIds) await setVisibility(viewer, documentId, "owner_shared");
   }
-  const ownerTitle = input.title?.trim() ?? "";
-  const titled = ownerTitle.length > 0 && ownerTitle !== task.title;
-  const res = await rpc(titled ? "send_task_to_owner_item_titled" : "send_task_to_owner_item", {
-    ...(titled ? { _title: ownerTitle } : {}),
+  const res = await rpc("send_task_to_owner_item", {
     _task_id: task.id,
     _note: note,
     // A date chosen in the drawer wins; otherwise today's rule: the Task's own due date when still ahead.
@@ -843,7 +840,6 @@ async function sendTaskAsOwnerItem(
       : task.due_on && task.due_on >= today ? task.due_on : null,
   });
   if (res.error) {
-    if (titled && isMissingDbObject(res.error)) throw new Error("A custom title is not available yet. Keep the Task title to send now.");
     throw new Error(res.error.message ?? "Could not send to the homeowner.");
   }
   if (!res.data?.sent) return null;

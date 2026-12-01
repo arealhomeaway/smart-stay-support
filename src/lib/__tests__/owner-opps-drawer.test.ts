@@ -168,6 +168,8 @@ describe("Part B screens", () => {
       expect(drawer).toContain(t);
     for (const t of ["Send to the homeowner", "What you&apos;re asking", "Files to share", "Answer by (optional)", "Email instead"])
       expect(send).toContain(t);
+    expect(send).not.toContain("Title the homeowner sees");
+    expect(send).not.toContain("cardTitle");
     const comments = readFileSync("src/components/onboarding/TaskTeamComments.tsx", "utf8");
     for (const t of ["Team comments", "Add a comment", "Attach", "Post comment"]) expect(comments).toContain(t);
   });
