@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,10 @@ import { usDate } from "@/lib/dates";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { OpportunityDetail, useOwnerCollaboration } from "@/components/onboarding/OwnerCollaboration";
 import { completionRowOpens } from "@/lib/onboarding-task-kinds";
+import { MultiFileUpload } from "@/components/MultiFileUpload";
+import { createAttachmentUploader } from "@/lib/attachment-upload-client";
+import { beginUploadFn, completeUploadFn } from "@/lib/attachments.functions";
+import { isMissingDbObject } from "@/lib/ao-ui";
 
 export type CompletionRow = {
   work_item_id: string;
@@ -149,12 +154,44 @@ function CompletionCard({ row: r }: { row: CompletionRow }) {
   );
 }
 
-/** The staff review of one owner completion: internal note, follow-up Task, owner feedback. */
+type ResponseFile = { document_id: string; name: string };
+
+/** The staff review of one owner completion: internal note, follow-up Task, owner feedback and shared files. */
 export function CompletionReviewForm({ row: r }: { row: CompletionRow }) {
   const qc = useQueryClient();
+  const begin = useServerFn(beginUploadFn);
+  const complete = useServerFn(completeUploadFn);
   const [note, setNote] = useState("");
   const [feedback, setFeedback] = useState("");
   const [taskId, setTaskId] = useState("");
+  const [files, setFiles] = useState<ResponseFile[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [uploadKey, setUploadKey] = useState(0);
+  const uploadIntent = useRef((file: File, key: string) => ({
+    entityType: "property" as const,
+    entityId: r.property_id,
+    uploadKey: key,
+    filename: file.name,
+    mimeType: file.type,
+    sizeBytes: file.size,
+    visibility: "owner_shared" as const,
+    category: null,
+  }));
+  uploadIntent.current = (file: File, key: string) => ({
+    entityType: "property" as const,
+    entityId: r.property_id,
+    uploadKey: key,
+    filename: file.name,
+    mimeType: file.type,
+    sizeBytes: file.size,
+    visibility: "owner_shared" as const,
+    category: null,
+  });
+  const [uploadOne] = useState(() => createAttachmentUploader(begin, complete, (file, key) => uploadIntent.current(file, key)));
+  const upload = async (file: File, progress: (pct: number) => void, key: string): Promise<ResponseFile> => ({
+    document_id: await uploadOne(file, progress, key),
+    name: file.name,
+  });
   const tasks = useQuery({
     queryKey: ["onb-tasks-lite", r.property_id],
     queryFn: async () => {
@@ -164,22 +201,33 @@ export function CompletionReviewForm({ row: r }: { row: CompletionRow }) {
   });
   const save = useMutation({
     mutationFn: async (status: CompletionRow["review_status"]) => {
-      const { error } = await supabase.rpc("record_owner_completion_review", {
+      const base = {
         _id: r.work_item_id,
         _status: status,
         _internal_note: note || undefined,
         _follow_up_task_id: taskId || undefined,
         _owner_feedback: feedback || undefined,
-      } as never);
-      if (error) throw error;
+      };
+      const result = files.length
+        ? await supabase.rpc("record_owner_completion_review", { ...base, _document_ids: files.map((f) => f.document_id) } as never)
+        : await supabase.rpc("record_owner_completion_review", base as never);
+      if (result.error) {
+        if (files.length && isMissingDbObject(result.error)) throw new Error("Sharing response files is not set up yet. Your review text is still here.");
+        throw result.error;
+      }
     },
     onSuccess: () => {
       toast.success("Review recorded.");
-      setNote(""); setFeedback(""); setTaskId("");
+      setNote(""); setFeedback(""); setTaskId(""); setFiles([]); setUploadKey((k) => k + 1);
       void qc.invalidateQueries({ queryKey: ["owner-completions"] });
+      void qc.invalidateQueries({ queryKey: ["owner-conversation"] });
+      void qc.invalidateQueries({ queryKey: ["owner-collaboration"] });
+      void qc.invalidateQueries({ queryKey: ["owner-opportunities"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
+  const needsFeedback = files.length > 0 && !feedback.trim();
+  const disabled = save.isPending || uploading || needsFeedback;
   return (
     <div className="space-y-2">
       <div>
@@ -197,11 +245,28 @@ export function CompletionReviewForm({ row: r }: { row: CompletionRow }) {
         <Label htmlFor={`fb-${r.work_item_id}`}>Feedback to the owner (optional. The owner will see this)</Label>
         <Textarea id={`fb-${r.work_item_id}`} rows={2} value={feedback} onChange={(e) => setFeedback(e.target.value)} />
       </div>
+      <div className="space-y-2">
+        <Label>Photos or files for the owner (optional)</Label>
+        <MultiFileUpload key={uploadKey} autoStart upload={upload} disabled={save.isPending || files.length >= 10} onBusyChange={setUploading} onResults={(added) => {
+          setFiles((current) => [...current, ...added.filter((f) => !current.some((x) => x.document_id === f.document_id))]);
+        }} />
+        {files.length ? (
+          <ul className="space-y-1" aria-label="Files to share">
+            {files.map((f) => (
+              <li key={f.document_id} className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-1 text-sm">
+                <span className="break-all">{f.name}</span>
+                <Button type="button" size="sm" variant="ghost" className="min-h-11" disabled={save.isPending} onClick={() => setFiles((current) => current.filter((x) => x.document_id !== f.document_id))}>Remove</Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {needsFeedback ? <p className="text-xs text-muted-foreground">Write feedback to send with these files.</p> : null}
+      </div>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" className="min-h-11" disabled={save.isPending} onClick={() => save.mutate("reviewed")}>Mark reviewed</Button>
-        <Button size="sm" className="min-h-11" variant="outline" disabled={save.isPending} onClick={() => save.mutate("follow_up_needed")}>Follow-up needed</Button>
+        <Button size="sm" className="min-h-11" disabled={disabled} onClick={() => save.mutate("reviewed")}>Mark reviewed</Button>
+        <Button size="sm" className="min-h-11" variant="outline" disabled={disabled} onClick={() => save.mutate("follow_up_needed")}>Follow-up needed</Button>
         {r.review_status !== "needs_review" ? (
-          <Button size="sm" className="min-h-11" variant="ghost" disabled={save.isPending} onClick={() => save.mutate("needs_review")}>Return to needs review</Button>
+          <Button size="sm" className="min-h-11" variant="ghost" disabled={disabled} onClick={() => save.mutate("needs_review")}>Return to needs review</Button>
         ) : null}
       </div>
     </div>

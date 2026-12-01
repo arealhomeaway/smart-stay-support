@@ -7,8 +7,10 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { Download, Paperclip } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { attachmentUrlFn } from "@/lib/attachments.functions";
 import {
   CONVERSATION_STATE_META,
   buildThread,
@@ -49,6 +51,7 @@ export function OwnerConversation({
   const resolve = useServerFn(resolveOwnerRequest);
   const reopen = useServerFn(reopenOwnerRequest);
   const ask = useServerFn(requestOwnerResponse);
+  const fileUrl = useServerFn(attachmentUrlFn);
   const [text, setText] = useState("");
   const [askKind, setAskKind] = useState<"" | "feedback" | "decision">("");
   const key = ["owner-conversation", workItemId];
@@ -82,6 +85,17 @@ export function OwnerConversation({
   const resolved = state === "resolved";
   const pending = openResponseRequest(thread);
   const self = (a: string) => (viewer === "staff" ? a === "staff" : a === "homeowner");
+  const openFile = async (documentId: string, download: boolean) => {
+    const w = window.open("", "_blank");
+    try {
+      const { url } = await fileUrl({ data: { documentId, download } });
+      if (w) w.location.href = url;
+      else window.location.href = url;
+    } catch (e) {
+      w?.close();
+      toast.error(e instanceof Error ? e.message : "Could not open that file.");
+    }
+  };
 
   return (
     <section className="space-y-2" aria-label="Conversation with homeowner">
@@ -110,6 +124,20 @@ export function OwnerConversation({
                   {e.label ? ` · ${e.label}` : ""} · {when(e.at)}
                 </p>
                 {e.text ? <p className="whitespace-pre-wrap">{e.text}</p> : null}
+                {e.attachments?.length ? (
+                  <ul className="mt-2 space-y-1" aria-label="Response files">
+                    {e.attachments.map((f) => (
+                      <li key={f.document_id} className="flex flex-wrap items-center gap-1">
+                        <button type="button" className="inline-flex min-h-11 min-w-0 flex-1 items-center gap-2 break-all text-left text-primary underline-offset-4 hover:underline" onClick={() => void openFile(f.document_id, false)}>
+                          <Paperclip className="size-4 shrink-0" aria-hidden="true" /> {f.name}
+                        </button>
+                        <Button type="button" size="sm" variant="ghost" className="min-h-11" aria-label={`Download ${f.name}`} onClick={() => void openFile(f.document_id, true)}>
+                          <Download className="size-4" aria-hidden="true" /> Download
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </li>
             ),
           )}

@@ -4,7 +4,13 @@
 - [x] Reuse the card already linked to an onboarding Task; unlock it and keep its catalog title and description instead of creating another card.
 - [x] Remove the staff title input and the alternate custom-title server call.
 - [x] Stage `owner-card-unlock-fern` with preflight, isolated apply/undo practice and exact Fern IDs; apply only on exact approval.
-- [x] Verified 5,119 passing tests, 5 skipped, 0 failed across 545 files; preview build passed. Live Fern Ave changes wait on "Approved: apply owner-card-unlock-fern". No publishing.
+- [x] Verified 5,119 passing tests, 5 skipped, 0 failed across 545 files; preview build passed. Applied as migration 0393 after exact approval and read back the original card, archived duplicate and moved send record. No publishing.
+
+## Help ticket 86: staff response files (Emily, Dec 1)
+- [x] Reuse the shared upload queue and owner message history for staff feedback files.
+- [x] Show response files with view and download controls in the existing owner conversation.
+- [x] Stage `owner-response-files` with preflight, isolated apply/undo practice and checksums; apply only on exact approval.
+- [x] Verified 5,123 passing tests, 5 skipped, 0 failed after one unrelated timing-order test and its original batch passed on rerun; preview build passed. Ticket #86 remains new pending `Approved: apply owner-response-files`. No publishing.
 
 ## Group 1 (Emily, Dec 1): clean build, no duplicates
 - [x] #68 one list of six stage names on every plan view; old phase labels map into the six.

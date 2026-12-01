@@ -2752,6 +2752,13 @@
       "when": 1796150012435,
       "tag": "0392_exhibit_d_option",
       "breakpoints": true
+    },
+    {
+      "idx": 393,
+      "version": "7",
+      "when": 1796161106310,
+      "tag": "0393_owner_card_unlock_fern",
+      "breakpoints": true
     }
   ]
 }

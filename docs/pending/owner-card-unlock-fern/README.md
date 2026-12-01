@@ -1,6 +1,6 @@
 # owner-card-unlock-fern
 
-Staged Dec 1, 2026. Not applied. Apply only after the exact words: `Approved: apply owner-card-unlock-fern`.
+Staged Dec 1, 2026. Applied Dec 1, 2026 after the exact approval `Approved: apply owner-card-unlock-fern`, as migration 0393. Live readback confirmed the original card open, the duplicate archived and the send record moved.
 
 ## Permanent card rule
 

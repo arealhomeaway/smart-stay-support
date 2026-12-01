@@ -8,6 +8,8 @@
 
 export type ThreadAuthor = "homeowner" | "staff" | "system";
 
+export type ConversationAttachment = { document_id: string; name: string };
+
 export type ThreadEntry = {
   id: string;
   author: ThreadAuthor;
@@ -17,6 +19,7 @@ export type ThreadEntry = {
   at: string;
   event: "resolved" | "reopened" | "response_requested" | null;
   requestKind?: "feedback" | "decision" | null | undefined;
+  attachments?: ConversationAttachment[] | undefined;
 };
 
 export type ConversationMessage = {
@@ -27,6 +30,7 @@ export type ConversationMessage = {
   event: string | null;
   request_kind?: string | null;
   created_at: string;
+  attachments?: ConversationAttachment[] | undefined;
 };
 
 export type LegacyResponse = {
@@ -71,6 +75,7 @@ export function buildThread(legacy: LegacyResponse[], messages: ConversationMess
       at: m.created_at,
       event: (m.event === "resolved" || m.event === "reopened" || m.event === "response_requested" ? m.event : null) as ThreadEntry["event"],
       requestKind: (m.request_kind === "feedback" || m.request_kind === "decision" ? m.request_kind : null) as ThreadEntry["requestKind"],
+      attachments: m.attachments ?? [],
     })),
   ];
   return entries.sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
