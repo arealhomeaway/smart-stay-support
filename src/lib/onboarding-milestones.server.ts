@@ -12,7 +12,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { writeAudit } from "./audit.server";
 import { assertOnboardingPropertyManagement } from "./onboarding-task-access.server";
 import { resolveHandoff, type HandoffDateSource } from "./onboarding-dates";
-import { applyScheduleRecalc, previewScheduleRecalc } from "./onboarding-schedule.server";
+import { autopopulateProjectDeadlines } from "./onboarding-schedule.server";
 
 type Client = SupabaseClient<Database>;
 
@@ -39,7 +39,7 @@ export async function saveOnboardingMilestones(supabase: Client, userId: string,
   // retired one, and the newest live project owns the handoff date.
   const projects = await supabase
     .from("onboarding_projects")
-    .select("id, modules, target_handoff_on, target_handoff_source, planned_closing_on, possession_on")
+    .select("id, modules, owner_type, target_handoff_on, target_handoff_source, planned_closing_on, possession_on")
     .eq("property_id", input.propertyId)
     .neq("status", "cancelled")
     .order("created_at", { ascending: false })
@@ -93,22 +93,28 @@ export async function saveOnboardingMilestones(supabase: Client, userId: string,
     after: { ...input, targetHandoff: handoff },
   });
 
-  // Re-date the plan from the new anchors, leaving hand-set dates alone.
+  // The one re-date step: access-paced work follows access, closing-tied
+  // work (Pre-Close) follows closing. Hand-set and finished dates are kept.
   let redated = 0;
+  let paced = 0;
   try {
-    const preview = await previewScheduleRecalc(supabase, userId, { propertyId: input.propertyId });
-    const ids = preview.rows.filter((r) => r.changed).map((r) => r.taskId);
-    if (ids.length) {
-      const applied = await applyScheduleRecalc(supabase, userId, {
-        propertyId: input.propertyId,
-        taskIds: ids,
-      });
-      redated = applied.applied;
-    }
-  } catch {
+    const schedule = await autopopulateProjectDeadlines(supabase, userId, input.propertyId);
+    redated = schedule.dated;
+    paced = schedule.paced;
+  } catch (error) {
     // Dates saved; a recalculation clash must not lose the milestone edit.
-    redated = 0;
+    console.error("onboarding re-date skipped", error);
   }
 
-  return { ok: true as const, targetHandoffOn: handoff?.targetHandoffOn ?? null, source: handoff?.source ?? "auto", redated };
+  // A home already marked Active Owner starts its program on its own, through
+  // the existing automatic enrollment. No extra switch for staff to press.
+  const isActiveOwner =
+    Boolean(project.data) &&
+    ((project.data?.modules ?? []).includes("active_owner") || project.data?.owner_type === "Active Owner");
+  if (isActiveOwner && (input.plannedClosingOn || input.actualClosingOn || input.actualAccessOn)) {
+    const { enrollAutomatically } = await import("./onboarding-project.server");
+    await enrollAutomatically(supabase, userId, input.propertyId, "closing_added");
+  }
+
+  return { ok: true as const, targetHandoffOn: handoff?.targetHandoffOn ?? null, source: handoff?.source ?? "auto", redated, paced };
 }

@@ -62,8 +62,8 @@ export type SchedulePreview = {
 };
 
 /**
- * Save the three separate milestone dates. Saving anchors never moves a task
- * date on its own — recalculation is always a second, explicit step.
+ * Schedule panel save. Delegates to the one canonical date save
+ * (saveOnboardingMilestones) so every screen writes dates the same way.
  */
 export async function saveScheduleAnchors(
   supabase: Client,
@@ -76,40 +76,9 @@ export async function saveScheduleAnchors(
   },
 ) {
   await assertOnboardingStaff(supabase, userId);
-  await assertOnboardingPropertyManagement(supabase, userId, input.propertyId);
-  const { error } = await supabase
-    .from("properties")
-    .update({
-      planned_closing_on: input.plannedClosingOn,
-      actual_closing_on: input.actualClosingOn,
-      actual_access_on: input.actualAccessOn,
-    })
-    .eq("id", input.propertyId);
-  if (error) throw error;
-
-  // Keep the active project and the property aligned. Other onboarding pages
-  // read project dates, while work scheduling reads the property dates.
-  const projectUpdate = await supabase
-    .from("onboarding_projects")
-    .update({
-      planned_closing_on: input.plannedClosingOn,
-      possession_on: input.actualAccessOn,
-    })
-    .eq("property_id", input.propertyId)
-    .neq("status", "cancelled");
-  if (projectUpdate.error) throw projectUpdate.error;
-
-  const schedule = input.actualAccessOn
-    ? await autopopulateProjectDeadlines(supabase, userId, input.propertyId)
-    : { paced: 0, dated: 0 };
-  await writeAudit({
-    actorId: userId,
-    action: "onboarding_anchors_saved",
-    entityType: "property",
-    entityId: input.propertyId,
-    after: { ...input, schedule },
-  });
-  return { ok: true as const, ...schedule };
+  const { saveOnboardingMilestones } = await import("./onboarding-milestones.server");
+  const saved = await saveOnboardingMilestones(supabase, userId, input);
+  return { ok: true as const, paced: saved.paced, dated: saved.redated };
 }
 
 /** Compute — but do not apply — the effect of the current anchor dates. */
@@ -308,7 +277,7 @@ export async function repaceProjectFromAccess(
 
   const tasks = await supabase
     .from("onboarding_tasks")
-    .select("id, title, status, due_on_overridden, sort_order, parent_task_id")
+    .select("id, title, stage, status, due_on_overridden, sort_order, parent_task_id, schedule_anchor")
     .eq("property_id", input.propertyId)
     .is("archived_at", null)
     .order("sort_order");
@@ -318,7 +287,9 @@ export async function repaceProjectFromAccess(
   const { activeOwnerFor } = await import("./active-owner.server");
   const windowDays = setupWindowDays(Boolean(await activeOwnerFor(supabase, input.propertyId)));
 
-  const list = tasks.data ?? [];
+  // Pre-Close and Intake work, and anything already following a closing
+  // date, stays tied to closing: only access-paced work is re-paced here.
+  const list = (tasks.data ?? []).filter((task) => followsAccess(task));
   const parents = list.filter((task) => !task.parent_task_id);
   const total = parents.length;
   const offsetByTask = new Map<string, number>();
@@ -358,6 +329,16 @@ export async function repaceProjectFromAccess(
   return { ok: true as const, updated };
 }
 
+const CLOSING_STAGES = new Set(["Pre-Close", "Intake", "post_contract"]);
+const CLOSING_ANCHORS = new Set(["planned_closing", "actual_closing"]);
+
+/** True when a step is paced from access; closing-tied steps never are. */
+export function followsAccess(task: { stage: string | null; schedule_anchor: string | null }) {
+  if (task.stage && CLOSING_STAGES.has(task.stage)) return false;
+  if (task.schedule_anchor && CLOSING_ANCHORS.has(task.schedule_anchor)) return false;
+  return true;
+}
+
 /**
  * Apply the canonical access-date schedule immediately. Completed work and
  * dates a person set manually are preserved by the two underlying operations.
@@ -367,7 +348,16 @@ export async function autopopulateProjectDeadlines(
   userId: string,
   propertyId: string,
 ) {
-  const paced = await repaceProjectFromAccess(supabase, userId, { propertyId });
+  const property = await supabase
+    .from("properties")
+    .select("actual_access_on")
+    .eq("id", propertyId)
+    .single();
+  if (property.error) throw property.error;
+  // Without access, closing-tied steps still follow a changed closing date.
+  const paced = property.data.actual_access_on
+    ? await repaceProjectFromAccess(supabase, userId, { propertyId })
+    : { updated: 0 };
   const preview = await previewScheduleRecalc(supabase, userId, { propertyId });
   const applied = await applyScheduleRecalc(
     supabase,

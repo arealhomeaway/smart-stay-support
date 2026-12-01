@@ -114,3 +114,4 @@
 - Staff email composers and independent template tabs reuse one department-scoped library over email_templates; stages project existing plan-step links, and recipient identity reads the canonical property_owners binding plus active program members as the caller. Why: edits reach future drafts without duplicate templates, stale contacts or cross-department leakage.
 
 - Onboarding stage names come only from SIX_STAGES (onboarding-board.ts); other lists alias it and stageLabel maps stored stages via sixStageFor. Why: one stage vocabulary on every plan view.
+- Onboarding dates: every closing/access save goes through saveOnboardingMilestones, re-dating via autopopulateProjectDeadlines; Pre-Close/Intake and closing-anchored steps never re-pace from access (followsAccess); Active Owner homes enroll via enrollAutomatically on save. Why: one date path, Pre-Close follows closing, no extra switch.

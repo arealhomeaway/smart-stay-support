@@ -423,7 +423,7 @@ export async function updateProject(
   // Possession/access is the schedule anchor. A scope save must leave every
   // unfinished, non-manual step with its current calculated deadline; staff
   // should never need a second button to make the plan usable.
-  if (input.possessionOn) {
+  if (input.possessionOn !== undefined || input.plannedClosingOn !== undefined) {
     const { autopopulateProjectDeadlines } = await import("./onboarding-schedule.server");
     // Best effort: the dates are already saved, so a pacing hiccup must never
     // turn a successful save into an error the user sees.
@@ -503,7 +503,7 @@ function describeScope(row: ProjectRow) {
  * automatic path, on the server, recorded as the person who saved. Never throws, so the
  * save that triggered it always stands.
  */
-async function enrollAutomatically(
+export async function enrollAutomatically(
   supabase: Client,
   userId: string,
   propertyId: string,
