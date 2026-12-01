@@ -244,7 +244,7 @@ export function VendorDatabase({
     const name = window.prompt("Name this view")?.trim();
     if (!name) return;
     const shared = window.confirm("Share this view with the Operations team? (Cancel keeps it personal.)");
-    const { error } = await supabase.from("vendor_saved_views").insert({ name, shared, config: view as unknown as Json });
+    const { error } = await supabase.from("vendor_saved_views").insert({ name, shared, config: view as unknown as NonNullable<Json> });
     if (error) { toast.error(errorText(error)); return; }
     toast.success("View saved");
     invalidate();
