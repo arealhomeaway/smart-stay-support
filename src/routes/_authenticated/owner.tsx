@@ -544,6 +544,7 @@ function OwnerHubBody({
           onCloseDetail={() => void navigate({ search: (prev) => { const { opportunity: _o, ...rest } = prev; return rest; }, replace: true })}
           renderReview={renderReview}
           programLive={programLive}
+          startBlocked={programDisplay.canStart ? null : programDisplay.futureStart ? `You can start this once your program begins on ${usCalendarDate(programDisplay.futureStart)}.` : "You can start this once your program begins."}
           blockedReason={preview ? null : logHoursBlockedReason}
           hourEntries={hourEntries}
           {...(preview || logHoursBlockedReason ? {} : { onLogHours: openManualLog })}
@@ -569,6 +570,7 @@ function OwnerHubBody({
           onSeeComing={seeComing}
           renderReview={renderReview}
           programLive={programLive}
+          startBlocked={programDisplay.canStart ? null : programDisplay.futureStart ? `You can start this once your program begins on ${usCalendarDate(programDisplay.futureStart)}.` : "You can start this once your program begins."}
           hourEntries={hourEntries}
           blockedReason={preview ? null : logHoursBlockedReason}
           {...(preview || logHoursBlockedReason ? {} : { onLogHours: openManualLog })}

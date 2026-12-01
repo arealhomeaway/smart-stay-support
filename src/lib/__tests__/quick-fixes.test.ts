@@ -55,11 +55,15 @@ describe("ZIP selection", () => {
 });
 describe("program display before start", () => {
   it("hides countdown before start without restricting enrolled participation", () => {
-    expect(ownerProgramDisplay("2026-11-10", "2026-10-29")).toEqual({ futureStart: "2026-11-10", showCountdown: false });
+    expect(ownerProgramDisplay("2026-11-10", "2026-10-29")).toEqual({ futureStart: "2026-11-10", showCountdown: false, canStart: false });
     expect(ownerHoursEligibility({ status: "active" }, [{ inclusionStatus: "included", closingDate: "2026-11-10" }], "2026-10-29").eligible).toBe(true);
   });
   it("shows normal countdown on the start date", () => {
     expect(ownerProgramDisplay("2026-10-29", "2026-10-29").showCountdown).toBe(true);
+    expect(ownerProgramDisplay("2026-10-29", "2026-10-29").canStart).toBe(true);
+  });
+  it("#38: no start date yet hides the countdown and blocks Start", () => {
+    expect(ownerProgramDisplay(null, "2026-10-29")).toEqual({ futureStart: null, showCountdown: false, canStart: false });
   });
 });
 describe("creation Owner priority", () => {

@@ -111,5 +111,7 @@ describe("card files from the linked step", () => {
   });
   it("shows nothing while the card still waits on ARHA", () => {
     expect(cardFilesByReview([{ id: "r1", status: "prepared", onboarding_task_id: "t1" }], files)).toEqual({});
+    // Files from the step the card was sent from show even when the direct link is missing.
+    expect(cardFilesByReview([{ id: "r1", status: "awaiting_owner", onboarding_task_id: null }], files, new Map([["r1", ["t1"]]]))).toEqual({ r1: [f] });
   });
 });

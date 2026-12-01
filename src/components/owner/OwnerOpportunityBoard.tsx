@@ -119,6 +119,7 @@ export function OwnerOpportunityBoard({
   onLogHours,
   blockedReason = null,
   programLive = false,
+  startBlocked = null,
   hourEntries = NO_ENTRIES,
   onSeeComing,
 }: {
@@ -141,6 +142,8 @@ export function OwnerOpportunityBoard({
   blockedReason?: string | null;
   /** The viewed program is live (not closed or archived): the outside wording's log time sentence. */
   programLive?: boolean;
+  /** Ticket #38: why optional Opportunities cannot start yet (the program has not started). */
+  startBlocked?: string | null;
   /** The owner's logged hours, for "[hours] hrs logged" on completed cards. */
   hourEntries?: HourEntry[];
   /** Home page: "See what's coming" opens Opportunities at Coming soon. */
@@ -396,7 +399,7 @@ export function OwnerOpportunityBoard({
     onError: (e) => toast.error(e instanceof Error ? e.message : "Could not start this Opportunity."),
   });
   const beginStart = (t: LibraryTemplate) => {
-    if (readOnly || starting.isPending) return;
+    if (readOnly || startBlocked || starting.isPending) return;
     const homesFor = opp.startableHomes(t);
     const pick = tab && tab !== "all" ? tab : homesFor.length === 1 ? homesFor[0]!.propertyId : null;
     if (pick) starting.mutate({ templateId: t.id, propertyId: pick });
@@ -554,6 +557,7 @@ export function OwnerOpportunityBoard({
           onClose={close}
           onStart={beginStart}
           starting={starting.isPending}
+          startBlocked={startBlocked}
           blockedReason={blockedReason}
           programLive={programLive}
           entries={hourEntries}
@@ -695,7 +699,7 @@ function OppCard({
 
 /** Opens the item's own panel: each source keeps its own record and actions. */
 function ItemPanel({
-  item, programId, homes, homeName, multi, readOnly, preview, reviews, live, templates, renderReview, onClose, onStart, starting, blockedReason, onLogHours, programLive, entries,
+  item, programId, homes, homeName, multi, readOnly, preview, reviews, live, templates, renderReview, onClose, onStart, starting, startBlocked, blockedReason, onLogHours, programLive, entries,
 }: {
   item: Item;
   programId: string;
@@ -710,6 +714,7 @@ function ItemPanel({
   renderReview: (review: BoardReview, open: boolean, onOpenChange: (next: boolean) => void) => ReactNode;
   onClose: () => void;
   onStart: (t: LibraryTemplate) => void;
+  startBlocked: string | null;
   starting: boolean;
   blockedReason: string | null;
   onLogHours?: (activity: string, propertyId: string | null) => void;
@@ -758,7 +763,7 @@ function ItemPanel({
     );
   }
   const t = templates.find((x) => x.id === item.id);
-  return t ? <TemplatePanel template={t} home={home} readOnly={readOnly} starting={starting} onStart={() => onStart(t)} onOpenChange={onOpenChange} /> : null;
+  return t ? <TemplatePanel template={t} home={home} readOnly={readOnly} starting={starting} startBlocked={startBlocked} onStart={() => onStart(t)} onOpenChange={onOpenChange} /> : null;
 }
 
 function PlanCardPanel({
@@ -822,8 +827,9 @@ function PlanCardPanel({
 }
 
 function TemplatePanel({
-  template, home, readOnly, starting, onStart, onOpenChange,
+  template, home, readOnly, starting, startBlocked, onStart, onOpenChange,
 }: {
+  startBlocked: string | null;
   template: LibraryTemplate;
   home: string;
   readOnly: boolean;
@@ -843,9 +849,12 @@ function TemplatePanel({
       home={home}
       footer={
         readOnly ? null : (
-          <Button className="min-h-11" size="sm" disabled={starting} onClick={onStart}>
-            {starting ? "Starting…" : "Start"}
-          </Button>
+          <div className="flex flex-col items-end gap-1">
+            {startBlocked ? <p className="text-xs text-muted-foreground">{startBlocked}</p> : null}
+            <Button className="min-h-11" size="sm" disabled={starting || Boolean(startBlocked)} onClick={onStart}>
+              {starting ? "Starting…" : "Start"}
+            </Button>
+          </div>
         )
       }
     >
