@@ -68,10 +68,27 @@ export function OverviewCards(p: {
   onOpenDetails: () => void;
   onOpenOwner: () => void;
   shortDate: (iso: string) => string;
+  /** #41: the existing LOA status and PMA Status, with their due dates. */
+  agreements?: { loaLabel: string | null; loaSignBy: string | null; loaLate: boolean; pmaStatus: string | null; pmaDueBy: string | null; pmaLate: boolean };
 }) {
   const link = "inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline";
+  const a = p.agreements;
   return (
     <div className="grid gap-4 lg:grid-cols-3">
+      {a ? (
+        <Card title="Agreements" footer={<button type="button" className={link} onClick={p.onOpenDetails}>Open details ›</button>}>
+          <ul className="space-y-2 text-sm">
+            <li>
+              <p className="font-medium">Utilities LOA: {a.loaLabel ?? "Not set"}</p>
+              {a.loaSignBy ? <p className={a.loaLate ? "text-destructive" : "text-muted-foreground"}>Sign by {p.shortDate(a.loaSignBy)}{a.loaLate ? " · Late" : ""}</p> : null}
+            </li>
+            <li>
+              <p className="font-medium">PMA status: {a.pmaStatus ?? "Not set"}</p>
+              {a.pmaDueBy ? <p className={a.pmaLate ? "text-destructive" : "text-muted-foreground"}>Due by {p.shortDate(a.pmaDueBy)}{a.pmaLate ? " · Late" : ""}</p> : null}
+            </li>
+          </ul>
+        </Card>
+      ) : null}
       <Card
         title="Progress"
         footer={

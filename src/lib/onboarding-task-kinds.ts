@@ -79,7 +79,27 @@ export type KindSettings = {
   ownerMessage?: string | null | undefined;
   /** Item 39: Send (to the homeowner, or the email) waits until the Task has a file. */
   requireFile?: boolean | undefined;
+  /** #45: the Exhibit D choice step, a utility setup step (voided by Option 3) or the utility matrix step. */
+  utilityRole?: UtilityRole | undefined;
+  /** #34: folder inside the home's SharePoint folder that this step's uploads are also saved to. */
+  oneDriveFolder?: string | undefined;
 };
+
+export const UTILITY_ROLES = [
+  { code: "exhibit_d_choice", label: "Exhibit D choice" },
+  { code: "utility_setup", label: "Utility setup step" },
+  { code: "utility_matrix", label: "Utility matrix step" },
+] as const;
+export type UtilityRole = (typeof UTILITY_ROLES)[number]["code"];
+export const ONEDRIVE_FOLDER_MAX = 200;
+
+/** #34: "New House Setup Documents / Window Covering Details" becomes clean path parts; null when unusable. */
+export function oneDriveFolderParts(raw: string | null | undefined): string[] | null {
+  if (!raw) return null;
+  const parts = raw.split("/").map((x) => x.trim()).filter(Boolean);
+  if (!parts.length || parts.some((x) => x === "." || x === ".." || /[\\:*?"<>|#%]/.test(x))) return null;
+  return parts;
+}
 
 export function isTaskKind(v: unknown): v is TaskKindCode {
   return typeof v === "string" && (TASK_KINDS as readonly string[]).includes(v);
@@ -104,7 +124,7 @@ export function effectiveTaskKind(t: {
 
 export function kindSettings(raw: unknown): KindSettings {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
-  const r = raw as { emailTemplateId?: unknown; trade?: unknown; fields?: unknown; where?: unknown; fallback?: unknown; documentName?: unknown; ownerMessage?: unknown; requireFile?: unknown };
+  const r = raw as { emailTemplateId?: unknown; trade?: unknown; fields?: unknown; where?: unknown; fallback?: unknown; documentName?: unknown; ownerMessage?: unknown; requireFile?: unknown; utilityRole?: unknown; oneDriveFolder?: unknown };
   const out: KindSettings = {};
   if (typeof r.emailTemplateId === "string" && r.emailTemplateId) out.emailTemplateId = r.emailTemplateId;
   if (typeof r.trade === "string" && r.trade) out.trade = r.trade;
@@ -117,6 +137,11 @@ export function kindSettings(raw: unknown): KindSettings {
   if (typeof r.documentName === "string" && r.documentName.trim()) out.documentName = r.documentName.trim().slice(0, OUTSIDE_DOCUMENT_MAX);
   if (typeof r.ownerMessage === "string" && r.ownerMessage.trim()) out.ownerMessage = r.ownerMessage.trim().slice(0, OUTSIDE_MESSAGE_MAX);
   if (r.requireFile === true) out.requireFile = true;
+  if (typeof r.utilityRole === "string" && UTILITY_ROLES.some((u) => u.code === r.utilityRole)) out.utilityRole = r.utilityRole as UtilityRole;
+  if (typeof r.oneDriveFolder === "string") {
+    const parts = oneDriveFolderParts(r.oneDriveFolder.slice(0, ONEDRIVE_FOLDER_MAX));
+    if (parts) out.oneDriveFolder = parts.join(" / ");
+  }
   return out;
 }
 

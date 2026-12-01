@@ -81,6 +81,8 @@ import type { ReleaseContext } from "@/lib/onboarding-state";
 import { stageLabel } from "@/lib/onboarding";
 import { STATUS_LABEL, STATUS_STATE, assigneeLabel, viewTask, type WorkflowTask } from "@/lib/onboarding-workflow";
 import { usDate, usDateTime } from "@/lib/dates";
+import { copyTaskFilesToOneDriveFn } from "@/lib/onedrive-task-copy.functions";
+import { ExhibitDChoice, ExhibitDMatrixReminder } from "@/components/onboarding/ExhibitDChoice";
 
 /** Assign to me: the Director (or leadership) takes any onboarding Task. */
 function TakeTaskButton({ taskId, assignedTo }: { taskId: string; assignedTo: string | null }) {
@@ -241,6 +243,16 @@ export function TaskDrawer({
   const router = useRouter();
   // Same list (and cache key) the Task's file panel reads: a stored file is proof.
   const listFiles = useServerFn(listAttachmentsFn);
+  const copyToOneDrive = useServerFn(copyTaskFilesToOneDriveFn);
+  const oneDriveCopy = useMutation({
+    mutationFn: copyToOneDrive,
+    onSuccess: (r) => {
+      if (r.copied) toast.success(r.copied === 1 ? "Also saved to OneDrive." : `${r.copied} files also saved to OneDrive.`);
+      if (r.failed) toast.error("Some files could not be saved to OneDrive. They are safe in Resolve.");
+      if (r.skipped === "no_home_folder") toast.error("Add the home folder in SharePoint on Home details to save files to OneDrive.");
+    },
+    onError: () => toast.error("The files could not be saved to OneDrive. They are safe in Resolve."),
+  });
   const stepFiles = useQuery({
     queryKey: ["attachments", "onboarding_task", task?.id ?? "none"],
     queryFn: () => listFiles({ data: { entityType: "onboarding_task", entityId: task!.id } }),
@@ -477,6 +489,7 @@ export function TaskDrawer({
         title="Files"
         description={middle === "upload_files" && task.done_when ? task.done_when : uploadHint(taskKind({ title: task.title, detail: task.detail }))}
         folderPick={{ defaultFolder: taskDefaultFolder({ title: task.title, role: task.assigned_seat ?? null }) }}
+        {...(settings.oneDriveFolder ? { onUploaded: (ids: string[]) => { if (ids.length) oneDriveCopy.mutate({ data: { taskId: task.id, documentIds: ids } }); } } : {})}
       />
       <LinkedStepFiles taskId={task.id} canManage={canManageTask && !disabled} />
       {isPhotoStep(task.title) && <OpenPhotosFolderButton propertyId={task.property_id} />}
@@ -927,6 +940,8 @@ export function TaskDrawer({
               </section>
             )}
 
+            {settings.utilityRole === "exhibit_d_choice" && <ExhibitDChoice propertyId={task.property_id} canEdit={canManageTask && !disabled} />}
+            {settings.utilityRole === "utility_matrix" && <ExhibitDMatrixReminder propertyId={task.property_id} />}
             {middle !== "approval" && <TaskReviewPanel taskId={task.id} />}
             {visualTrack && <TaskGallery taskId={task.id} />}
             {showsBreezewayHomeLink(task.title) && <BreezewayHomeLink propertyId={task.property_id} />}

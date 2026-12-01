@@ -24,6 +24,8 @@ const settingsSchema = z
     documentName: z.string().trim().max(OUTSIDE_DOCUMENT_MAX).nullable().optional(),
     ownerMessage: z.string().trim().max(OUTSIDE_MESSAGE_MAX).nullable().optional(),
     requireFile: z.boolean().optional(),
+    utilityRole: z.enum(["exhibit_d_choice", "utility_setup", "utility_matrix"]).nullable().optional(),
+    oneDriveFolder: z.string().trim().max(200).nullable().optional(),
   })
   .strict();
 
@@ -79,9 +81,17 @@ export const readTaskKindFn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ taskId: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
     const db = context.supabase as unknown as Loose;
-    const r = await db.from("onboarding_tasks").select("task_kind, kind_settings").eq("id", data.taskId).maybeSingle();
+    const r = await db.from("onboarding_tasks").select("task_kind, kind_settings, template_task_id").eq("id", data.taskId).maybeSingle();
     if (r.error || !r.data) return { ready: false as const, kind: null, settings: {} };
-    return { ready: true as const, kind: String(r.data.task_kind), settings: kindSettings(r.data.kind_settings) };
+    const settings = kindSettings(r.data.kind_settings);
+    // #45/#34: the step's utility role and OneDrive folder also reach homes started before they were set.
+    if (r.data.template_task_id && (!settings.utilityRole || !settings.oneDriveFolder)) {
+      const step = await db.from("onboarding_template_tasks").select("kind_settings").eq("id", r.data.template_task_id).maybeSingle();
+      const fromStep = kindSettings(step.data?.kind_settings);
+      if (!settings.utilityRole && fromStep.utilityRole) settings.utilityRole = fromStep.utilityRole;
+      if (!settings.oneDriveFolder && fromStep.oneDriveFolder) settings.oneDriveFolder = fromStep.oneDriveFolder;
+    }
+    return { ready: true as const, kind: String(r.data.task_kind), settings };
   });
 
 /** Vendors for one home's market and trade; the home's own active vendors first, with their note. */

@@ -1,3 +1,5 @@
+import { agreementLate, loaSignBy, pmaDueBy } from "@/lib/agreements";
+import { LOA_STATUSES } from "@/lib/home-details";
 import { useTaskWorkOrderStatuses } from "@/components/onboarding/TaskWorkOrderChip";
 import { EscalationsSection } from "@/components/onboarding/escalations/EscalationsSection";
 import { formatPropertyLabel } from "@/lib/property-label";
@@ -910,6 +912,20 @@ function PropertyWorkspace() {
             onOpenDetails={() => setSection("team")}
             onOpenOwner={() => goTab("owner")}
             shortDate={shortDate}
+            agreements={(() => {
+              const loa = (projectRow as { loa_status?: string | null } | null)?.loa_status ?? null;
+              const pma = details.pma_status ?? null;
+              const signBy = loaSignBy(current.planned_closing_on);
+              const dueBy = pmaDueBy(current.actual_access_on);
+              return {
+                loaLabel: LOA_STATUSES.find((x) => x.value === loa)?.label ?? null,
+                loaSignBy: signBy,
+                loaLate: agreementLate(signBy, loa === "signed" || loa === "not_needed", today),
+                pmaStatus: pma,
+                pmaDueBy: dueBy,
+                pmaLate: agreementLate(dueBy, pma === "PMA Received", today),
+              };
+            })()}
           />
           <UpdatesFeed
             notes={notes as never}

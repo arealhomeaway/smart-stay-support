@@ -14,6 +14,8 @@ import {
   OUTSIDE_PLACES,
   TASK_KINDS,
   TASK_KIND_LABEL,
+  UTILITY_ROLES,
+  ONEDRIVE_FOLDER_MAX,
   type FillFieldCode,
   type KindSettings,
   type TaskKindCode,
@@ -135,6 +137,28 @@ export function StepKindFields({
         />
         Needs a file before sending
       </label>
+      <div className="space-y-1">
+        <Label>Utilities</Label>
+        <Select value={value.settings.utilityRole ?? "none"} onValueChange={(v) => set({ utilityRole: v === "none" ? undefined : (v as KindSettings["utilityRole"]) })}>
+          <SelectTrigger className="min-h-11" aria-label="Utilities"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Not a utilities step</SelectItem>
+            {UTILITY_ROLES.map((u) => <SelectItem key={u.code} value={u.code}>{u.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="step-onedrive-folder">Save uploads to OneDrive folder</Label>
+        <Input
+          id="step-onedrive-folder"
+          className="min-h-11"
+          maxLength={ONEDRIVE_FOLDER_MAX}
+          placeholder="New House Setup Documents / Window Covering Details"
+          value={value.settings.oneDriveFolder ?? ""}
+          onChange={(e) => set({ oneDriveFolder: e.target.value || undefined })}
+        />
+        <p className="text-xs text-muted-foreground">Inside the home's folder. Leave empty to keep files in Resolve only.</p>
+      </div>
     </div>
   );
 }

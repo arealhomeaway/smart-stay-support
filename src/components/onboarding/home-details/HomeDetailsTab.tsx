@@ -5,6 +5,8 @@
  * read Not set or Not assigned in red. View-only viewers see no Edit buttons. Codes stay
  * behind the logged Show and are never searched by value. Rules: src/lib/home-details.ts.
  */
+import { exhibitDLabel } from "@/lib/exhibit-d";
+import { useExhibitD } from "@/components/onboarding/ExhibitDChoice";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -127,6 +129,7 @@ export function HomeDetailsTab(p: HomeDetailsProps) {
   const qc = useQueryClient();
   const viewOnly = detailsViewOnly(viewer);
   const hubFn = useServerFn(getPropertyHubFn);
+  const exhibitD = useExhibitD(propertyId);
   const hub = useQuery({ queryKey: ["property-hub", propertyId], queryFn: () => hubFn({ data: { propertyId } }), retry: false });
   const profile = ((hub.data as { profile?: HomeProfileData } | undefined)?.profile ?? null) as HomeProfileData | null;
   const { ctx, canManageCodes } = useProfileContext(propertyId, profile);
@@ -284,6 +287,7 @@ export function HomeDetailsTab(p: HomeDetailsProps) {
         out.push(profileRow(item, sec.title, target));
       }
     }
+    if (exhibitD.data?.ready) out.push({ id: "exhibit_d_option", section: "utilities", label: "Exhibit D choice", value: exhibitDLabel(exhibitD.data.option) });
     out.push(ref("builder", "hoa", "Builder", "builder", "text"));
     out.push(ref("ccrs_reviewed_on", "hoa", "CC&Rs reviewed", "ccrs_reviewed_on", "date"));
     out.push(ref("ccrs_note", "hoa", "CC&Rs note", "ccrs_note", "text"));
@@ -336,7 +340,7 @@ export function HomeDetailsTab(p: HomeDetailsProps) {
       };
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.project, p.dates, p.owner, ownerRec, ownerLine?.names, ownerLine?.legal, p.lifecycle, p.canSetStatus, team.data, stagers.data, pid.data, ctx, canManageCodes, history.data, viewer, viewOnly]);
+  }, [p.project, p.dates, p.owner, ownerRec, ownerLine?.names, ownerLine?.legal, p.lifecycle, p.canSetStatus, team.data, stagers.data, pid.data, ctx, canManageCodes, history.data, viewer, viewOnly, exhibitD.data]);
 
   const [query, setQuery] = useState("");
   const [focus, setFocus] = useState<string | null>(null);

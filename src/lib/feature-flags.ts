@@ -27,6 +27,8 @@ export const FLAG_KEYS = [
   "operations_queue_v2",
   "onboarding_portal_v2",
   "onboarding_sharepoint_docs",
+  // #34: copy Task uploads into the step's OneDrive folder. Off until tested.
+  "onedrive_task_copy",
   "onboarding_external_sync",
   // Launch-state gates for workstreams that ship after the Operations beta.
   "vendor_portal",
