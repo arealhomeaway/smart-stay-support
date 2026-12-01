@@ -2,7 +2,8 @@
 
 ## Group 1 (Emily, Dec 1): clean build, no duplicates
 - [x] #68 one list of six stage names on every plan view; old phase labels map into the six.
-- [ ] #32 access and closing dates: waits on Emily's choices (Active Owner start on access, release of locked cards, which date save path stays).
+- [x] #32 one closing/access save path; Pre-Close stays tied to closing; Active Owner homes use the existing automatic start.
+- [x] Re-anchor the one affected Pre-Close Task at 624 Daniel Court to planned closing minus 6 days.
 
 ## Full suite and publish readiness (Emily, Nov 26)
 - [x] Diagnose and correct the six failures against approved rules; rerun affected tests without changing live data or publishing.
