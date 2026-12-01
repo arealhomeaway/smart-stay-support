@@ -16,6 +16,7 @@ import { useRouteContext } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { attachmentUrlFn } from "@/lib/attachments.functions";
 import { Dialog } from "@/components/ui/dialog";
 import { OpportunityDetail, StartDialog, arhaStatus, useOwnerOpportunityData, type Live, type OpportunityHome } from "@/components/owner/OwnerOpportunities";
 import { OwnerSidePanel, PanelSection } from "@/components/owner/OwnerSidePanel";
@@ -218,6 +219,7 @@ export function OwnerOpportunityBoard({
         completedAt: c.owner_completed_at ?? null,
         reviewId: c.owner_review_id ?? null,
         outputFields: c.output_fields,
+        sharedFiles: (c.owner_review_id ? onboarding.data?.cardFiles?.[c.owner_review_id] ?? [] : []).map((f) => ({ document_id: f.id, name: f.title })),
       });
     }
 
@@ -807,6 +809,11 @@ function PlanCardPanel({
         <LoadError what="The instructions" onRetry={outsideState.retry} />
       ) : outsideLine || row.what_text ? <PanelSection label="What we're asking"><p className="whitespace-pre-wrap text-muted-foreground">{outsideLine ?? row.what_text}</p></PanelSection> : null}
       {item.allHomes ? <p className="text-sm text-muted-foreground">Answer once and it counts for every one of your homes.</p> : null}
+      {view.kind !== "locked" && item.sharedFiles?.length ? (
+        <PanelSection label="Files from your ARHA team">
+          <ul className="space-y-1">{item.sharedFiles.map((f) => <li key={f.document_id}><SharedFileRow file={f} /></li>)}</ul>
+        </PanelSection>
+      ) : null}
       {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} onSaved={() => onOpenChange(false)} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
       {row.owner_review_id ? <OwnerItemConversation reviewId={row.owner_review_id} side="owner" readOnly={readOnly} /> : null}
       {/* Nov 18: a closed card in her Completed list can still take more from her. */}
@@ -886,4 +893,32 @@ const NO_ENTRIES: HourEntry[] = [];
 export function useOutsideLinesFailed(programId: string, programLive: boolean): { failed: boolean; retry: () => void } {
   const q = useQuery({ queryKey: ["owner-outside-lines", programId, programLive], queryFn: () => loadOwnerOutsideLines(programId, programLive), retry: false, staleTime: 60_000 });
   return { failed: q.isError, retry: () => void q.refetch() };
+}
+
+function SharedFileRow({ file }: { file: { document_id: string; name: string } }) {
+  // View opens the signed link; Download saves the same file.
+  const urlFor = useServerFn(attachmentUrlFn);
+  const go = async (download: boolean) => {
+    const w = download ? null : window.open("", "_blank");
+    try {
+      const { url } = await urlFor({ data: { documentId: file.document_id } });
+      if (download) {
+        const a = document.createElement("a");
+        a.href = url; a.download = file.name || "file"; a.rel = "noopener";
+        document.body.appendChild(a); a.click(); a.remove();
+      } else if (w) w.location.href = url;
+    } catch {
+      w?.close();
+      toast.error("Could not open that file. Try again.");
+    }
+  };
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex">
+      <span className="min-w-0 break-words text-sm sm:flex-1">{file.name || "File"}</span>
+      <div className="flex shrink-0 gap-1">
+        <Button type="button" variant="outline" className="min-h-11" onClick={() => void go(false)}>View</Button>
+        <Button type="button" variant="outline" className="min-h-11" onClick={() => void go(true)}>Download</Button>
+      </div>
+    </div>
+  );
 }

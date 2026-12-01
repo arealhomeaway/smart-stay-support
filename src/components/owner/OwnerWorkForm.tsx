@@ -55,9 +55,10 @@ export function OwnerWorkForm({programId, source='work', cardId=null, propertyId
   {saved.files.map(f=><SavedWorkFile key={f.document_id} file={f}/>)}
   {!readOnly?<div className="flex flex-wrap justify-end gap-2"><Button variant="outline" className="min-h-11" onClick={()=>begin('edit')}>Edit</Button><Button variant="outline" className="min-h-11" onClick={()=>begin('add')}>Add more time</Button></div>:null}
  </section>;
- if(readOnly) return <p className="text-sm text-muted-foreground">No work saved yet.</p>;
- return <form className="space-y-3" onSubmit={e=>{e.preventDefault();if(!save.isPending)save.mutate();}} aria-label={`Save work on ${title}`}>
+ return <form className="space-y-3" onSubmit={e=>{e.preventDefault();if(!readOnly&&!save.isPending)save.mutate();}} aria-label={`Save work on ${title}`}>
   <div className="space-y-1"><Label htmlFor={`work-${cardId??'added'}`}>What did you do?</Label><Textarea id={`work-${cardId??'added'}`} value={activity} maxLength={OWNER_ACTIVITY_MAX} onChange={e=>setActivity(e.target.value)}/><p className="text-right text-xs text-muted-foreground" aria-live="polite">{activityCounter(activity)}</p></div>
+  <fieldset disabled={readOnly} className="space-y-3">
+  {fields.filter(f=>f.type!=='yes_no').map(f=><div key={f.key}><Label htmlFor={`field-${f.key}`}>{f.label}</Label>{f.type==='long_text'?<Textarea id={`field-${f.key}`} value={String(values[f.key]??'')} onChange={e=>setValues({...values,[f.key]:e.target.value})}/>:<Input id={`field-${f.key}`} className="min-h-11" type={f.type==='number'?'number':f.type==='date'?'date':'text'} value={String(values[f.key]??'')} onChange={e=>setValues({...values,[f.key]:e.target.value})}/>}</div>)}
   {fields.filter(f=>f.type==='yes_no').map(f=><div key={f.key}><Label htmlFor={`choice-${f.key}`}>{f.label}</Label><select id={`choice-${f.key}`} className="min-h-11 w-full rounded-md border bg-background px-3" value={String(values[f.key]??'')} onChange={e=>setValues({...values,[f.key]:e.target.value})}><option value="">Choose</option><option value="yes">Yes</option><option value="no">No</option></select></div>)}
   {decisionChoices?.length?<div><Label htmlFor="work-decision">Your choice</Label><select id="work-decision" className="min-h-11 w-full rounded-md border bg-background px-3" value={String(values['decision']??'')} onChange={e=>setValues({...values,decision:e.target.value})}><option value="">Choose</option>{decisionChoices.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}</select></div>:null}
   <div className="grid grid-cols-2 gap-3"><div><Label htmlFor="work-hours">Hours</Label><Input id="work-hours" type="number" value={hours} onChange={e=>setHours(e.target.value)}/></div><div><Label htmlFor="work-minutes">Minutes</Label><Input id="work-minutes" type="number" value={minutes} onChange={e=>setMinutes(e.target.value)}/></div></div>
@@ -65,8 +66,9 @@ export function OwnerWorkForm({programId, source='work', cardId=null, propertyId
   <div><Label htmlFor="work-link">Link or file (optional)</Label><Input id="work-link" value={link} onChange={e=>setLink(e.target.value)}/></div>
   {files.map(f=><SavedWorkFile key={f.document_id} file={f}/>)}
   {propertyId?<MultiFileUpload label="Add file" autoStart upload={upload} onBusyChange={setBusy} onResults={r=>setFiles(v=>[...v,...r.filter(x=>!v.some(f=>f.document_id===x.document_id))])}/>:null}
+  </fieldset>
   {save.isError?<p role="alert" className="text-sm text-destructive">{ownerSaveMessage(save.error)}</p>:null}
-  <div className="flex justify-end gap-2"><Button type="submit" className="min-h-11" disabled={save.isPending||busy}>{save.isPending?'Saving...':'Save'}</Button>{mode!=='view'?<Button type="button" variant="ghost" className="min-h-11" onClick={()=>setMode('view')}>Cancel</Button>:null}</div>
+  <div className="flex justify-end gap-2">{readOnly?<p className="self-center text-sm text-muted-foreground">Preview only. The homeowner saves here.</p>:null}<Button type="submit" className="min-h-11" disabled={readOnly||save.isPending||busy}>{save.isPending?'Saving...':'Save'}</Button>{mode!=='view'&&!readOnly?<Button type="button" variant="ghost" className="min-h-11" onClick={()=>setMode('view')}>Cancel</Button>:null}</div>
  </form>;
 }
 
