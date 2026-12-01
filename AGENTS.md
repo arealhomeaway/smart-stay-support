@@ -63,4 +63,4 @@
 - Active Owner plan engine, card de-duplication, report wording and onboarding review step rules: see `drizzle/AGENTS.md`.
 - Property deletion uses one caller-authenticated, staged transaction with action-specific authority; director helpers stay unchanged. Why: atomic removal without wider access.
 
-- Onboarding stage names come only from SIX_STAGES in src/lib/onboarding-board.ts; other lists alias it and stageLabel maps stored stages through sixStageFor. Why: one stage vocabulary on every plan view (#68).
+- Onboarding stage rules: see `src/lib/AGENTS.md`.
