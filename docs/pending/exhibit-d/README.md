@@ -8,3 +8,5 @@ Apply only after `Approved: apply exhibit-d`.
 - Nothing changes for any home until a Director marks the steps in Edit steps and someone saves a choice.
 
 Undo: `apply.undo.sql` (voided steps stay voided; history is kept).
+
+Applied Dec 1 2026 as migration 0392 after checksum and preflight checks. Read back: 3 columns, 3 functions, 1 trigger, 0 homes with a choice.

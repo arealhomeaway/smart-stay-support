@@ -2745,6 +2745,13 @@
       "when": 1796080317977,
       "tag": "0391_quick_fixes_nov30_repeat_issue_optional",
       "breakpoints": true
+    },
+    {
+      "idx": 392,
+      "version": "7",
+      "when": 1796150012435,
+      "tag": "0392_exhibit_d_option",
+      "breakpoints": true
     }
   ]
 }
