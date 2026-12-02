@@ -1,5 +1,13 @@
 # Roadmap
 
+## Group 2: Onboarding project database and budgets (Emily, Dec 2)
+- [ ] #52 keep the approved all-homes visibility rule; complete the 12-column filterable, sortable project table without adding a competing list.
+- [ ] #53 reuse the canonical Budget & Invoices fields and save path; verify all 13 fields and invoice status on 9211 Fitzgerald without changing live values.
+- [ ] #64 compare the existing Onboarding Home and budget workflow with the uploaded Nov 12 specification; close only verified gaps.
+- [ ] Stage any required database change in `docs/pending/onboarding-home/` with preflight, isolated practice, undo and checksums; apply only on exact approval.
+- [ ] Run focused and full tests, typecheck and build; browser-check Admin and a test Project Manager on desktop and 390 px with no saves.
+- [ ] Resolve only tickets whose requested work is complete; no publishing.
+
 ## Automatic Active Owner card unlock and Fern Ave cleanup (Emily, Dec 1)
 - [x] Reuse the card already linked to an onboarding Task; unlock it and keep its catalog title and description instead of creating another card.
 - [x] Remove the staff title input and the alternate custom-title server call.
