@@ -7,6 +7,7 @@
  * opens, My homes, every filter, search across tabs, the Workload lists, the address
  * parameters Back restores, and who may do what. The server re-checks every save.
  */
+import { FURNISHING_SCOPES } from "@/lib/onboarding-scope";
 import { NOTION_STATUSES, SIX_STAGES, daysBetween, shortDate } from "@/lib/onboarding-board";
 
 /* ------------------------------------------------------------ the rows */
@@ -598,6 +599,27 @@ export function optionalCell(key: OptionalColumn, r: HomeRow): string {
     case "pct":
       return r.percentComplete == null ? "" : `${r.percentComplete}%`;
   }
+}
+
+/* -------------------------------------------------- assigned-homes rule */
+
+const FULL_FURNISHING_LABEL = FURNISHING_SCOPES.find((f) => f.value === "full_furnishing")?.label ?? "";
+
+/**
+ * Dec 2 (replaces the Nov 12 every-home rule): Admin and Director of Onboarding see every home;
+ * a Project Manager sees homes they manage; a Designer sees full furnishing homes they design.
+ * Anyone holding neither role keeps the list as before.
+ */
+export function assignedRowsFor(
+  rows: HomeRow[],
+  v: { userId: string; isLead: boolean; isPM: boolean; isDesigner: boolean },
+): HomeRow[] {
+  if (v.isLead || (!v.isPM && !v.isDesigner)) return rows;
+  return rows.filter(
+    (r) =>
+      (v.isPM && r.team.pm?.id === v.userId) ||
+      (v.isDesigner && r.team.designer?.id === v.userId && (r.scope == null || r.scope === FULL_FURNISHING_LABEL)),
+  );
 }
 
 /* ------------------------------------------------------------- sorting */

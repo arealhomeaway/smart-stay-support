@@ -24,6 +24,7 @@ import {
   type OwnerRezRow,
   type Person,
   type SavedView,
+  assignedRowsFor,
 } from "@/lib/onboarding-home";
 
 type Client = SupabaseClient<Database>;
@@ -286,10 +287,16 @@ export async function loadOnboardingHome(supabase: Client, userId: string, now =
     [...new Set(((roleMembers.data ?? []) as { role_code: string; user_id: string }[]).filter((m) => codes.includes(m.role_code)).map((m) => m.user_id))]
       .map((id) => person(id)!)
       .sort((a, b) => a.name.localeCompare(b.name));
+  const myRoles = new Set(((roleMembers.data ?? []) as { role_code: string; user_id: string }[]).filter((m) => m.user_id === userId).map((m) => m.role_code));
   return {
     today,
     viewer: { userId, isAdmin: access.isAdmin, isDirector: access.isDirector },
-    rows,
+    rows: assignedRowsFor(rows, {
+      userId,
+      isLead: access.isAdmin || access.isDirector,
+      isPM: myRoles.has("onboarding_project_manager"),
+      isDesigner: DESIGN_ROLE_CODES.some((c) => myRoles.has(c)),
+    }),
     pickers: {
       pm: pool(["onboarding_project_manager"]),
       designer: pool(DESIGN_ROLE_CODES),

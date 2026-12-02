@@ -41,3 +41,14 @@ describe("Budget & Invoices values (#53)", () => {
     expect(() => cleanLink("javascript:alert(1)")).toThrow();
   });
 });
+
+import { assignedRowsFor } from "../onboarding-home";
+describe("Assigned homes only for Project Managers and Designers (Dec 2)", () => {
+  const P = { id: "pm", name: "PM" }, D = { id: "ds", name: "D" };
+  const t = (pm: unknown, designer: unknown, scope: string | null) => ({ ...base, team: { ...base.team, pm, designer }, scope }) as unknown as HomeRow;
+  const mine = t(P, null, null), designed = t(null, D, "Full furnishing"), ownerFurn = t(null, D, "Owner furnished"), other = t(null, null, null);
+  const rows = [mine, designed, ownerFurn, other];
+  it("leads see every home", () => expect(assignedRowsFor(rows, { userId: "x", isLead: true, isPM: true, isDesigner: false })).toHaveLength(4));
+  it("a PM sees only homes they manage", () => expect(assignedRowsFor(rows, { userId: "pm", isLead: false, isPM: true, isDesigner: false })).toEqual([mine]));
+  it("a Designer sees only full furnishing homes they design", () => expect(assignedRowsFor(rows, { userId: "ds", isLead: false, isPM: false, isDesigner: true })).toEqual([designed]));
+});
