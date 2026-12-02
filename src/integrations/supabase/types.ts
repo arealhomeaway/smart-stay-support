@@ -10152,6 +10152,7 @@ export type Database = {
       onboarding_projects: {
         Row: {
           branch: string | null
+          budget_link: string | null
           closed_at: string | null
           closed_by: string | null
           closed_reason: string | null
@@ -10160,14 +10161,21 @@ export type Database = {
           committed_handoff_set_by: string | null
           completed_at: string | null
           created_at: string
+          dfy_furnishing_estimate: number | null
+          dfy_make_ready_estimate: number | null
           director: string | null
+          estimated_margin: number | null
           exhibit_d_option: string | null
           exhibit_d_set_at: string | null
           exhibit_d_set_by: string | null
           external_refs: NonNullable<Json>
+          final_repair_cost: number | null
+          first_invoice_amount: number | null
+          furnishing_change: number | null
           furnishing_scope: string
           greater_area: string | null
           handoff_state: string
+          houzz_estimate_link: string | null
           id: string
           inspection_on: string | null
           invoice_status: string | null
@@ -10188,6 +10196,7 @@ export type Database = {
           ready_for_ops_at: string | null
           ready_for_ops_by: string | null
           role_assignments: NonNullable<Json>
+          second_invoice_amount: number | null
           staging_provider: string | null
           started_at: string
           started_by: string | null
@@ -10196,6 +10205,9 @@ export type Database = {
           target_handoff_source: string
           telegram_url: string | null
           template_version_id: string | null
+          third_invoice_amount: number | null
+          total_furnishing: number | null
+          total_repair_estimate: number | null
           updated_at: string
           utility_manager: string | null
           weekly_status: string | null
@@ -10203,6 +10215,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           branch?: string | null
+          budget_link?: string | null
           closed_at?: string | null
           closed_by?: string | null
           closed_reason?: string | null
@@ -10211,14 +10224,21 @@ export type Database = {
           committed_handoff_set_by?: string | null
           completed_at?: string | null
           created_at?: string
+          dfy_furnishing_estimate?: number | null
+          dfy_make_ready_estimate?: number | null
           director?: string | null
+          estimated_margin?: number | null
           exhibit_d_option?: string | null
           exhibit_d_set_at?: string | null
           exhibit_d_set_by?: string | null
           external_refs?: NonNullable<Json>
+          final_repair_cost?: number | null
+          first_invoice_amount?: number | null
+          furnishing_change?: number | null
           furnishing_scope?: string
           greater_area?: string | null
           handoff_state?: string
+          houzz_estimate_link?: string | null
           id?: string
           inspection_on?: string | null
           invoice_status?: string | null
@@ -10239,6 +10259,7 @@ export type Database = {
           ready_for_ops_at?: string | null
           ready_for_ops_by?: string | null
           role_assignments?: NonNullable<Json>
+          second_invoice_amount?: number | null
           staging_provider?: string | null
           started_at?: string
           started_by?: string | null
@@ -10247,12 +10268,16 @@ export type Database = {
           target_handoff_source?: string
           telegram_url?: string | null
           template_version_id?: string | null
+          third_invoice_amount?: number | null
+          total_furnishing?: number | null
+          total_repair_estimate?: number | null
           updated_at?: string
           utility_manager?: string | null
           weekly_status?: string | null
         }
         Update: {
           branch?: string | null
+          budget_link?: string | null
           closed_at?: string | null
           closed_by?: string | null
           closed_reason?: string | null
@@ -10261,14 +10286,21 @@ export type Database = {
           committed_handoff_set_by?: string | null
           completed_at?: string | null
           created_at?: string
+          dfy_furnishing_estimate?: number | null
+          dfy_make_ready_estimate?: number | null
           director?: string | null
+          estimated_margin?: number | null
           exhibit_d_option?: string | null
           exhibit_d_set_at?: string | null
           exhibit_d_set_by?: string | null
           external_refs?: NonNullable<Json>
+          final_repair_cost?: number | null
+          first_invoice_amount?: number | null
+          furnishing_change?: number | null
           furnishing_scope?: string
           greater_area?: string | null
           handoff_state?: string
+          houzz_estimate_link?: string | null
           id?: string
           inspection_on?: string | null
           invoice_status?: string | null
@@ -10289,6 +10321,7 @@ export type Database = {
           ready_for_ops_at?: string | null
           ready_for_ops_by?: string | null
           role_assignments?: NonNullable<Json>
+          second_invoice_amount?: number | null
           staging_provider?: string | null
           started_at?: string
           started_by?: string | null
@@ -10297,6 +10330,9 @@ export type Database = {
           target_handoff_source?: string
           telegram_url?: string | null
           template_version_id?: string | null
+          third_invoice_amount?: number | null
+          total_furnishing?: number | null
+          total_repair_estimate?: number | null
           updated_at?: string
           utility_manager?: string | null
           weekly_status?: string | null

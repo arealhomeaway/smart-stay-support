@@ -1,6 +1,6 @@
 # onboarding-home (Help Tickets #53, #64)
 
-Staged Dec 2, 2026. Not applied. Apply only after `Approved: apply onboarding-home`.
+Applied Dec 2, 2026 as migration 0396 after approval; read back: 12 columns, save updated, no values changed.
 
 ## What changes
 - Twelve nullable Budget & Invoices figures on each onboarding project: DFY furnishing estimate, DFY make ready estimate, Onboarding budget link, Estimated margin, Total furnishing, Total repair estimate, Signed Houzz estimate link, Change on furnishing, First, Second and Third invoice amounts, Final repair cost. Invoice status already exists.
