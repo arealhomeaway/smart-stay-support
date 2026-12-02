@@ -1,5 +1,32 @@
 import { Mail, Phone } from "lucide-react";
-import type { ArhaContact, ContactsView } from "@/lib/arha-contacts";
+import type { ArhaContact, ContactSeat, ContactsView } from "@/lib/arha-contacts";
+import { contactMethodLabel } from "@/lib/contact-preference";
+
+function ContactLinks({ email, phone, preferredContactMethod }: Partial<Pick<ContactSeat, "email" | "phone" | "preferredContactMethod">>) {
+  const preferred = contactMethodLabel(preferredContactMethod);
+  if (!email && !phone && !preferred) return null;
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-x-3 text-xs">
+      {preferred ? <span className="text-muted-foreground">Prefers {preferred}</span> : null}
+      {email ? (
+        <a
+          href={`mailto:${email}`}
+          className="inline-flex min-h-11 items-center gap-1.5 break-all text-primary underline-offset-4 hover:underline"
+        >
+          <Mail className="size-3.5 shrink-0" /> {email}
+        </a>
+      ) : null}
+      {phone ? (
+        <a
+          href={`tel:${phone.replace(/[^\d]/g, "")}`}
+          className="inline-flex min-h-11 items-center gap-1.5 text-primary underline-offset-4 hover:underline"
+        >
+          <Phone className="size-3.5" /> {phone}
+        </a>
+      ) : null}
+    </div>
+  );
+}
 
 function ContactRow({ contact }: { contact: ArhaContact }) {
   return (
@@ -7,28 +34,13 @@ function ContactRow({ contact }: { contact: ArhaContact }) {
       <p className="text-sm font-semibold">{contact.name}</p>
       <p className="text-xs text-muted-foreground">{contact.role}</p>
       <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{contact.use}</p>
-      <div className="mt-2 flex flex-wrap gap-3 text-xs">
-        <a
-          href={`mailto:${contact.email}`}
-          className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
-        >
-          <Mail className="size-3.5" /> {contact.email}
-        </a>
-        {contact.phone && (
-          <a
-            href={`tel:${contact.phone.replace(/[^\d]/g, "")}`}
-            className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"
-          >
-            <Phone className="size-3.5" /> {contact.phone}
-          </a>
-        )}
-      </div>
+      <ContactLinks email={contact.email} phone={contact.phone} />
     </li>
   );
 }
 
 /** Who to talk to, in the order the homeowner should try them. */
-export function ArhaContacts({ contacts, supports = null }: { contacts: ContactsView; supports?: string | null }) {
+export function ArhaContacts({ contacts, supports = null, loadError = false, onRetry }: { contacts: ContactsView; supports?: string | null; loadError?: boolean; onRetry?: () => void }) {
   return (
     <section
       aria-labelledby="owner-contacts-heading"
@@ -38,6 +50,12 @@ export function ArhaContacts({ contacts, supports = null }: { contacts: Contacts
         My Team
       </h2>
       {supports ? <p className="mt-1 text-sm text-muted-foreground">Supporting {supports}</p> : null}
+      {loadError ? (
+        <div role="alert" className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm">
+          <span>We could not load this home's team.</span>
+          {onRetry ? <button type="button" onClick={onRetry} className="min-h-11 font-medium text-primary underline-offset-4 hover:underline">Try again</button> : null}
+        </div>
+      ) : null}
 
       {contacts.primary && (
         <div className="mt-4">
@@ -65,6 +83,7 @@ export function ArhaContacts({ contacts, supports = null }: { contacts: Contacts
                   </p>
                 )}
                 <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{s.note}</p>
+                <ContactLinks email={s.email} phone={s.phone} preferredContactMethod={s.preferredContactMethod} />
               </li>
             ))}
           </ul>

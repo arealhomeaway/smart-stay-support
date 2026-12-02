@@ -18,7 +18,7 @@ import {
   type HomeBulkTask,
 } from "@/lib/home-task-bulk-edit";
 import { bulkUpdateHomeTasksFn } from "@/lib/onboarding.functions";
-import { FUNCTIONAL_ROLES, roleLabel } from "@/lib/v2-workflow.functions";
+import { ONBOARDING_STEP_ROLES, roleLabel } from "@/lib/v2-workflow.functions";
 
 export function HomeTaskBulkEditDialog({
   propertyId,
@@ -120,7 +120,7 @@ export function HomeTaskBulkEditDialog({
                   <SelectContent>
                     <SelectItem value="leave">Leave as is</SelectItem>
                     <SelectItem value="none">Unassigned</SelectItem>
-                    {FUNCTIONAL_ROLES.filter((r) => r.code !== "owner").map((r) => (
+                    {ONBOARDING_STEP_ROLES.map((r) => (
                       <SelectItem key={r.code} value={r.code}>{r.label}</SelectItem>
                     ))}
                   </SelectContent>

@@ -251,9 +251,12 @@ function OwnerHubBody({
   }));
   const loadContacts = useServerFn(ownerContacts);
   const contactsQuery = useQuery({
-    queryKey: ["owner-contacts", program.id, preview],
-    queryFn: () => loadContacts({ data: { programId: program.id, preview } }),
+    queryKey: ["owner-contacts", program.id, selectedHomeId, preview],
+    queryFn: () => loadContacts({ data: { programId: program.id, propertyId: selectedHomeId, preview } }),
   });
+  useEffect(() => {
+    if (contactsQuery.error) console.error("Homeowner team contact lookup failed", contactsQuery.error);
+  }, [contactsQuery.error]);
   const handedOff =
     journeyHomes.length > 0 &&
     journeyHomes.every((h) =>
@@ -553,6 +556,8 @@ function OwnerHubBody({
         <ArhaContacts
           contacts={contacts}
           supports={selectedHomeId ? homeName(selectedHomeId) ?? "This home" : properties.length > 1 ? `All your homes: ${properties.map((p) => p.name).join(", ")}` : properties[0]?.name ?? null}
+          loadError={contactsQuery.isError}
+          onRetry={() => void contactsQuery.refetch()}
         />
       ) : (
         <>

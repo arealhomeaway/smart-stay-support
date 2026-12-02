@@ -9,6 +9,7 @@
 
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { cleanContactMethod, type ContactMethod } from "./contact-preference";
 import {
   DEFAULT_PREFERENCES,
   NOTIFICATION_CATEGORIES,
@@ -46,17 +47,22 @@ export const saveMyProfile = createServerFn({ method: "POST" })
       jobTitle?: string;
       signature?: string;
       avatarPath?: string | null;
+      preferredContactMethod?: ContactMethod | null;
     }) => {
       const fullName = text(input?.fullName, 120, "your name");
       if (!fullName) throw new Error("Please enter your name.");
       const avatarPath =
         typeof input?.avatarPath === "string" && input.avatarPath ? input.avatarPath : null;
+      const preference = Object.prototype.hasOwnProperty.call(input ?? {}, "preferredContactMethod")
+        ? { preferredContactMethod: cleanContactMethod(input?.preferredContactMethod) }
+        : {};
       return {
         fullName,
         phone: text(input?.phone, 40, "your phone number") || null,
         jobTitle: text(input?.jobTitle, 80, "your role") || null,
         signature: text(input?.signature, 600, "your signature") || null,
         avatarPath,
+        ...preference,
       };
     },
   )

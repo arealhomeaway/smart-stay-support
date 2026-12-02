@@ -7,6 +7,8 @@
  * handoff through their property coordinator and the Director of Onboarding.
  */
 
+import type { ContactMethod } from "./contact-preference";
+
 /** The company's shared contact details, used for every escalation role. */
 export const ARHA_SHARED_EMAIL = "info@arealhomeaway.com";
 export const ARHA_SHARED_PHONE = "405-415-2898";
@@ -47,11 +49,15 @@ export const JAMES: ArhaContact = {
 export type ContactPhase = "onboarding" | "post_handoff" | "after_closeout";
 
 export type ContactSeat = {
-  /** The seat, e.g. "Your project manager". */
+  /** The role, e.g. "Your project manager". */
   seat: string;
   /** Resolved name where ARHA has recorded one. */
   name: string | null;
   note: string;
+  /** The assigned person's own saved work contact details. */
+  email: string | null;
+  phone: string | null;
+  preferredContactMethod: ContactMethod | null;
 };
 
 export type ContactsView = {
@@ -71,12 +77,43 @@ export type ContactLeads = {
   directorOfOnboarding?: string | null;
 };
 
-function seat(label: string, name: string | null | undefined, note: string): ContactSeat {
-  return { seat: label, name: name?.trim() || null, note };
+export type ContactDetails = { email: string | null; phone: string | null; preferredContactMethod?: ContactMethod | null };
+export type ContactDetailLeads = Partial<Record<keyof ContactLeads, ContactDetails | null>>;
+
+export type ContactProject = { property_id: string; project_manager: string | null; director: string | null; utility_manager: string | null };
+
+/** One home's team, never whichever project a multi-home program happens to return first. */
+export function contactProjectFor(
+  projects: ContactProject[],
+  selectedPropertyId: string | null,
+  primaryPropertyId: string | null,
+): ContactProject | null {
+  if (selectedPropertyId) return projects.find((p) => p.property_id === selectedPropertyId) ?? null;
+  return projects.find((p) => p.property_id === primaryPropertyId) ?? projects[0] ?? null;
+}
+
+function seat(
+  label: string,
+  name: string | null | undefined,
+  note: string,
+  details: ContactDetails | null = null,
+): ContactSeat {
+  return {
+    seat: label,
+    name: name?.trim() || null,
+    note,
+    email: details?.email?.trim() || null,
+    phone: details?.phone?.trim() || null,
+    preferredContactMethod: details?.preferredContactMethod ?? null,
+  };
 }
 
 /** Which contacts apply, given where the program is. */
-export function contactsFor(phase: ContactPhase, leads: ContactLeads = {}): ContactsView {
+export function contactsFor(
+  phase: ContactPhase,
+  leads: ContactLeads = {},
+  details: ContactDetailLeads = {},
+): ContactsView {
   if (phase === "after_closeout")
     return {
       phase,
@@ -85,6 +122,7 @@ export function contactsFor(phase: ContactPhase, leads: ContactLeads = {}): Cont
           "Your property coordinator",
           leads.propertyCoordinator,
           "Day-to-day care of your home under your management agreement.",
+          details.propertyCoordinator,
         ),
       ],
       escalation: [EMILY],
@@ -99,11 +137,13 @@ export function contactsFor(phase: ContactPhase, leads: ContactLeads = {}): Cont
           "Your property coordinator",
           leads.propertyCoordinator,
           "Your first call for guests, maintenance and day-to-day questions once the home is listed.",
+          details.propertyCoordinator,
         ),
         seat(
           "Director of Onboarding",
           leads.directorOfOnboarding ?? KATI.name,
           "Continued management of the property after listing.",
+          details.directorOfOnboarding,
         ),
       ],
       escalation: [EMILY],
@@ -117,11 +157,13 @@ export function contactsFor(phase: ContactPhase, leads: ContactLeads = {}): Cont
         "Your project manager",
         leads.projectManager,
         "Runs your setup plan and brings you the decisions that need you.",
+        details.projectManager,
       ),
       seat(
         "Your utility manager",
         leads.utilityManager,
         "Handles electric, gas, water, trash and internet for your home.",
+        details.utilityManager,
       ),
     ],
     escalation: [KATI, EMILY],

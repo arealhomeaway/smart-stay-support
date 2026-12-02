@@ -14,6 +14,7 @@ import {
   readPreferences,
   type NotificationPreferences,
 } from "./notification-preferences";
+import { cleanContactMethod, type ContactMethod } from "./contact-preference";
 
 type Client = SupabaseClient<Database>;
 
@@ -71,6 +72,9 @@ export type MyAccount = {
   fullName: string;
   email: string | null;
   phone: string | null;
+  preferredContactMethod: ContactMethod | null;
+  /** False only until the staged team-profiles field is applied. */
+  preferredContactReady: boolean;
   jobTitle: string | null;
   signature: string | null;
   avatarPath: string | null;
@@ -79,10 +83,11 @@ export type MyAccount = {
 };
 
 export async function loadMyAccount(supabase: Client, userId: string): Promise<MyAccount> {
-  const [profile, prefs] = await Promise.all([
+  const fields = "id, full_name, email, phone, job_title, email_signature, avatar_url";
+  const [profileWithPreference, prefs] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, full_name, email, phone, job_title, email_signature, avatar_url")
+      .select(`${fields}, preferred_contact_method`)
       .eq("id", userId)
       .maybeSingle(),
     supabase
@@ -91,14 +96,30 @@ export async function loadMyAccount(supabase: Client, userId: string): Promise<M
       .eq("user_id", userId)
       .maybeSingle(),
   ]);
+  let profile = profileWithPreference;
+  let preferredContactReady = true;
+  if (profile.error && /column|schema cache/i.test(profile.error.message)) {
+    preferredContactReady = false;
+    profile = await supabase.from("profiles").select(fields).eq("id", userId).maybeSingle() as never;
+  }
   if (profile.error) throw new Error(profile.error.message);
-  const row = profile.data;
+  const row = profile.data as unknown as {
+    full_name: string | null;
+    email: string | null;
+    phone: string | null;
+    job_title: string | null;
+    email_signature: string | null;
+    avatar_url: string | null;
+    preferred_contact_method?: string | null;
+  } | null;
   const signed = row?.avatar_url ? await signAvatars(supabase, [row.avatar_url]) : null;
   return {
     id: userId,
     fullName: row?.full_name ?? "",
     email: row?.email ?? null,
     phone: row?.phone ?? null,
+    preferredContactMethod: cleanContactMethod(row?.preferred_contact_method ?? null),
+    preferredContactReady,
     jobTitle: row?.job_title ?? null,
     signature: row?.email_signature ?? null,
     avatarPath: row?.avatar_url ?? null,
@@ -113,6 +134,7 @@ export type ProfileEdit = {
   jobTitle: string | null;
   signature: string | null;
   avatarPath: string | null;
+  preferredContactMethod?: ContactMethod | null;
 };
 
 export async function saveMyProfileRow(supabase: Client, userId: string, edit: ProfileEdit) {
@@ -124,8 +146,11 @@ export async function saveMyProfileRow(supabase: Client, userId: string, edit: P
       job_title: edit.jobTitle,
       email_signature: edit.signature,
       avatar_url: edit.avatarPath,
-    })
+      ...(edit.preferredContactMethod !== undefined ? { preferred_contact_method: edit.preferredContactMethod } : {}),
+    } as never)
     .eq("id", userId);
+  if (error && edit.preferredContactMethod !== undefined && /column|schema cache/i.test(error.message))
+    throw new Error("Preferred contact method is not available yet. Your other details were not changed.");
   if (error) throw new Error(error.message);
   return loadMyAccount(supabase, userId);
 }

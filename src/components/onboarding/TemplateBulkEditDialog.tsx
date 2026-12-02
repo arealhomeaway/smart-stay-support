@@ -19,7 +19,7 @@ import {
   type TemplateBulkPatch,
   type TemplateBulkStep,
 } from "@/lib/template-bulk-edit";
-import { bulkUpdateTemplateStepsV2, bulkUpdateTemplateStepsV2b, templateBulkV2Ready, FUNCTIONAL_ROLES, roleLabel } from "@/lib/v2-workflow.functions";
+import { bulkUpdateTemplateStepsV2, bulkUpdateTemplateStepsV2b, templateBulkV2Ready, ONBOARDING_STEP_ROLES, roleLabel } from "@/lib/v2-workflow.functions";
 
 type Choice = "leave" | "set" | "clear";
 
@@ -183,7 +183,7 @@ export function TemplateBulkEditDialog({
                   <SelectContent>
                     <SelectItem value="leave">Leave as is</SelectItem>
                     <SelectItem value="none">Unassigned</SelectItem>
-                    {FUNCTIONAL_ROLES.filter((item) => item.code !== "owner").map((item) => (
+                    {ONBOARDING_STEP_ROLES.map((item) => (
                       <SelectItem key={item.code} value={item.code}>{item.label}</SelectItem>
                     ))}
                   </SelectContent>

@@ -30,6 +30,11 @@ export const FUNCTIONAL_ROLES = [
   { code: "owner", label: "Owner" },
 ] as const;
 
+/** The one current role list for Onboarding plan steps and Task assignment. */
+export const ONBOARDING_STEP_ROLES = FUNCTIONAL_ROLES.filter((role) =>
+  ["onboarding_director", "onboarding_manager", "onboarding_project_manager", "utilities", "designer"].includes(role.code),
+);
+
 /** Retired codes still read in history: the older Designer codes show as Designer. */
 const RETIRED_ROLE_LABELS: Record<string, string> = { lead_designer: "Designer", design_staging: "Designer", staging_team: "Staging Team" };
 

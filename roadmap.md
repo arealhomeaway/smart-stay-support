@@ -1,12 +1,18 @@
 # Roadmap
 
+## Group 3: Team Profiles & Roles (Emily, Dec 2)
+- [x] Read help tickets #40 and #48, map their requests to existing profile and role controls, and avoid duplicate paths.
+- [x] #40 share the five current Onboarding roles across step/project editors and team pools; preserve one Designer and vendor Stager.
+- [x] Add optional Preferred contact method choices Email and Phone to team profiles, sharing the assigned person's saved work contact details with homeowners.
+- [x] Stage `docs/pending/team-profiles/` with preflight, isolated practice, undo and checksums; no live application yet.
+- [ ] #48 stays open for `Approved: apply team-profiles`, then signed-in preference save/readback. Mark #40 resolved after full-suite verification.
+
 ## Group 2: Onboarding project database and budgets (Emily, Dec 2)
-- [ ] #52 keep the approved all-homes visibility rule; complete the 12-column filterable, sortable project table without adding a competing list.
-- [ ] #53 reuse the canonical Budget & Invoices fields and save path; verify all 13 fields and invoice status on 9211 Fitzgerald without changing live values.
-- [ ] #64 compare the existing Onboarding Home and budget workflow with the uploaded Nov 12 specification; close only verified gaps.
-- [ ] Stage any required database change in `docs/pending/onboarding-home/` with preflight, isolated practice, undo and checksums; apply only on exact approval.
-- [ ] Run focused and full tests, typecheck and build; browser-check Admin and a test Project Manager on desktop and 390 px with no saves.
-- [ ] Resolve only tickets whose requested work is complete; no publishing.
+- [x] #52 complete the 12-column filterable, sortable project table; Project Managers and Designers see only their assigned homes, with Onboarding Managers retaining all homes.
+- [x] #53 verified all 13 Budget & Invoices fields and invoice-status updates in the isolated save test; live Fitzgerald shows all fields and 12 Edit controls without a save.
+- [x] #64 compared the uploaded specification and clickable board; the latest 12-column request intentionally replaces its original five-column table.
+- [x] Stage and apply `docs/pending/onboarding-home/` after exact approval; preserve live values and history.
+- [ ] Resolve #52, #53 and #64 as requested, with one status-history line each, after the full suite; no publishing.
 
 ## Automatic Active Owner card unlock and Fern Ave cleanup (Emily, Dec 1)
 - [x] Reuse the card already linked to an onboarding Task; unlock it and keep its catalog title and description instead of creating another card.

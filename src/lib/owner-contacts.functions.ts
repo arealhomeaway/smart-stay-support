@@ -9,9 +9,10 @@ export const ownerContacts = createServerFn({ method: "POST" })
     z
       .object({
         programId: z.string().uuid().nullable().default(null),
+        propertyId: z.string().uuid().nullable().default(null),
         preview: z.boolean().default(false),
       })
-      .default({ programId: null, preview: false })
+      .default({ programId: null, propertyId: null, preview: false })
       .parse(data ?? {}),
   )
   .handler(async ({ context, data }) => {
@@ -21,7 +22,7 @@ export const ownerContacts = createServerFn({ method: "POST" })
       // Staff walking the homeowner experience: only a Platform Owner may.
       const { assertAdmin } = await import("./access.server");
       await assertAdmin(context.supabase, context.userId);
-      return loadOwnerContacts(context.supabase, supabaseAdmin, null, data.programId);
+      return loadOwnerContacts(context.supabase, supabaseAdmin, null, data.programId, data.propertyId);
     }
     const { findOwnerProgram } = await import("./owner-program-reader.server");
     const program = await findOwnerProgram(context.supabase, context.userId);
@@ -30,5 +31,6 @@ export const ownerContacts = createServerFn({ method: "POST" })
       supabaseAdmin,
       context.userId,
       program?.id ?? null,
+      data.propertyId,
     );
   });

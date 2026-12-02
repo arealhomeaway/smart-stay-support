@@ -24,6 +24,7 @@ import { useRole } from "@/hooks/useRole";
 import { PasswordCard } from "@/components/account/PasswordCard";
 import { supabase } from "@/integrations/supabase/client";
 import { getMyAccount, saveMyProfile, saveMyNotificationPreferences } from "@/lib/account.functions";
+import { CONTACT_METHODS, type ContactMethod } from "@/lib/contact-preference";
 import {
   DEFAULT_PREFERENCES,
   NOTIFICATION_CATEGORIES,
@@ -62,6 +63,7 @@ function AccountPage() {
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
+  const [preferredContactMethod, setPreferredContactMethod] = useState<ContactMethod | "">("");
   const [jobTitle, setJobTitle] = useState("");
   const [signature, setSignature] = useState("");
   const [avatarPath, setAvatarPath] = useState<string | null>(null);
@@ -74,12 +76,22 @@ function AccountPage() {
     if (!data) return;
     setFullName(data.fullName ?? "");
     setPhone(data.phone ?? "");
+    setPreferredContactMethod(data.preferredContactMethod ?? "");
     setJobTitle(data.jobTitle ?? "");
     setSignature(data.signature ?? "");
     setAvatarPath(data.avatarPath);
     setPhotoUrl(data.photoUrl);
     setPrefs(data.preferences);
   }, [account.data]);
+
+  const profileInput = (path: string | null) => ({
+    fullName,
+    phone,
+    jobTitle,
+    signature,
+    avatarPath: path,
+    ...(account.data?.preferredContactReady ? { preferredContactMethod: preferredContactMethod || null } : {}),
+  });
 
   const profileMutation = useMutation({
     mutationFn: (input: {
@@ -88,6 +100,7 @@ function AccountPage() {
       jobTitle: string;
       signature: string;
       avatarPath: string | null;
+      preferredContactMethod?: ContactMethod | null;
     }) => saveProfile({ data: input }),
     onSuccess: (saved) => {
       setPhotoUrl(saved.photoUrl);
@@ -124,7 +137,7 @@ function AccountPage() {
         .upload(path, file, { upsert: true, contentType: file.type });
       if (error) throw new Error(error.message);
       setAvatarPath(path);
-      profileMutation.mutate({ fullName, phone, jobTitle, signature, avatarPath: path });
+      profileMutation.mutate(profileInput(path));
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "That photo could not be uploaded.");
     } finally {
@@ -254,6 +267,20 @@ function AccountPage() {
                 <Input id="account-email" value={account.data?.email ?? ""} disabled />
               </div>
               <div className="space-y-1.5 md:col-span-2">
+                <Label htmlFor="account-preferred-contact">Preferred contact method (optional)</Label>
+                <select
+                  id="account-preferred-contact"
+                  value={preferredContactMethod}
+                  onChange={(event) => setPreferredContactMethod(event.target.value as ContactMethod | "")}
+                  disabled={!account.data?.preferredContactReady}
+                  className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm disabled:opacity-60"
+                >
+                  <option value="">No preference</option>
+                  {CONTACT_METHODS.map((method) => <option key={method.value} value={method.value}>{method.label}</option>)}
+                </select>
+                {!account.data?.preferredContactReady ? <p className="text-xs text-muted-foreground">Not available yet.</p> : null}
+              </div>
+              <div className="space-y-1.5 md:col-span-2">
                 <Label htmlFor="account-signature">Email signature</Label>
                 <Textarea
                   id="account-signature"
@@ -273,7 +300,7 @@ function AccountPage() {
             <Separator className="my-4" />
             <Button
               onClick={() =>
-                profileMutation.mutate({ fullName, phone, jobTitle, signature, avatarPath })
+                profileMutation.mutate(profileInput(avatarPath))
               }
               disabled={profileMutation.isPending}
             >

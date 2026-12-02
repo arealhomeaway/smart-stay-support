@@ -75,7 +75,7 @@ import { TaskGallery } from "@/components/onboarding/TaskGallery";
 import { ReviewAwareComplete, TaskReviewPanel } from "@/components/onboarding/TaskReviewPanel";
 import { trackForTask } from "@/lib/onboarding-workstreams";
 import { showsBreezeway, taskKind, uploadHint } from "@/lib/onboarding-task-kind";
-import { FUNCTIONAL_ROLES, roleLabel } from "@/lib/v2-workflow.functions";
+import { ONBOARDING_STEP_ROLES, roleLabel } from "@/lib/v2-workflow.functions";
 import { completeHint, drawerKind, dueChip, firstLines, startedLabel, stepsDone } from "@/lib/task-drawer";
 import { stateChip } from "@/lib/semantic";
 import { repairApprovalGuidance } from "@/lib/onboarding-scope";
@@ -1036,7 +1036,5 @@ export function TaskDrawer({
   );
 }
 
-/** The onboarding roles a Task can be assigned to (the same list Edit selected offers). */
-const DRAWER_ROLES = FUNCTIONAL_ROLES.filter((r) =>
-  ["onboarding_director", "onboarding_manager", "onboarding_project_manager", "utilities", "designer"].includes(r.code),
-);
+/** The onboarding roles a Task can be assigned to (the same list every step editor offers). */
+const DRAWER_ROLES = ONBOARDING_STEP_ROLES;

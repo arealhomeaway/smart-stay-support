@@ -124,6 +124,16 @@ describe("one authoritative lifecycle", () => {
     expect(life.notStarted).toBe(true);
   });
 
+  it("keeps an existing project available when all its Tasks are archived", () => {
+    const life = deriveLifecycle({
+      property: property({ lifecycle_status: "onboarding" }),
+      project: PROJECT,
+      tasks: [],
+      handoff: null,
+    });
+    expect(life.notStarted).toBe(false);
+  });
+
   it("lets acceptance override a stale open handoff row", () => {
     const life = deriveLifecycle({
       property: property({

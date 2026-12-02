@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { homeStage, programStage, journeyView } from "../owner-journey";
-import { contactPhaseFor, contactsFor, JAMES, KATI, EMILY } from "../arha-contacts";
+import { contactPhaseFor, contactProjectFor, contactsFor, JAMES, KATI, EMILY } from "../arha-contacts";
 import { deadlineState, centralDeadline } from "../owner-deadline";
 
 const home = (o: Partial<Parameters<typeof homeStage>[0]> = {}) => ({
@@ -53,6 +53,16 @@ describe("owner journey", () => {
 });
 
 describe("ARHA contacts", () => {
+  it("uses the selected home's team and otherwise the program's primary home", () => {
+    const projects = [
+      { property_id: "other", project_manager: "other-pm", director: null, utility_manager: null },
+      { property_id: "primary", project_manager: "primary-pm", director: null, utility_manager: null },
+    ];
+    expect(contactProjectFor(projects, null, "primary")?.project_manager).toBe("primary-pm");
+    expect(contactProjectFor(projects, "other", "primary")?.project_manager).toBe("other-pm");
+    expect(contactProjectFor(projects, "not-linked", "primary")).toBeNull();
+  });
+
   it("routes onboarding homeowners to their PM and utility manager, escalating to Kati and Emily", () => {
     const view = contactsFor("onboarding", { projectManager: "Dana Reed" });
     expect(view.dayToDay[0]!.name).toBe("Dana Reed");
@@ -69,6 +79,25 @@ describe("ARHA contacts", () => {
 
   it("names the CFO as primary contact after closeout", () => {
     expect(contactsFor("after_closeout").primary).toEqual(JAMES);
+  });
+
+  it("shares only the assigned team members' saved work email and phone", () => {
+    const view = contactsFor(
+      "onboarding",
+      { projectManager: "Dana Reed", utilityManager: "Sam Lee" },
+      {
+        projectManager: { email: "pm@arealhomeaway.com", phone: "405-555-0101", preferredContactMethod: "phone" },
+        utilityManager: { email: "utilities@arealhomeaway.com", phone: null },
+      },
+    );
+    expect(view.dayToDay[0]).toMatchObject({
+      name: "Dana Reed",
+      email: "pm@arealhomeaway.com",
+      phone: "405-555-0101",
+      preferredContactMethod: "phone",
+    });
+    expect(view.dayToDay[1]).toMatchObject({ email: "utilities@arealhomeaway.com", phone: null });
+    expect(view.escalation.every((contact) => contact.email === "info@arealhomeaway.com")).toBe(true);
   });
 
   it("derives the phase from the program's own state", () => {

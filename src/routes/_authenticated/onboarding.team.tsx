@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/onboarding/team")({
   head: () => ({
     meta: [
       { title: "Onboarding team: Resolve" },
-      { name: "description", content: "The Onboarding Director, Project Managers and support roles, and each home's Primary Project Manager." },
+      { name: "description", content: "The Director of Onboarding, Project Managers and support roles, and each home's Primary Project Manager." },
       { property: "og:title", content: "Onboarding team: Resolve" },
       { property: "og:description", content: "Manage the Onboarding team's roles in one place." },
       { property: "og:type", content: "website" },
@@ -77,7 +77,7 @@ function OnboardingTeamPage() {
   };
   const busy = !data.canEdit || add.isPending || remove.isPending || director.isPending || pm.isPending;
   const unfilled = [
-    ...(data.director.holder ? [] : ["Onboarding Director"]),
+    ...(data.director.holder ? [] : ["Director of Onboarding"]),
     ...data.pools.filter((p) => p.required && p.members.length === 0).map((p) => p.name),
   ];
   const pmPool = data.pools.find((p) => p.code === "onboarding_project_manager")?.members ?? [];
@@ -89,14 +89,14 @@ function OnboardingTeamPage() {
         <h1 className="text-2xl font-semibold">Onboarding team</h1>
         <p className="text-sm text-muted-foreground">
           These lists are who is available for each role. Who actually gets a home's Tasks is set on
-          that home's Project Team. The Onboarding Director can still take or reassign any Onboarding
+          that home's Project Team. The Director of Onboarding can still take or reassign any Onboarding
           Task. Property Coordinators are managed by Operations.
         </p>
       </div>
 
       {!data.canEdit && (
         <p className="rounded-md border p-3 text-sm text-muted-foreground">
-          You can view the team. Only the Onboarding Director or leadership can change it.
+          You can view the team. Only the Director of Onboarding or leadership can change it.
         </p>
       )}
 
@@ -112,7 +112,7 @@ function OnboardingTeamPage() {
         </SectionCard>
       )}
 
-      <SectionCard title="Onboarding Director" description="One person. Leads onboarding and can work any Task.">
+      <SectionCard title="Director of Onboarding" description="One person. Leads onboarding and can work any Task.">
         <PersonSelect
           people={data.people}
           value={data.director.holder}

@@ -293,7 +293,7 @@ export async function loadOnboardingHome(supabase: Client, userId: string, now =
     viewer: { userId, isAdmin: access.isAdmin, isDirector: access.isDirector },
     rows: assignedRowsFor(rows, {
       userId,
-      isLead: access.isAdmin || access.isDirector,
+      isLead: access.isAdmin || access.isDirector || myRoles.has("onboarding_manager"),
       isPM: myRoles.has("onboarding_project_manager"),
       isDesigner: DESIGN_ROLE_CODES.some((c) => myRoles.has(c)),
     }),

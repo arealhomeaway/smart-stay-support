@@ -356,7 +356,7 @@ export const NONE = "none";
 export const FILTER_LABELS: Record<FilterKey, string> = {
   owner: "Owner type",
   sched: "Schedule",
-  pm: "PM",
+  pm: "Project Manager",
   status: "Status",
   market: "Market",
   invoice: "Invoice status",
@@ -365,7 +365,7 @@ export const FILTER_LABELS: Record<FilterKey, string> = {
   hoa: "HOA",
   bz: "Breezeway connected",
   designer: "Designer",
-  stager: "Stager",
+  stager: "Staging team",
   label: "Labels",
   stage: "Stage",
   pma: "PMA status",
@@ -606,8 +606,9 @@ export function optionalCell(key: OptionalColumn, r: HomeRow): string {
 const FULL_FURNISHING_LABEL = FURNISHING_SCOPES.find((f) => f.value === "full_furnishing")?.label ?? "";
 
 /**
- * Dec 2 (replaces the Nov 12 every-home rule): Admin and Director of Onboarding see every home;
- * a Project Manager sees homes they manage; a Designer sees full furnishing homes they design.
+ * Dec 2 (replaces the Nov 12 every-home rule): Admin, the Director of Onboarding and the
+ * Onboarding Manager see every home; a Project Manager sees homes they manage; a Designer sees
+ * full furnishing homes they design.
  * Anyone holding neither role keeps the list as before.
  */
 export function assignedRowsFor(
@@ -618,7 +619,7 @@ export function assignedRowsFor(
   return rows.filter(
     (r) =>
       (v.isPM && r.team.pm?.id === v.userId) ||
-      (v.isDesigner && r.team.designer?.id === v.userId && (r.scope == null || r.scope === FULL_FURNISHING_LABEL)),
+      (v.isDesigner && r.team.designer?.id === v.userId && r.scope === FULL_FURNISHING_LABEL),
   );
 }
 
@@ -688,12 +689,16 @@ export const FIXED_COLUMNS = [
   { key: "dates", label: "Closing to Handoff" },
   { key: "team", label: "Team" },
   { key: "schedule", label: "Schedule" },
-  { key: "stager", label: "Stager / on-site team" },
+  { key: "stager", label: "Staging team" },
 ] as const;
 export type FixedColumn = (typeof FIXED_COLUMNS)[number]["key"];
 export type HomeColumn = FixedColumn | OptionalColumn;
 export const HOME_COLUMNS: readonly { key: HomeColumn; label: string }[] = [...FIXED_COLUMNS, ...OPTIONAL_COLUMNS];
-export const DEFAULT_HOME_COLUMNS: HomeColumn[] = FIXED_COLUMNS.map((c) => c.key);
+/** Ticket #52: Project name stays first; these eleven columns complete the twelve-column default. */
+export const REQUIRED_HOME_COLUMNS: HomeColumn[] = [
+  "owner_type", "market", "stage_name", "closing", "target", "pm", "designer", "stager", "pma", "invoice", "pct",
+];
+export const DEFAULT_HOME_COLUMNS: HomeColumn[] = [...REQUIRED_HOME_COLUMNS];
 export const HOME_COLUMN_MARK = "home";
 
 const isHomeColumn = (c: string): c is HomeColumn => HOME_COLUMNS.some((x) => x.key === c);
@@ -877,6 +882,17 @@ export function searchFromSaved(v: Pick<SavedView, "filters" | "view">): HomeSea
 export const LEAD_ONLY_REFUSAL = "Only the Director of Onboarding or an Admin can do this.";
 export function mayManageHomes(v: Pick<Viewer, "isAdmin" | "isDirector">, readOnly = false): boolean {
   return !readOnly && isLead(v);
+}
+
+/** Admin and the Director run every home; otherwise only the project's PM or named Director does. */
+export function runsOnboardingHome(input: {
+  userId: string;
+  isAdmin: boolean;
+  isDirector: boolean;
+  projectManager: string | null;
+  director: string | null;
+}): boolean {
+  return input.isAdmin || input.isDirector || input.projectManager === input.userId || input.director === input.userId;
 }
 
 /** The greeting, by the hour in Central time. */

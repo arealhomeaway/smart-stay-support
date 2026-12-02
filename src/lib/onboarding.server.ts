@@ -31,6 +31,7 @@ import {
 } from "./onboarding-review-access.server";
 import type { IndependentReadiness } from "./onboarding-independent-readiness";
 import { hasOnboardingReview } from "./onboarding-review-capabilities";
+import { runsOnboardingHome } from "./onboarding-home";
 import {
   prepareOnboardingHandoff,
   type OnboardingHandoffSnapshot,
@@ -303,7 +304,17 @@ export async function loadOnboardingWorkspace(
     const project = projects.find((p) => p.property_id === propertyId && p.status !== "cancelled") as
       | ((typeof projects)[number] & { utility_manager?: string | null; role_assignments?: Record<string, string> | null })
       | undefined;
-    const runsIt = Boolean(project && (project.project_manager === userId || project.director === userId));
+    const directorAccess = reviewCapabilities.is_admin
+      ? { data: true, error: null }
+      : await supabase.rpc("is_onboarding_director", { _user_id: userId });
+    if (directorAccess.error) throw new Error("Could not verify your Onboarding access.");
+    const runsIt = runsOnboardingHome({
+      userId,
+      isAdmin: reviewCapabilities.is_admin,
+      isDirector: directorAccess.data === true,
+      projectManager: project?.project_manager ?? null,
+      director: project?.director ?? null,
+    });
     if (!runsIt && workspace.properties.some((p) => p.id === propertyId)) {
       const seats = project?.role_assignments ?? {};
       const onTeam = Boolean(

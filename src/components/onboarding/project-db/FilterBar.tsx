@@ -195,6 +195,30 @@ export function FilterBar(p: {
           ) : null}
         </div>
       </div>
+      {p.q || filtersOn > 0 ? (
+        <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+          {p.q ? (
+            <span className="inline-flex min-h-11 items-center gap-1 rounded-full bg-secondary pl-3 pr-1 text-sm text-secondary-foreground">
+              Project name: {p.q}
+              <button type="button" aria-label="Clear project name filter" onClick={() => p.onQ("")} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-background/50">
+                <X className="size-4" />
+              </button>
+            </span>
+          ) : null}
+          {PANEL_FILTERS.filter((k) => p.filters[k]).map((k) => {
+            const value = p.filters[k]!;
+            const label = filterOptions(k, p.rows).find((o) => o.value === value)?.label ?? value;
+            return (
+              <span key={k} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-secondary pl-3 pr-1 text-sm text-secondary-foreground">
+                {FILTER_LABELS[k]}: {label}
+                <button type="button" aria-label={`Clear ${FILTER_LABELS[k]} filter`} onClick={() => p.onFilter(k, undefined)} className="inline-flex size-11 items-center justify-center rounded-full hover:bg-background/50">
+                  <X className="size-4" />
+                </button>
+              </span>
+            );
+          })}
+        </div>
+      ) : null}
       <Dialog open={naming} onOpenChange={setNaming}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>

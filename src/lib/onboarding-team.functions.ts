@@ -16,9 +16,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assignablePeople } from "@/lib/assignable-people";
 import { projectTeamRefusal } from "@/lib/onboarding-team-rules";
 import { DESIGNER_ROLE, canonicalRoleCode, homeDesigner, isRetiredRoleCode } from "@/lib/designer-role";
+import { ONBOARDING_STEP_ROLES } from "@/lib/v2-workflow.functions";
 
-// One Designer per home (Nov 17): the single designer pool; older Designer codes read as designer.
-const POOL_ROLES = ["onboarding_project_manager", "utilities", "designer"] as const;
+// Every current assignable Onboarding role; the Director remains the single leadership role above these pools.
+const POOL_ROLES = ONBOARDING_STEP_ROLES.map((role) => role.code).filter((code) => code !== "onboarding_director");
+const ROLE_NAMES = new Map<string, string>(ONBOARDING_STEP_ROLES.map((role) => [role.code, role.label]));
 const OPERATIONS_OWNED = new Set(["property_coordinator", "owner"]);
 
 type Ctx = { supabase: import("@supabase/supabase-js").SupabaseClient; userId: string };
@@ -110,7 +112,7 @@ export const readOnboardingTeam = createServerFn({ method: "POST" })
       const r = all.find((x) => x.code === code)!;
       return {
         code,
-        name: code === "onboarding_project_manager" ? "Project Managers" : r.name,
+        name: code === "onboarding_project_manager" ? "Project Managers" : (ROLE_NAMES.get(code) ?? r.name),
         members: (members.data ?? []).filter((m) => m.role_code === code).map((m) => m.user_id),
         required: used.has(code),
       };
@@ -290,7 +292,7 @@ export const readProjectTeam = createServerFn({ method: "POST" })
         if (assignee && !pool.includes(assignee)) pool.push(assignee);
         return {
           code: r.code,
-          name: r.code === "onboarding_project_manager" ? "Primary Project Manager" : r.name,
+          name: r.code === "onboarding_project_manager" ? "Primary Project Manager" : (ROLE_NAMES.get(r.code) ?? r.name),
           assignee,
           pool: pool.map((id) => ({
             id,

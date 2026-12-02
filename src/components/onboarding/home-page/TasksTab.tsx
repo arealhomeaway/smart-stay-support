@@ -28,6 +28,7 @@ import { isFinished } from "@/lib/onboarding-board";
 import { TASK_KIND_LABEL, type TaskKindCode } from "@/lib/onboarding-task-kinds";
 import { assignablePeople } from "@/lib/assignable-people";
 import { addStageTaskFn } from "@/lib/onboarding-home-page.functions";
+import { ONBOARDING_STEP_ROLES } from "@/lib/v2-workflow.functions";
 import {
   DUE_FILTER_LABEL,
   DUE_FILTER_ORDER,
@@ -74,13 +75,7 @@ export const TAG_CLASS: Record<OwnerTag, { tag: string; bar: string; ring: strin
 
 type Person = { id: string; full_name: string | null; email: string | null; roles?: string[] };
 
-const ADD_ROLES = [
-  { code: "onboarding_project_manager", label: "Project Manager" },
-  { code: "designer", label: "Designer" },
-  { code: "utilities", label: "Utilities" },
-  { code: "onboarding_manager", label: "Onboarding Manager" },
-  { code: "onboarding_director", label: "Director of Onboarding" },
-] as const;
+const ADD_ROLES = ONBOARDING_STEP_ROLES;
 
 export function TasksTab(p: {
   propertyId: string;

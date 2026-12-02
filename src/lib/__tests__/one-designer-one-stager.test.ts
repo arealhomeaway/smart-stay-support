@@ -1,10 +1,20 @@
 import { describe, expect, it } from "bun:test";
-import { FUNCTIONAL_ROLES, roleLabel } from "../v2-workflow.functions";
+import { FUNCTIONAL_ROLES, ONBOARDING_STEP_ROLES, roleLabel } from "../v2-workflow.functions";
 import { parseTemplateCsv } from "../plan-csv-import";
 import { canonicalRoleCode, homeDesigner } from "../designer-role";
 
 // Rules from the Nov 17 onboarding team cleanup: one Designer role, no Staging Team role.
 describe("one Designer role", () => {
+  it("offers the five current Onboarding roles exactly once on every step editor", () => {
+    expect(ONBOARDING_STEP_ROLES).toEqual([
+      { code: "onboarding_director", label: "Director of Onboarding" },
+      { code: "onboarding_manager", label: "Onboarding Manager" },
+      { code: "onboarding_project_manager", label: "Project Manager" },
+      { code: "utilities", label: "Onboarding Utilities Coordinator" },
+      { code: "designer", label: "Designer" },
+    ]);
+  });
+
   it("offers Designer exactly once and no retired role", () => {
     const codes = FUNCTIONAL_ROLES.map((r) => r.code as string);
     expect(codes.filter((c) => c === "designer")).toHaveLength(1);

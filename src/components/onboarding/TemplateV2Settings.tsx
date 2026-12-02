@@ -34,7 +34,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { readTemplateFileSources, saveTemplateFileSources } from "@/lib/step-file-links.functions";
 import { SWITCH_HELP, TemplateBulkEditDialog } from "@/components/onboarding/TemplateBulkEditDialog";
 import {
-  FUNCTIONAL_ROLES,
+  ONBOARDING_STEP_ROLES,
   publishTemplateVersion,
   readTemplateV2,
   reorderTemplateStages,
@@ -202,7 +202,7 @@ function StepDialog({ templateId, step, onClose, onSave, onRemove, saving, fileS
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="none">Unassigned</SelectItem>
-                {FUNCTIONAL_ROLES.filter((r) => r.code !== "owner").map((r) => <SelectItem key={r.code} value={r.code}>{r.label}</SelectItem>)}
+                {ONBOARDING_STEP_ROLES.map((r) => <SelectItem key={r.code} value={r.code}>{r.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

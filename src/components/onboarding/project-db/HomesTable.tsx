@@ -141,12 +141,12 @@ function SortButton({ k, sort, onSort, children }: { k: SortKey; sort: string | 
   return (
     <button
       type="button"
-      className="inline-flex min-h-8 items-center gap-1 uppercase tracking-wide hover:text-foreground"
+      className="inline-flex min-h-11 items-center gap-1 uppercase tracking-wide hover:text-foreground"
       onClick={(e) => {
         e.stopPropagation();
         onSort(k);
       }}
-      aria-label={`Sort by ${typeof children === "string" ? children : k}`}
+      aria-label={`Sort by ${typeof children === "string" ? children : COLUMN_LABEL.get(k as HomeColumn) ?? k}`}
     >
       {children}
       {on ? s.desc ? <ArrowDown className="size-3" aria-hidden="true" /> : <ArrowUp className="size-3" aria-hidden="true" /> : null}
@@ -193,11 +193,11 @@ export function HomesTable(p: TableProps) {
       {groups.length === 0 && !p.ownerRez ? <p className="text-sm text-muted-foreground">No homes match.</p> : null}
       {/* Desktop and tablet: the table. */}
       <div className="hidden overflow-x-auto rounded-xl border border-border md:block">
-        <table className="w-full min-w-[880px] text-sm" aria-label="Homes">
+        <table className="w-full min-w-[1440px] text-sm" aria-label="Homes">
           <thead className="bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
             <tr>
               <th scope="col" className="px-3 py-2 font-medium" aria-sort={parseSort(p.sort)?.key === "home" ? (parseSort(p.sort)!.desc ? "descending" : "ascending") : undefined}>
-                <SortButton k="home" sort={p.sort} onSort={p.onSort}>Home</SortButton>
+                <SortButton k="home" sort={p.sort} onSort={p.onSort}>Project name</SortButton>
               </th>
               {shown.map((k) => (
                 <th
@@ -272,6 +272,14 @@ export function HomesTable(p: TableProps) {
                     </div>,
                     "block",
                   )}
+                  <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-border pt-3 text-xs">
+                    {shown.filter((k) => !["status", "dates", "team", "schedule"].includes(k)).map((k) => (
+                      <div key={k} className="min-w-0">
+                        <dt className="text-muted-foreground">{COLUMN_LABEL.get(k) ?? k}</dt>
+                        <dd className="mt-0.5 break-words">{cellFor(k, r, p)}</dd>
+                      </div>
+                    ))}
+                  </dl>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                     <TeamCircles row={r} pickers={p.pickers} onAssign={p.onAssign} busy={p.assigning} />
                     {r.lifecycle === "upcoming" && p.upcomingActions ? <div className="flex flex-wrap gap-2">{p.upcomingActions(r)}</div> : null}

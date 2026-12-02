@@ -36,12 +36,36 @@ describe("onboarding-home budget figures isolated apply and undo", () => {
     expect(row).toEqual({ invoice_status: "Sent", total_furnishing: null, budget_link: null });
   });
 
-  it("saves amounts, links and invoice status with one history line each", async () => {
-    const r = (await save({ total_furnishing: "18500.50", budget_link: "https://example.com/b", invoice_status: "Paid" })).rows[0].r;
-    expect(r.changed).toBe(3);
-    const row = (await db.query(`SELECT invoice_status, total_furnishing::text t, budget_link FROM onboarding_projects`)).rows[0];
-    expect(row).toEqual({ invoice_status: "Paid", t: "18500.50", budget_link: "https://example.com/b" });
-    expect((await db.query(`SELECT count(*)::int n FROM onboarding_project_events`)).rows[0].n).toBe(3);
+  it("saves all twelve figures and invoice status with one history line each", async () => {
+    const patch = {
+      dfy_furnishing_estimate: "10000.00",
+      dfy_make_ready_estimate: "2500.50",
+      budget_link: "https://example.com/budget",
+      estimated_margin: "1500.00",
+      total_furnishing: "18500.50",
+      total_repair_estimate: "3000.00",
+      houzz_estimate_link: "https://example.com/houzz",
+      furnishing_change: "-125.25",
+      invoice_status: "Paid",
+      first_invoice_amount: "5000.00",
+      second_invoice_amount: "6000.00",
+      third_invoice_amount: "7500.50",
+      final_repair_cost: "2750.25",
+    };
+    const r = (await save(patch)).rows[0].r;
+    expect(r.changed).toBe(13);
+    const row = (await db.query(`SELECT
+      dfy_furnishing_estimate::text a, dfy_make_ready_estimate::text b, budget_link,
+      estimated_margin::text c, total_furnishing::text d, total_repair_estimate::text e,
+      houzz_estimate_link, furnishing_change::text f, invoice_status,
+      first_invoice_amount::text g, second_invoice_amount::text h, third_invoice_amount::text i,
+      final_repair_cost::text j FROM onboarding_projects`)).rows[0];
+    expect(row).toEqual({
+      a: "10000.00", b: "2500.50", budget_link: "https://example.com/budget",
+      c: "1500.00", d: "18500.50", e: "3000.00", houzz_estimate_link: "https://example.com/houzz",
+      f: "-125.25", invoice_status: "Paid", g: "5000.00", h: "6000.00", i: "7500.50", j: "2750.25",
+    });
+    expect((await db.query(`SELECT count(*)::int n FROM onboarding_project_events`)).rows[0].n).toBe(13);
   });
 
   it("refuses a bad amount or a non-web link", async () => {

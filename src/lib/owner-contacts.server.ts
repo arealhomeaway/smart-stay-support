@@ -3,31 +3,41 @@
  *
  * The named escalation contacts come from the Welcome Packet and never change.
  * The day-to-day seats are resolved from the home's actual assignments, so a
- * homeowner sees the person really doing the work. Only a display name and a
- * role ever cross to the homeowner — no staff emails, ids or seat internals.
+ * homeowner sees the person really doing the work. Only the assigned person's
+ * display name, work email, phone and optional contact preference cross to the homeowner, never ids or role internals.
  */
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { contactPhaseFor, contactsFor, type ContactsView } from "./arha-contacts";
+import { contactPhaseFor, contactProjectFor, contactsFor, type ContactProject, type ContactsView } from "./arha-contacts";
+import { cleanContactMethod, type ContactMethod } from "./contact-preference";
 import { ownerPropertyAccess } from "./owner-property-access.server";
 
 type Client = SupabaseClient<Database>;
 
 const HANDED_OFF = new Set(["ready", "launching", "launched", "live"]);
 
-async function displayNames(admin: Client, ids: (string | null | undefined)[]) {
+type DisplayContact = { name: string | null; email: string | null; phone: string | null; preferredContactMethod: ContactMethod | null };
+
+async function displayContacts(admin: Client, ids: (string | null | undefined)[]) {
   const wanted = [...new Set(ids.filter((id): id is string => Boolean(id)))];
-  if (wanted.length === 0) return new Map<string, string>();
-  const { data, error } = await admin
+  if (wanted.length === 0) return new Map<string, DisplayContact>();
+  let result = await admin
     .from("profiles")
-    .select("id, full_name")
+    .select("id, full_name, email, phone, preferred_contact_method")
     .in("id", wanted);
-  if (error) throw error;
-  const map = new Map<string, string>();
-  for (const row of data ?? []) {
-    const name = (row.full_name as string | null)?.trim();
-    if (name) map.set(row.id as string, name);
+  if (result.error && /column|schema cache/i.test(result.error.message)) {
+    result = await admin.from("profiles").select("id, full_name, email, phone").in("id", wanted) as never;
+  }
+  if (result.error) throw result.error;
+  const map = new Map<string, DisplayContact>();
+  for (const row of (result.data ?? []) as unknown as Record<string, unknown>[]) {
+    map.set(row["id"] as string, {
+      name: (row["full_name"] as string | null)?.trim() || null,
+      email: (row["email"] as string | null)?.trim() || null,
+      phone: (row["phone"] as string | null)?.trim() || null,
+      preferredContactMethod: cleanContactMethod(row["preferred_contact_method"] ?? null),
+    });
   }
   return map;
 }
@@ -48,12 +58,13 @@ export async function loadOwnerContacts(
   admin: Client,
   userId: string | null,
   programId: string | null,
+  propertyId: string | null = null,
 ): Promise<ContactsView | null> {
   if (!programId) return null;
 
   const program = await admin
     .from("owner_programs")
-    .select("status, completed_at")
+    .select("status, completed_at, property_id")
     .eq("id", programId)
     .maybeSingle();
   if (program.error) throw program.error;
@@ -79,9 +90,11 @@ export async function loadOwnerContacts(
       ).filter((l): l is (typeof included)[number] => Boolean(l))
     : included;
 
+  if (propertyId && !reachable.some((link) => link.property_id === propertyId)) return null;
+  const phaseLinks = propertyId ? reachable.filter((link) => link.property_id === propertyId) : reachable;
   const handedOff =
-    reachable.length > 0 &&
-    reachable.every((l) => HANDED_OFF.has(String(l.launch_status ?? "").toLowerCase()));
+    phaseLinks.length > 0 &&
+    phaseLinks.every((l) => HANDED_OFF.has(String(l.launch_status ?? "").toLowerCase()));
 
   const phase = contactPhaseFor({
     completedAt: (program.data.completed_at as string | null) ?? null,
@@ -100,24 +113,35 @@ export async function loadOwnerContacts(
     : { data: [], error: null };
   if (projects.error) throw projects.error;
 
-  const project = (projects.data ?? [])[0] ?? null;
+  const project = contactProjectFor(
+    (projects.data ?? []) as ContactProject[],
+    propertyId,
+    (program.data.property_id as string | null) ?? null,
+  );
   const [directorSeat, coordinatorSeat] = await Promise.all([
     seatHolder(admin, "director_onboarding"),
     seatHolder(admin, "po_day"),
   ]);
 
-  const names = await displayNames(admin, [
-    project?.project_manager as string | null,
-    project?.utility_manager as string | null,
-    (project?.director as string | null) ?? directorSeat,
-    coordinatorSeat,
-  ]);
-
+  const projectManagerId = (project?.project_manager as string | null) ?? null;
+  const utilityManagerId = (project?.utility_manager as string | null) ?? null;
   const directorId = (project?.director as string | null) ?? directorSeat;
-  return contactsFor(phase, {
-    projectManager: names.get(String(project?.project_manager ?? "")) ?? null,
-    utilityManager: names.get(String(project?.utility_manager ?? "")) ?? null,
-    propertyCoordinator: coordinatorSeat ? (names.get(coordinatorSeat) ?? null) : null,
-    directorOfOnboarding: directorId ? (names.get(directorId) ?? null) : null,
-  });
+  const people = await displayContacts(admin, [projectManagerId, utilityManagerId, directorId, coordinatorSeat]);
+  const person = (id: string | null) => (id ? (people.get(id) ?? null) : null);
+
+  return contactsFor(
+    phase,
+    {
+      projectManager: person(projectManagerId)?.name ?? null,
+      utilityManager: person(utilityManagerId)?.name ?? null,
+      propertyCoordinator: person(coordinatorSeat)?.name ?? null,
+      directorOfOnboarding: person(directorId)?.name ?? null,
+    },
+    {
+      projectManager: person(projectManagerId),
+      utilityManager: person(utilityManagerId),
+      propertyCoordinator: person(coordinatorSeat),
+      directorOfOnboarding: person(directorId),
+    },
+  );
 }

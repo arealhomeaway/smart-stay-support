@@ -744,7 +744,8 @@ function PropertyWorkspace() {
     .slice(0, 3);
   const teamTag = (id: string | null | undefined, fallback: OwnerTag): OwnerTag => (id && id === userId ? "you" : fallback);
   const canStartPlan = !readOnly && (isAdminViewer || isOnboardingDirector);
-  const noPlan = life.notStarted || tasks.length === 0;
+  // An existing project still owns its budget and history when all its Tasks are archived.
+  const noPlan = life.notStarted;
 
   const viewOnlyLine = viewOnlyHome ? (
     <p className="-mt-3 rounded-md bg-muted px-3 py-1.5 text-sm text-muted-foreground" data-testid="view-only-line">
