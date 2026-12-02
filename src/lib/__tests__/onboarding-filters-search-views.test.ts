@@ -85,8 +85,8 @@ describe("Project Database columns per person", () => {
   it("includes the Stager / on-site team column by default", () => expect(DEFAULT_HOME_COLUMNS).toContain("stager"));
   it("an older saved list keeps the standard columns and adds its extras", () => expect(columnLayout(["owner"])).toEqual([...DEFAULT_HOME_COLUMNS, "owner"]));
   it("hidden and reordered columns read back the same", () => {
-    const shown = moveColumn(toggleColumn(DEFAULT_HOME_COLUMNS, "schedule"), "stager", "status");
-    expect(shown).toEqual(["stager", "status", "dates", "team"]);
+    const shown = moveColumn(toggleColumn(DEFAULT_HOME_COLUMNS, "pct"), "invoice", "owner_type");
+    expect(shown).toEqual(["invoice", "owner_type", "market", "stage_name", "closing", "target", "pm", "designer", "stager", "pma"]);
     expect(columnLayout(columnsToSave(shown))).toEqual(shown);
   });
   it("a saved new-form list wins over the browser copy", () => expect(pickColumnLayout(["home", "team"], ["home", "status"])).toEqual(["team"]));

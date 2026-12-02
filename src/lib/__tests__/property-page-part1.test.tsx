@@ -7,6 +7,7 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   DEFAULT_STATUS_STAGE_MAP,
   PAGE_STAGE_NAMES,
@@ -199,6 +200,7 @@ describe("1.5 Do now, Up next, Done", () => {
   });
   it("the row renders the exact role colors, a 28 px box and a 60 px phone row", () => {
     const html = renderToStaticMarkup(
+      <QueryClientProvider client={new QueryClient()}>
       <TasksTab
         propertyId="h"
         tasks={tasks.map((x) => ({ ...x, roleLabel: "Project Manager" }))}
@@ -214,7 +216,8 @@ describe("1.5 Do now, Up next, Done", () => {
         onOpen={() => {}}
         addViewer={null}
         notNeededLabel={(r) => r ?? ""}
-      />,
+      />
+      </QueryClientProvider>,
     );
     expect(html).toContain("DO NOW · 1");
     expect(html).toContain("UP NEXT · 2");
