@@ -64,3 +64,4 @@
 - Property deletion uses one caller-authenticated, staged transaction with action-specific authority; director helpers stay unchanged. Why: atomic removal without wider access.
 
 - Onboarding stage rules: see `src/lib/AGENTS.md`.
+- Onboarding Home table and Budget & Invoices rules: see `src/lib/AGENTS.md`.

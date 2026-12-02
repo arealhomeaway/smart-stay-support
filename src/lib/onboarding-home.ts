@@ -7,7 +7,7 @@
  * opens, My homes, every filter, search across tabs, the Workload lists, the address
  * parameters Back restores, and who may do what. The server re-checks every save.
  */
-import { NOTION_STATUSES, daysBetween, shortDate } from "@/lib/onboarding-board";
+import { NOTION_STATUSES, SIX_STAGES, daysBetween, shortDate } from "@/lib/onboarding-board";
 
 /* ------------------------------------------------------------ the rows */
 
@@ -27,6 +27,9 @@ export type HomeRow = {
   ownerName: string | null;
   status: string | null;
   invoiceStatus: string | null;
+  pmaStatus: string | null;
+  /** Finished top-level Tasks out of all in-scope top-level Tasks; null with no plan. */
+  percentComplete: number | null;
   lifecycle: Lifecycle;
   /** 1 to 6, the property page's computed stage (stage 1 with no plan). */
   stage: number;
@@ -339,6 +342,11 @@ export const FILTER_KEYS = [
   "designer",
   "stager",
   "label",
+  "stage",
+  "pma",
+  "pct",
+  "closing",
+  "target",
 ] as const;
 export type FilterKey = (typeof FILTER_KEYS)[number];
 export type Filters = Partial<Record<FilterKey, string>>;
@@ -358,9 +366,28 @@ export const FILTER_LABELS: Record<FilterKey, string> = {
   designer: "Designer",
   stager: "Stager",
   label: "Labels",
+  stage: "Stage",
+  pma: "PMA status",
+  pct: "% complete",
+  closing: "Closing",
+  target: "Target handoff",
 };
 /** The filters behind More filters. */
-export const MORE_FILTERS: FilterKey[] = ["fscope", "util", "hoa", "bz", "designer", "stager", "label"];
+export const MORE_FILTERS: FilterKey[] = ["stage", "pma", "pct", "closing", "target", "fscope", "util", "hoa", "bz", "designer", "stager", "label"];
+
+/** % complete filter bands. */
+export function pctBand(p: number | null): string {
+  if (p == null) return NONE;
+  if (p >= 100) return "100";
+  if (p >= 75) return "75";
+  if (p >= 50) return "50";
+  if (p >= 25) return "25";
+  return "0";
+}
+const PCT_LABEL: Record<string, string> = { "0": "Under 25%", "25": "25 to 49%", "50": "50 to 74%", "75": "75 to 99%", "100": "100%" };
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const monthLabel = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ""} ${ym.slice(0, 4)}`;
+export const stageName = (r: Pick<HomeRow, "stage">) => SIX_STAGES[Math.min(6, Math.max(1, r.stage)) - 1] ?? SIX_STAGES[0];
 
 const ownerTypeOf = (r: HomeRow) => r.ownerType ?? (r.activeOwner ? "Active Owner" : null);
 
@@ -394,6 +421,16 @@ export function filterValue(key: FilterKey, r: HomeRow): string[] {
       return r.team.stagers.length ? r.team.stagers.map((s) => s.id) : [NONE];
     case "label":
       return r.labels.length ? r.labels : [NONE];
+    case "stage":
+      return [String(r.stage)];
+    case "pma":
+      return v(r.pmaStatus);
+    case "pct":
+      return [pctBand(r.percentComplete)];
+    case "closing":
+      return v(r.closingOn?.slice(0, 7));
+    case "target":
+      return v(r.handoffOn?.slice(0, 7));
   }
 }
 
@@ -407,12 +444,17 @@ export function filterOptions(key: FilterKey, rows: HomeRow[]): { value: string;
     if (key === "pm") return r.team.pm?.name ?? value;
     if (key === "designer") return r.team.designer?.name ?? value;
     if (key === "stager") return r.team.stagers.find((s) => s.id === value)?.name ?? value;
+    if (key === "stage") return stageName({ stage: Number(value) });
+    if (key === "pct") return PCT_LABEL[value] ?? value;
+    if (key === "closing" || key === "target") return monthLabel(value);
     return value;
   };
   for (const r of rows) for (const value of filterValue(key, r)) if (!seen.has(value)) seen.set(value, name(value, r));
   return [...seen.entries()]
     .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => (a.value === NONE ? 1 : b.value === NONE ? -1 : a.label.localeCompare(b.label)));
+    .sort((a, b) =>
+      a.value === NONE ? 1 : b.value === NONE ? -1 : ["stage", "pct", "closing", "target"].includes(key) ? a.value.localeCompare(b.value, undefined, { numeric: true }) : a.label.localeCompare(b.label),
+    );
 }
 
 export function applyFilters(rows: HomeRow[], filters: Filters): HomeRow[] {
@@ -507,6 +549,15 @@ export const OPTIONAL_COLUMNS = [
   { key: "hoa", label: "HOA" },
   { key: "committed", label: "Committed handoff" },
   { key: "breezeway", label: "Breezeway connected" },
+  { key: "owner_type", label: "Owner type" },
+  { key: "stage_name", label: "Stage" },
+  { key: "closing", label: "Closing" },
+  { key: "target", label: "Target handoff" },
+  { key: "pm", label: "Project Manager" },
+  { key: "designer", label: "Designer" },
+  { key: "pma", label: "PMA status" },
+  { key: "invoice", label: "Invoice status" },
+  { key: "pct", label: "% complete" },
 ] as const;
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number]["key"];
 
@@ -528,7 +579,81 @@ export function optionalCell(key: OptionalColumn, r: HomeRow): string {
       return r.committedOn ? shortDate(r.committedOn) : "";
     case "breezeway":
       return r.breezeway ? "Yes" : "No";
+    case "owner_type":
+      return ownerTypeOf(r) ?? "";
+    case "stage_name":
+      return r.lifecycle === "upcoming" ? "" : stageName(r);
+    case "closing":
+      return r.closingOn ? shortDate(r.closingOn) : "";
+    case "target":
+      return r.handoffOn ? `${shortDate(r.handoffOn)}${r.committedOn ? "" : " (est.)"}` : "";
+    case "pm":
+      return r.team.pm?.name ?? "";
+    case "designer":
+      return r.team.designer?.name ?? "";
+    case "pma":
+      return r.pmaStatus ?? "";
+    case "invoice":
+      return r.invoiceStatus ?? "";
+    case "pct":
+      return r.percentComplete == null ? "" : `${r.percentComplete}%`;
   }
+}
+
+/* ------------------------------------------------------------- sorting */
+
+/** Sortable columns: Home (project name), every fixed and optional column. "-key" sorts descending. */
+export const SORT_KEYS = ["home", "status", "dates", "team", "schedule", "stager", "possession", "owner", "market", "scope", "utility", "hoa", "committed", "breezeway", "owner_type", "stage_name", "closing", "target", "pm", "designer", "pma", "invoice", "pct"] as const;
+export type SortKey = (typeof SORT_KEYS)[number];
+
+function sortValue(k: SortKey, r: HomeRow): string | number | null {
+  switch (k) {
+    case "home": return r.name.toLowerCase();
+    case "status": return r.status;
+    case "dates": case "closing": return r.closingOn;
+    case "team": case "pm": return r.team.pm?.name ?? null;
+    case "schedule": return r.schedule.behind ? r.schedule.days : -1;
+    case "stager": return stagerCell(r) || null;
+    case "possession": return r.possessionOn;
+    case "committed": return r.committedOn;
+    case "target": return r.handoffOn;
+    case "stage_name": return r.stage;
+    case "pct": return r.percentComplete;
+    case "designer": return r.team.designer?.name ?? null;
+    case "pma": return r.pmaStatus;
+    case "invoice": return r.invoiceStatus;
+    case "owner_type": return ownerTypeOf(r);
+    default: return optionalCell(k as OptionalColumn, r) || null;
+  }
+}
+
+export function parseSort(raw: string | null | undefined): { key: SortKey; desc: boolean } | null {
+  if (!raw) return null;
+  const desc = raw.startsWith("-");
+  const key = (desc ? raw.slice(1) : raw) as SortKey;
+  return SORT_KEYS.includes(key) ? { key, desc } : null;
+}
+
+/** Next sort after clicking a header: ascending, then descending, then off. */
+export function nextSort(current: string | null | undefined, key: SortKey): string | undefined {
+  const s = parseSort(current);
+  if (!s || s.key !== key) return key;
+  return s.desc ? undefined : `-${key}`;
+}
+
+/** Stable sort; empty values always last. */
+export function sortRows(rows: HomeRow[], raw: string | null | undefined): HomeRow[] {
+  const s = parseSort(raw);
+  if (!s) return rows;
+  return rows
+    .map((r, i) => ({ r, i, v: sortValue(s.key, r) }))
+    .sort((a, b) => {
+      if (a.v == null || a.v === "") return b.v == null || b.v === "" ? a.i - b.i : 1;
+      if (b.v == null || b.v === "") return -1;
+      const c = typeof a.v === "number" && typeof b.v === "number" ? a.v - b.v : String(a.v).localeCompare(String(b.v), undefined, { numeric: true });
+      return (s.desc ? -c : c) || a.i - b.i;
+    })
+    .map((x) => x.r);
 }
 
 /**
@@ -656,6 +781,8 @@ export type HomeSearch = {
   q?: string | undefined;
   /** Test and demo homes are hidden unless asked for, as before. */
   showTest?: boolean | undefined;
+  /** Table sort, "key" or "-key". */
+  sort?: string | undefined;
 } & { [K in FilterKey]?: string | undefined };
 
 /** Reads the address. Older links keep working: ?lens=all opens past projects, ?view=active the table. */
@@ -674,6 +801,8 @@ export function parseHomeSearch(raw: Record<string, unknown>): HomeSearch {
   else if (view === "active") out.view = "table";
   const q = str("q") ?? str("find");
   if (q) out.q = q.slice(0, 120);
+  const sort = str("sort");
+  if (sort && parseSort(sort)) out.sort = sort;
   if (raw["showTest"] === true || raw["showTest"] === "true") out.showTest = true;
   for (const k of FILTER_KEYS) {
     const v = str(k);
@@ -696,7 +825,7 @@ export function tileClick(s: HomeSearch, key: TileKey): HomeSearch {
 
 /** Clear filters: tile, search and every filter go; tab, switch and view stay. */
 export function clearAll(s: HomeSearch): HomeSearch {
-  return { tab: s.tab, scope: s.scope, view: s.view, showTest: s.showTest };
+  return { tab: s.tab, scope: s.scope, view: s.view, showTest: s.showTest, sort: s.sort };
 }
 
 /* ------------------------------------------------------- saved views */

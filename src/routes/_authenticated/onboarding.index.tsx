@@ -38,6 +38,8 @@ import {
   openAtFor,
   otherTabMatches,
   parseHomeSearch,
+  nextSort,
+  sortRows,
   scopeCounts,
   searchFromSaved,
   tabFor,
@@ -386,7 +388,9 @@ function OnboardingHome() {
         <PastProjects rows={shown} />
       ) : view === "table" ? (
         <HomesTable
-          rows={tile === "not_in_resolve" ? [] : shown}
+          rows={tile === "not_in_resolve" ? [] : sortRows(shown, search.sort)}
+          sort={search.sort}
+          onSort={(k) => setSearch({ sort: nextSort(search.sort, k) })}
           total={counts.all}
           tile={tile}
           today={today}

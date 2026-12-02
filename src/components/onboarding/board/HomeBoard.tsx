@@ -47,7 +47,8 @@ import {
   type ProjectDetails,
   type Stepper,
 } from "@/lib/onboarding-board";
-import { correctCommittedHandoffFn, saveOnboardingDetailsFn } from "@/lib/onboarding-details.functions";
+import { correctCommittedHandoffFn, readBudgetFactsFn, saveOnboardingDetailsFn } from "@/lib/onboarding-details.functions";
+import { BUDGET_FACTS, cleanAmount, cleanLink, showAmount, type BudgetFactKey } from "@/lib/onboarding-budget-facts";
 import { ownerTypeMessage } from "@/lib/owner-type-enrollment";
 import { HealthDot, StageProgress } from "./BoardParts";
 import { planStageElementId, searchPlanTasks } from "@/lib/plan-search";
@@ -417,6 +418,7 @@ function useSaveDetails(projectId: string | null) {
       else toast.success(notice?.text ?? "Saved.");
       void qc.invalidateQueries({ queryKey: ["onboarding-workspace"] });
       void qc.invalidateQueries({ queryKey: ["onboarding-project"] });
+      void qc.invalidateQueries({ queryKey: ["onboarding-home"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -670,28 +672,114 @@ export function BudgetFigures({
   canEdit: boolean;
 }) {
   const save = useSaveDetails(projectId);
-  const money = ["Total Furnishing Invoice", "Total Repair Estimate", "Change on Furnishing Invoice", "Final Repair Cost"];
+  const read = useServerFn(readBudgetFactsFn);
+  const qc = useQueryClient();
+  const facts = useQuery({
+    queryKey: ["onboarding-budget-facts", projectId],
+    queryFn: () => read({ data: { projectId: projectId! } }),
+    enabled: Boolean(projectId),
+  });
+  const ready = facts.data?.ready === true;
+  const values = facts.data?.facts ?? {};
+  const saveFact = (key: BudgetFactKey, value: string | null) =>
+    save.mutate({ [key]: value }, { onSuccess: () => void qc.invalidateQueries({ queryKey: ["onboarding-budget-facts", projectId] }) });
+  const field = (f: (typeof BUDGET_FACTS)[number]) => (
+    <BudgetFactField key={f.key} def={f} value={values[f.key] ?? null} canEdit={canEdit && ready} pending={save.isPending} onSave={(v) => saveFact(f.key, v)} />
+  );
   return (
-    <section className="surface space-y-4 p-4" aria-label="Invoices">
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {money.map((m) => (
-          <div key={m}>
-            <dt className="text-xs text-muted-foreground">{m}</dt>
-            <dd className="text-sm font-medium">{NOT_SET}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="max-w-sm">
+    <section className="surface space-y-4 p-4" aria-label="Budget & Invoices">
+      <h2 className="text-sm font-semibold">Budget & Invoices</h2>
+      {projectId && facts.data && !ready ? <p className="text-xs text-muted-foreground">Budget figures open for editing soon.</p> : null}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {BUDGET_FACTS.slice(0, 8).map(field)}
         <ChoiceField
-          label="Invoice Status"
+          label="Invoice status"
           value={invoiceStatus}
           options={INVOICE_STATUSES}
           canEdit={canEdit}
           pending={save.isPending}
           onSave={(v) => save.mutate({ invoice_status: v })}
         />
+        {BUDGET_FACTS.slice(8).map(field)}
       </div>
     </section>
+  );
+}
+
+function BudgetFactField({
+  def,
+  value,
+  canEdit,
+  pending,
+  onSave,
+}: {
+  def: (typeof BUDGET_FACTS)[number];
+  value: string | null;
+  canEdit: boolean;
+  pending: boolean;
+  onSave: (v: string | null) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [problem, setProblem] = useState<string | null>(null);
+  const shown = def.kind === "money" ? showAmount(value) : value ?? "";
+  const id = `budget-${def.key}`;
+  const commit = () => {
+    try {
+      const v = def.kind === "money" ? cleanAmount(draft) : cleanLink(draft);
+      setProblem(null);
+      setEditing(false);
+      if (v !== value && !(v == null && value == null) && !(def.kind === "money" && v != null && value != null && Number(v) === Number(value))) onSave(v);
+    } catch (e) {
+      setProblem(e instanceof Error ? e.message : "Check this value.");
+    }
+  };
+  return (
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-xs text-muted-foreground">{def.label}</Label>
+      {editing ? (
+        <div className="space-y-1">
+          <div className="flex gap-2">
+            <Input
+              id={id}
+              autoFocus
+              inputMode={def.kind === "money" ? "decimal" : "url"}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") commit();
+                if (e.key === "Escape") setEditing(false);
+              }}
+              className="h-11"
+            />
+            <Button className="h-11" disabled={pending} onClick={commit}>Save</Button>
+          </div>
+          {problem ? <p className="text-xs text-state-blocked">{problem}</p> : null}
+        </div>
+      ) : (
+        <div className="flex min-h-11 items-center justify-between gap-2">
+          {def.kind === "link" && value ? (
+            <a href={value} target="_blank" rel="noreferrer" className="min-w-0 truncate text-sm font-medium text-primary underline">Open link</a>
+          ) : (
+            <span className="numeric text-sm font-medium">{shown || NOT_SET}</span>
+          )}
+          {canEdit ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="min-h-11 shrink-0"
+              onClick={() => {
+                setDraft(def.kind === "money" ? (value ?? "") : (value ?? ""));
+                setProblem(null);
+                setEditing(true);
+              }}
+            >
+              Edit
+            </Button>
+          ) : null}
+        </div>
+      )}
+    </div>
   );
 }
 

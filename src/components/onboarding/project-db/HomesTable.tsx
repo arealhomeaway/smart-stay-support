@@ -16,6 +16,7 @@ import {
   columnChooserList,
   groupByPhase,
   moveColumn,
+  parseSort,
   optionalCell,
   reasonLine,
   stagerCell,
@@ -24,6 +25,7 @@ import {
   type HomeRow,
   type OptionalColumn,
   type OwnerRezRow,
+  type SortKey,
   type Person,
   type TeamRole,
   type TileKey,
@@ -111,6 +113,9 @@ export type TableProps = {
   /** The shown columns after Home, in order. */
   columns: HomeColumn[];
   onColumns: (c: HomeColumn[]) => void;
+  /** Current sort ("key" or "-key") and a header click. */
+  sort?: string | undefined;
+  onSort?: (key: SortKey) => void;
   /** 2.5: Under contract and Contract fell through (Director, Admin). */
   upcomingActions: ((row: HomeRow) => ReactNode) | null;
   /** 2.6: the OwnerRez group, shown when its tile is on. */
@@ -127,6 +132,26 @@ function ColumnHead({ k }: { k: HomeColumn }) {
       </span>
     );
   return <>{COLUMN_LABEL.get(k) ?? k}</>;
+}
+
+function SortButton({ k, sort, onSort, children }: { k: SortKey; sort: string | undefined; onSort: ((key: SortKey) => void) | undefined; children: ReactNode }) {
+  if (!onSort) return <>{children}</>;
+  const s = parseSort(sort);
+  const on = s?.key === k;
+  return (
+    <button
+      type="button"
+      className="inline-flex min-h-8 items-center gap-1 uppercase tracking-wide hover:text-foreground"
+      onClick={(e) => {
+        e.stopPropagation();
+        onSort(k);
+      }}
+      aria-label={`Sort by ${typeof children === "string" ? children : k}`}
+    >
+      {children}
+      {on ? s.desc ? <ArrowDown className="size-3" aria-hidden="true" /> : <ArrowUp className="size-3" aria-hidden="true" /> : null}
+    </button>
+  );
 }
 
 function cellFor(k: HomeColumn, r: HomeRow, p: TableProps): ReactNode {
@@ -171,7 +196,9 @@ export function HomesTable(p: TableProps) {
         <table className="w-full min-w-[880px] text-sm" aria-label="Homes">
           <thead className="bg-muted/40 text-left text-[11px] uppercase tracking-wide text-muted-foreground">
             <tr>
-              <th scope="col" className="px-3 py-2 font-medium">Home</th>
+              <th scope="col" className="px-3 py-2 font-medium" aria-sort={parseSort(p.sort)?.key === "home" ? (parseSort(p.sort)!.desc ? "descending" : "ascending") : undefined}>
+                <SortButton k="home" sort={p.sort} onSort={p.onSort}>Home</SortButton>
+              </th>
               {shown.map((k) => (
                 <th
                   key={k}
@@ -187,7 +214,9 @@ export function HomesTable(p: TableProps) {
                   className={cn("cursor-grab select-none px-3 py-2 font-medium", dragging === k && "opacity-50")}
                   title="Drag to move"
                 >
-                  <ColumnHead k={k} />
+                  <SortButton k={k as SortKey} sort={p.sort} onSort={p.onSort}>
+                    <ColumnHead k={k} />
+                  </SortButton>
                 </th>
               ))}
               <th scope="col" className="w-10 px-2 py-2"><span className="sr-only">Open</span></th>

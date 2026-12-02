@@ -6,6 +6,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { BUDGET_FACTS } from "@/lib/onboarding-budget-facts";
 import { INVOICE_STATUSES, NOTION_STATUSES, OWNER_TYPES, PMA_STATUSES } from "@/lib/onboarding-board";
 
 const optionalChoice = <T extends readonly [string, ...string[]]>(values: T) => z.enum(values).nullable().optional();
@@ -19,8 +20,37 @@ const patchSchema = z
     greater_area: z.string().trim().max(120).nullable().optional(),
     weekly_status: z.string().trim().max(2000).nullable().optional(),
     committed_handoff_on: z.string().date().nullable().optional(),
+    ...Object.fromEntries(
+      BUDGET_FACTS.map((f) => [
+        f.key,
+        (f.kind === "money" ? z.string().regex(/^-?\d{1,10}(\.\d{1,2})?$/) : z.string().url().max(2000).regex(/^https?:\/\//i)).nullable().optional(),
+      ]),
+    ),
   })
   .strict();
+
+/** The Budget & Invoices figures; ready is false until the staged onboarding-home change is applied. */
+export const readBudgetFactsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ projectId: z.string().uuid() }).parse(d))
+  .handler(async ({ context, data }) => {
+    const cols = BUDGET_FACTS.map((f) => f.key).join(", ");
+    const { data: row, error } = await (context.supabase as unknown as { from: (t: string) => any })
+      .from("onboarding_projects")
+      .select(cols)
+      .eq("id", data.projectId)
+      .maybeSingle();
+    if (error) {
+      if (/column|does not exist|schema cache/i.test(error.message)) return { ready: false as const, facts: {} as Record<string, string | null> };
+      throw new Error(error.message);
+    }
+    const facts: Record<string, string | null> = {};
+    for (const f of BUDGET_FACTS) {
+      const v = (row as Record<string, unknown> | null)?.[f.key];
+      facts[f.key] = v == null ? null : String(v);
+    }
+    return { ready: true as const, facts };
+  });
 
 export const saveOnboardingDetailsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

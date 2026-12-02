@@ -208,7 +208,7 @@ export type ProjectDetails = {
   greater_area?: string | null;
   weekly_status?: string | null;
   committed_handoff_on?: string | null;
-};
+} & import("@/lib/onboarding-budget-facts").BudgetFacts;
 
 export const DETAIL_FIELDS = [
   "owner_type",

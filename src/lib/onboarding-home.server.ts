@@ -70,6 +70,7 @@ type ProjectRow = {
   project_status: string | null;
   owner_type: string | null;
   invoice_status: string | null;
+  pma_status: string | null;
   greater_area: string | null;
   committed_handoff_on: string | null;
   target_handoff_on: string | null;
@@ -98,7 +99,7 @@ export async function loadOnboardingHome(supabase: Client, userId: string, now =
     db
       .from("onboarding_projects")
       .select(
-        "id, property_id, status, project_status, owner_type, invoice_status, greater_area, committed_handoff_on, target_handoff_on, planned_closing_on, possession_on, project_manager, director, utility_manager, role_assignments, furnishing_scope, modules, notes, completed_at, ops_accepted_at, updated_at, is_demo",
+        "id, property_id, status, project_status, owner_type, invoice_status, pma_status, greater_area, committed_handoff_on, target_handoff_on, planned_closing_on, possession_on, project_manager, director, utility_manager, role_assignments, furnishing_scope, modules, notes, completed_at, ops_accepted_at, updated_at, is_demo",
         { count: "exact" },
       )
       .neq("status", "cancelled")
@@ -109,7 +110,7 @@ export async function loadOnboardingHome(supabase: Client, userId: string, now =
   // A fallen-through contract is closed with its reason; it still shows under past projects.
   const fell = await db
     .from("onboarding_projects")
-    .select("id, property_id, status, project_status, owner_type, invoice_status, greater_area, committed_handoff_on, target_handoff_on, planned_closing_on, possession_on, project_manager, director, utility_manager, role_assignments, furnishing_scope, modules, notes, completed_at, ops_accepted_at, updated_at, is_demo")
+    .select("id, property_id, status, project_status, owner_type, invoice_status, pma_status, greater_area, committed_handoff_on, target_handoff_on, planned_closing_on, possession_on, project_manager, director, utility_manager, role_assignments, furnishing_scope, modules, notes, completed_at, ops_accepted_at, updated_at, is_demo")
     .eq("status", "cancelled")
     .eq("project_status", "Contract Fell Through");
   const allProjects: ProjectRow[] = [...projects, ...((fell.data ?? []) as ProjectRow[])];
@@ -244,6 +245,8 @@ export async function loadOnboardingHome(supabase: Client, userId: string, now =
       ownerName: p["owner_record_id"] ? ownerName.get(String(p["owner_record_id"])) ?? null : null,
       status: project?.project_status ?? null,
       invoiceStatus: project?.invoice_status ?? null,
+      pmaStatus: project?.pma_status ?? null,
+      percentComplete: hasPlan ? Math.round((tasks.filter((t) => !t.parent_task_id && t.status === "complete").length / Math.max(1, tasks.filter((t) => !t.parent_task_id && t.status !== "carryover").length)) * 100) : null,
       lifecycle,
       stage: hasPlan ? computedStage(tasks) : 1,
       hasPlan,

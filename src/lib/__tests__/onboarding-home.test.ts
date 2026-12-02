@@ -27,6 +27,8 @@ const PM = { userId: "p", isAdmin: false, isDirector: false };
 const row = (o: Partial<HomeRow> = {}): HomeRow => ({
   propertyId: o.propertyId ?? "h1",
   projectId: "p1",
+  pmaStatus: null,
+  percentComplete: null,
   name: "1399 Foxtail Ln",
   place: "Round Rock, TX",
   photo: null,
