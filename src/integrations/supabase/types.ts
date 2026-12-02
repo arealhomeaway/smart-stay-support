@@ -13994,6 +13994,7 @@ export type Database = {
           last_name: string | null
           oncall_eligible: boolean
           phone: string | null
+          preferred_contact_method: string | null
           removed_at: string | null
           removed_by: string | null
           time_zone: string
@@ -14014,6 +14015,7 @@ export type Database = {
           last_name?: string | null
           oncall_eligible?: boolean
           phone?: string | null
+          preferred_contact_method?: string | null
           removed_at?: string | null
           removed_by?: string | null
           time_zone?: string
@@ -14033,6 +14035,7 @@ export type Database = {
           last_name?: string | null
           oncall_eligible?: boolean
           phone?: string | null
+          preferred_contact_method?: string | null
           removed_at?: string | null
           removed_by?: string | null
           time_zone?: string
