@@ -1415,7 +1415,19 @@ export async function recordTaskException(
   userId: string,
   input: { taskId: string; reason: string },
 ) {
-  await assertCap(supabase, userId, "is_onboarding_leader");
+  // Leaders record any exception. The Project Manager may record one only to
+  // move past an owner hold (Help Ticket #36), using this same path.
+  const leader = await supabase.rpc("is_onboarding_leader", { _user_id: userId });
+  if (leader.error) throw new Error("Could not verify your access level.");
+  if (!leader.data) {
+    await assertCap(supabase, userId, "is_onboarding_staff");
+    const task = await supabase.from("onboarding_tasks").select("property_id").eq("id", input.taskId).single();
+    if (task.error || !task.data) throw new Error("That Task was not found.");
+    const holds = await (supabase as unknown as { rpc: (n: string, a: Record<string, unknown>) => Promise<{ data: { task_id: string }[] | null; error: unknown }> })
+      .rpc("onboarding_owner_holds", { _property_id: task.data.property_id });
+    if (holds.error || !(holds.data ?? []).some((h) => h.task_id === input.taskId))
+      throw new Error("You do not have access to this action.");
+  }
   await assertTaskRequirementEditable(supabase, input.taskId);
   const now = new Date().toISOString();
   const { error } = await supabase

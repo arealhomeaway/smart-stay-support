@@ -14,6 +14,8 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useDroppable,
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { ReactNode } from "react";
 import { PlanCsvButton } from "@/components/onboarding/PlanCsvButton";
+import { StepOwnerHoldsSection } from "@/components/onboarding/StepOwnerHoldsSection";
+import { isOwnerTouchpoint } from "@/lib/owner-holds";
 import { StepReviewSection } from "@/components/onboarding/StepReviewSection";
 import { arrangeTemplateStepsFn, deleteTemplateStepFn, saveTemplateStepFn } from "@/lib/onboarding-template-admin.functions";
 import { moveStep, stepGroups } from "@/lib/template-step-order";
@@ -137,7 +139,7 @@ type KindOptions = {
 
 type FileSourceOptions = { ready: boolean; selected: string[]; options: { id: string; title: string; stage: string }[] };
 
-function StepDialog({ step, onClose, onSave, onRemove, saving, fileSources, stageNames, kinds }: { step: Step; onClose: () => void; onSave: (v: StepInput, showFilesFrom: string[] | null, kind: StepKindValue | null) => void; onRemove: () => void; saving: boolean; fileSources: FileSourceOptions; stageNames: string[]; kinds: KindOptions }) {
+function StepDialog({ templateId, step, onClose, onSave, onRemove, saving, fileSources, stageNames, kinds }: { templateId: string; step: Step; onClose: () => void; onSave: (v: StepInput, showFilesFrom: string[] | null, kind: StepKindValue | null) => void; onRemove: () => void; saving: boolean; fileSources: FileSourceOptions; stageNames: string[]; kinds: KindOptions }) {
   const storedKind = kinds.byStep[step.id];
   const [kind, setKind] = useState<StepKindValue>({
     kind: storedKind && isTaskKind(storedKind.kind) ? storedKind.kind : effectiveTaskKind(step),
@@ -303,6 +305,9 @@ function StepDialog({ step, onClose, onSave, onRemove, saving, fileSources, stag
         ) : null}
 
         <StepReviewSection stepId={step.id} steps={fileSources.options} stages={stageNames} />
+        {isOwnerTouchpoint({ owner_dependency: dependency === "none" ? null : dependency, requires_owner_approval: step.requires_owner_approval, opportunity: eligible ? opp : null }) ? (
+          <StepOwnerHoldsSection templateId={templateId} stepId={step.id} steps={fileSources.options} />
+        ) : null}
 
         <div className="mt-2 space-y-3 rounded-md border border-border p-3">
           <label className="flex items-center gap-2 text-sm font-medium">
@@ -649,7 +654,7 @@ export function TemplateV2Settings({ templateId }: { templateId: string }) {
         })()}
       </details>
 
-      {editing ? <StepDialog step={editing} saving={stepM.isPending || removeM.isPending} onClose={() => setEditing(null)} onSave={(v, showFrom, kind) => stepM.mutate({ d: v, showFrom, kind })} onRemove={() => removeM.mutate(editing.id)} fileSources={{ ready: Boolean(sourcesQ.data?.ready), selected: sourcesQ.data?.byStep[editing.id] ?? [], options: steps.map((s) => ({ id: s.id, title: s.title, stage: s.stage })) }} stageNames={stageNames} kinds={kindsQ.data ?? { ready: false, byStep: {}, emailTemplates: [], trades: [] }} /> : null}
+      {editing ? <StepDialog templateId={templateId} step={editing} saving={stepM.isPending || removeM.isPending} onClose={() => setEditing(null)} onSave={(v, showFrom, kind) => stepM.mutate({ d: v, showFrom, kind })} onRemove={() => removeM.mutate(editing.id)} fileSources={{ ready: Boolean(sourcesQ.data?.ready), selected: sourcesQ.data?.byStep[editing.id] ?? [], options: steps.map((s) => ({ id: s.id, title: s.title, stage: s.stage })) }} stageNames={stageNames} kinds={kindsQ.data ?? { ready: false, byStep: {}, emailTemplates: [], trades: [] }} /> : null}
       {bulkOpen ? (
         <TemplateBulkEditDialog
           templateId={templateId}

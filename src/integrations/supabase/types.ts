@@ -12749,6 +12749,7 @@ export type Database = {
       }
       owner_request_messages: {
         Row: {
+          attachment_document_ids: string[]
           author_id: string | null
           author_name: string
           author_type: string
@@ -12766,6 +12767,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachment_document_ids?: string[]
           author_id?: string | null
           author_name: string
           author_type: string
@@ -12782,6 +12784,7 @@ export type Database = {
           work_item_id?: string | null
         }
         Update: {
+          attachment_document_ids?: string[]
           author_id?: string | null
           author_name?: string
           author_type?: string
@@ -21872,6 +21875,7 @@ export type Database = {
       owner_item_thread: {
         Args: { _review_id: string }
         Returns: {
+          attachment_document_ids: string[]
           author_id: string | null
           author_name: string
           author_type: string
@@ -22183,6 +22187,7 @@ export type Database = {
       read_owner_review_conversations: {
         Args: { _property_id: string }
         Returns: {
+          attachment_document_ids: string[]
           author_id: string | null
           author_name: string
           author_type: string
@@ -22208,6 +22213,7 @@ export type Database = {
       read_owner_review_thread: {
         Args: { _id: string }
         Returns: {
+          attachment_document_ids: string[]
           author_id: string | null
           author_name: string
           author_type: string
@@ -22423,16 +22429,28 @@ export type Database = {
         }
         Returns: undefined
       }
-      record_owner_completion_review: {
-        Args: {
-          _follow_up_task_id?: string
-          _id: string
-          _internal_note?: string
-          _owner_feedback?: string
-          _status: string
-        }
-        Returns: string
-      }
+      record_owner_completion_review:
+        | {
+            Args: {
+              _follow_up_task_id?: string
+              _id: string
+              _internal_note?: string
+              _owner_feedback?: string
+              _status: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              _document_ids: string[]
+              _follow_up_task_id: string
+              _id: string
+              _internal_note: string
+              _owner_feedback: string
+              _status: string
+            }
+            Returns: string
+          }
       record_owner_email_decision: {
         Args: {
           _approval_id: string

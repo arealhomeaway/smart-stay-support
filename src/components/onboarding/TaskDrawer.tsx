@@ -13,6 +13,8 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { readHomeOwnerHolds } from "@/lib/owner-holds.functions";
+import { ownerHoldLabel } from "@/lib/owner-holds";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useRole } from "@/hooks/useRole";
@@ -230,6 +232,13 @@ export function TaskDrawer({
   const [decisionNote, setDecisionNote] = useState("");
   const [decisionEvidence, setDecisionEvidence] = useState("");
   const [exception, setException] = useState("");
+  // Help Ticket #36: optional owner hold, read from the one database rule.
+  const readHolds = useServerFn(readHomeOwnerHolds);
+  const holdsQ = useQuery({
+    queryKey: ["owner-holds", task?.property_id],
+    queryFn: () => readHolds({ data: { propertyId: task!.property_id } }),
+    enabled: Boolean(task?.property_id),
+  });
   const [observation, setObservation] = useState("");
   const [reopenReason, setReopenReason] = useState("");
   const [voidOpen, setVoidOpen] = useState(false);
@@ -380,6 +389,7 @@ export function TaskDrawer({
     .filter((t): t is WorkflowTask => Boolean(t));
   const downstream = tasks.filter((t) => (t.depends_on ?? []).includes(task.id));
   const awaitingOwner = task.requires_owner_approval && task.owner_approval_status !== "approved";
+  const holdLabel = task.status === "complete" ? null : ownerHoldLabel(holdsQ.data?.holds ?? [], task.id);
   const dueChanged = (due || null) !== (task.due_on ?? null);
   const track = trackForTask({ title: task.title, stage: task.stage });
   const visualTrack = track === "furnishing_staging" || track === "media_listing";
@@ -564,6 +574,7 @@ export function TaskDrawer({
             {dueText && (
               <Chip className={stateChip(dueText.startsWith("Overdue") ? "blocked" : "waiting")}>{dueText}</Chip>
             )}
+            {holdLabel && <Chip className={stateChip("waiting")}>{holdLabel}</Chip>}
           </div>
           {/* Nov 16: what this Task did for the homeowner, read only. */}
           <TaskHomeownerLines taskId={task.id} done={finished} completedAt={task.completed_at ?? null} />
@@ -919,14 +930,14 @@ export function TaskDrawer({
               </Button>
             </section>
 
-            {canRecordException && !task.exception_reason && (
+            {(canRecordException || holdLabel) && !task.exception_reason && (
               <section className="space-y-2">
                 <p className="eyebrow">Exception</p>
                 <Textarea
                   rows={2}
                   value={exception}
                   onChange={(e) => setException(e.target.value)}
-                  placeholder="Why is this requirement being waived, and who approved it?"
+                  placeholder={holdLabel ? "Why move forward before the owner finishes?" : "Why is this requirement being waived, and who approved it?"}
                 />
                 <Button
                   size="sm"

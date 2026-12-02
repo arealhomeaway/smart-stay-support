@@ -8,7 +8,9 @@
  */
 import { groupWorkOrders } from "@/lib/onboarding-breezeway";
 import { useMemo, useState, type ReactNode } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { readHomeOwnerHolds } from "@/lib/owner-holds.functions";
+import { ownerHoldLabel } from "@/lib/owner-holds";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Check, Search, X } from "lucide-react";
@@ -123,6 +125,8 @@ export function TasksTab(p: {
     const x = p.people.find((q) => q.id === id);
     return x?.full_name || x?.email || null;
   };
+  const readHolds = useServerFn(readHomeOwnerHolds);
+  const holdsQ = useQuery({ queryKey: ["owner-holds", p.propertyId], queryFn: () => readHolds({ data: { propertyId: p.propertyId } }) });
   const rail = useMemo(() => stageRail(p.tasks), [p.tasks]);
   const inScope = p.stage === null ? p.tasks : p.tasks.filter((t) => stageIndexOf(t.stage) === p.stage);
   // Whose Task counts cover the whole plan, whatever stage is picked.
@@ -177,6 +181,9 @@ export function TasksTab(p: {
           <span className={cn("inline-flex min-h-7 items-center rounded-full px-2.5 text-xs font-medium", TAG_CLASS[tag].tag)}>
             {ownerTagText(t, p.viewerId, p.pmId, nameOf)}
           </span>
+          {!isFinished(t) && ownerHoldLabel(holdsQ.data?.holds ?? [], t.id) ? (
+            <span className="inline-flex min-h-7 items-center rounded-full bg-muted px-2.5 text-xs font-medium">{ownerHoldLabel(holdsQ.data?.holds ?? [], t.id)}</span>
+          ) : null}
           <TaskWorkOrderChip status={wo} />
           <span className={cn("numeric w-24 text-right text-xs", due.late ? "font-medium text-late" : "text-muted-foreground")}>{due.text}</span>
         </div>
