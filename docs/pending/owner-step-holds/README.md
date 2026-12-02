@@ -1,6 +1,6 @@
 # owner-step-holds (Help Ticket #36)
 
-Staged Dec 2, 2026. Not applied. Apply only after the exact words: `Approved: apply owner-step-holds`.
+Applied Dec 2, 2026 as migration 0395 after approval. The completion check runs with definer rights so staff completions can read the locked helper.
 
 ## What changes
 - Optional "Holds these steps" on an owner touchpoint step in a plan (a step with an owner dependency, homeowner approval or an Active Owner card). Default is empty, so nothing changes and owner work never blocks.

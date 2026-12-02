@@ -42,7 +42,7 @@ REVOKE ALL ON FUNCTION private.owner_holds_for(uuid) FROM PUBLIC, anon, authenti
 REVOKE ALL ON FUNCTION private.owner_touchpoint_done(uuid) FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION private.owner_hold_completion_guard()
- RETURNS trigger LANGUAGE plpgsql SET search_path TO 'public' AS $f$
+ RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path TO 'public' AS $f$
 DECLARE _title text;
 BEGIN
   IF NEW.status = 'complete' AND (TG_OP='INSERT' OR OLD.status IS DISTINCT FROM 'complete')

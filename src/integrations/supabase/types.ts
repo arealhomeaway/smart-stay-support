@@ -11170,6 +11170,7 @@ export type Database = {
           done_when: string | null
           evidence_required: boolean
           functional_role: string | null
+          holds_step_ids: string[]
           id: string
           is_active: boolean
           is_required: boolean
@@ -11205,6 +11206,7 @@ export type Database = {
           done_when?: string | null
           evidence_required?: boolean
           functional_role?: string | null
+          holds_step_ids?: string[]
           id?: string
           is_active?: boolean
           is_required?: boolean
@@ -11239,6 +11241,7 @@ export type Database = {
           done_when?: string | null
           evidence_required?: boolean
           functional_role?: string | null
+          holds_step_ids?: string[]
           id?: string
           is_active?: boolean
           is_required?: boolean
@@ -21791,6 +21794,15 @@ export type Database = {
           _user_id: string
         }
         Returns: string
+      }
+      onboarding_owner_holds: {
+        Args: { _property_id: string }
+        Returns: {
+          exception_reason: string
+          task_id: string
+          touchpoint_task_id: string
+          touchpoint_title: string
+        }[]
       }
       onboarding_review_overdue_sweep: {
         Args: Record<PropertyKey, never>
