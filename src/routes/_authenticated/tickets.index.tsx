@@ -1,4 +1,5 @@
 import { formatPropertyLabel, matchesPropertySearch } from "@/lib/property-label";
+import { ticketHash } from "@/lib/ticket-number";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { OwnerFollowUps } from "@/components/OwnerFollowUps";
 import { useQuery } from "@tanstack/react-query";
@@ -443,7 +444,7 @@ function TicketWorkCard({
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="numeric text-xs text-muted-foreground">#{t.ref}</span>
+          <span className="numeric text-xs text-muted-foreground">{ticketHash(t)}</span>
           <span className="truncate font-medium">{t.title}</span>
           <Badge variant="outline" className={priorityTone(t.priority)}>
             {priorityMeta(t.priority).short}

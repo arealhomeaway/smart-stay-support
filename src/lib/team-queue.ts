@@ -9,6 +9,7 @@ import { ticketDueDay, ticketLate } from "@/lib/ticket-deadline";
  * Home team (A / B) is *context and a filter* here — never a permission wall.
  */
 
+import { ticketHash } from "@/lib/ticket-number";
 import { OPEN_STATUSES, slaState } from "@/lib/tickets";
 import { currentOwnerId, isUnassigned } from "@/lib/matters";
 import { mostUrgentPriority } from "@/lib/geo";
@@ -248,7 +249,7 @@ export function applyTeamQueueFilters(
     if (filters.overdue && !ticketLate(t as never)) return false;
 
     if (q) {
-      const hay = [t.ref ? `#${t.ref}` : "", t.title, t.description, t.guest_name]
+      const hay = [t.ref ? `#${t.ref} ${ticketHash(t)}` : "", t.title, t.description, t.guest_name]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();

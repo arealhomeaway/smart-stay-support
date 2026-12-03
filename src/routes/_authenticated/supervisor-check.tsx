@@ -1,4 +1,5 @@
 import { TicketDueLabel } from "@/components/tickets/TicketDueLabel";
+import { ticketHash } from "@/lib/ticket-number";
 import { hiddenOnboarding } from "@/lib/team-b-view";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -81,7 +82,7 @@ function SupervisorCheck() {
         {rows.map((t) => (
           <li key={t.id} className="py-2 text-sm">
             <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="font-medium underline-offset-2 hover:underline">
-              {t.ref ? `#${t.ref} ` : ""}{t.title ?? "Ticket"}
+              {t.ref ? `${ticketHash(t)} ` : ""}{t.title ?? "Ticket"}
             </Link>
             <TicketDueLabel dueOn={t.due_on} locked={t.due_locked} />
             <span className="ml-2 text-muted-foreground">{t.status.replace(/_/g, " ")}</span>

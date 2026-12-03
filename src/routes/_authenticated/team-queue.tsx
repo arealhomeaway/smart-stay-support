@@ -1,4 +1,5 @@
 import { EmailTestChip } from "@/components/EmailTestChip";
+import { ticketHash } from "@/lib/ticket-number";
 import { ticketDueDay, ticketLate } from "@/lib/ticket-deadline";
 import { EMAIL_TEST_COPY, isEmailTestTicket, seesEmailTestsFor } from "@/lib/email-intake";
 import { EmailTestRecords } from "@/components/EmailTestRecords";
@@ -680,7 +681,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
         <TwoLine
           top={<>{row.title}{"kind" in row ? null : isEmailTestTicket(row) ? <> <EmailTestChip /></> : null}</>}
           topClassName="font-bold"
-          sub={"kind" in row ? "Work Order" : `#${row.ref}`}
+          sub={"kind" in row ? "Work Order" : ticketHash(row)}
         />
       ),
     },
@@ -960,7 +961,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
                   search={originSearch}
                   className="flex min-h-11 flex-wrap items-center gap-2 px-4 py-3 hover:bg-muted/40"
                 >
-                  <span className="numeric text-[13px] text-muted-foreground">#{t.ref}</span>
+                  <span className="numeric text-[13px] text-muted-foreground">{ticketHash(t)}</span>
                   <span className="font-bold text-[15px]">{t.title}</span>
                   <EmailTestChip />
                   <span className="text-[13px] text-muted-foreground">
@@ -1143,7 +1144,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
                 <strong>Work Order · {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
               </Link> : <Link key={ticket.id} to="/tickets/$ticketId" params={{ ticketId: ticket.id }} search={originSearch}
                 className="block rounded-md border border-border bg-background p-3 text-sm hover:bg-accent/40">
-                <strong>#{ticket.ref} {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
+                <strong>{ticketHash(ticket)} {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
               </Link>)}
             </section>;
           })}
@@ -1171,7 +1172,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
                     </Link>
                   : <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch}
                       className="block rounded border border-border bg-background p-1 text-xs hover:bg-accent/40">
-                      <span className="font-semibold">#{item.ref} · {priorityMeta(effectiveOperationsPriority(item)).short}</span> {item.title}
+                      <span className="font-semibold">{ticketHash(item)} · {priorityMeta(effectiveOperationsPriority(item)).short}</span> {item.title}
                     </Link>)}
               </div>
             </section>)}
@@ -1181,7 +1182,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
             <div className="mt-2 flex flex-wrap gap-2">
               {viewItems.filter((item) => itemDate(item) === "Unscheduled").map((item) => "kind" in item
                 ? <Link key={item.id} to="/work-orders" search={{ open: item.id, ...originSearch } as never} className="rounded border border-border p-2 text-sm hover:bg-accent/40">WO · {item.title}</Link>
-                : <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch} className="rounded border border-border p-2 text-sm hover:bg-accent/40">#{item.ref} · {item.title}</Link>)}
+                : <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch} className="rounded border border-border p-2 text-sm hover:bg-accent/40">{ticketHash(item)} · {item.title}</Link>)}
             </div>
           </section>}
           <div className="space-y-3 md:hidden">{[...new Set(viewItems.map(itemDate).filter((date) => date === "Unscheduled" || date.startsWith(calendarMonth)))].sort().map((date) => (
@@ -1194,7 +1195,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
                     <strong>Work Order · {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
                   </Link> : <Link key={ticket.id} to="/tickets/$ticketId" params={{ ticketId: ticket.id }} search={originSearch}
                     className="rounded-md border border-border bg-background p-3 text-sm hover:bg-accent/40">
-                    <strong>#{ticket.ref} {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
+                    <strong>{ticketHash(ticket)} {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
                   </Link>)}
               </div>
             </section>

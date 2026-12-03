@@ -1,4 +1,5 @@
 import { formatPropertyLabel, matchesPropertySearch, propertySearchText } from "@/lib/property-label";
+import { ticketHash } from "@/lib/ticket-number";
 import { readCountedRows } from "@/lib/read-all-rows";
 import { useEffect, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
@@ -128,7 +129,7 @@ export function GlobalSearch({ targets }: { targets: SearchTarget[] }) {
                   value={`ticket ${t.ref} ${t.title}`}
                   onSelect={() => go(`/tickets/${t.id}`)}
                 >
-                  <span className="numeric mr-2 text-xs text-muted-foreground">#{t.ref}</span>
+                  <span className="numeric mr-2 text-xs text-muted-foreground">{ticketHash(t)}</span>
                   <span className="truncate">{t.title}</span>
                   {notionBadge(t) && (
                     <span className="ml-2 shrink-0 rounded border border-border px-1.5 text-xs text-muted-foreground">

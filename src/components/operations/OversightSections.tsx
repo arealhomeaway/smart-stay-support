@@ -3,6 +3,7 @@
  * Past due date and Who has what. Reads existing rows only; Reassign reuses the
  * shared bulk ticket update. Rules live in src/lib/oversight-sections.ts.
  */
+import { ticketHash } from "@/lib/ticket-number";
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -136,7 +137,7 @@ export function OversightSections({
                 <span role="cell">{t.priority ? <TablePill className={priorityTone(t.priority)}>{priorityMeta(t.priority).short}</TablePill> : null}</span>
                 <Link role="cell" to="/tickets/$ticketId" params={{ ticketId: t.id }} className="flex min-h-11 min-w-0 flex-col justify-center hover:underline">
                   <span className="truncate font-semibold">{t.title ?? "Ticket"}</span>
-                  {t.ref ? <span className="text-xs text-muted-foreground">#{t.ref}</span> : null}
+                  {t.ref ? <span className="text-xs text-muted-foreground">{ticketHash(t)}</span> : null}
                 </Link>
                 <span role="cell" className="col-span-2 min-w-0 sm:col-span-1">
                   <span className="block truncate">{t.properties ? formatPropertyLabel(t.properties).full : "No property"}</span>

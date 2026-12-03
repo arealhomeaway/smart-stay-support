@@ -7,6 +7,7 @@ import { formatPropertyLabel } from "@/lib/property-label";
  * Raw volume stays at the bottom as context: it is never a productivity score
  * for a coordinator.
  */
+import { ticketHash } from "@/lib/ticket-number";
 import { guestIsWaiting, ticketLate } from "@/lib/ticket-deadline";
 import type { ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -520,7 +521,7 @@ function OversightBoard({ data, s }: { data: OversightTickets; s: OversightSuppo
       approvalId: null,
       priority: t.priority,
       title: t.title,
-      sub: `#${t.ref}`,
+      sub: ticketHash(t),
       property: t.properties,
       ownerId: t.current_action_owner ?? t.assigned_to ?? null,
       status: { label: statusPillLabel(t), tone: statusTone(t.status) },
@@ -538,7 +539,7 @@ function OversightBoard({ data, s }: { data: OversightTickets; s: OversightSuppo
       approvalId: null,
       priority: t?.priority ?? null,
       title: t?.title ?? (e.help_needed || e.reason || "Ticket"),
-      sub: t ? `#${t.ref}` : null,
+      sub: t ? ticketHash(t) : null,
       property: t?.properties ?? null,
       ownerId: t ? (t.current_action_owner ?? t.assigned_to ?? null) : null,
       status: t ? { label: statusPillLabel(t), tone: statusTone(t.status) } : null,

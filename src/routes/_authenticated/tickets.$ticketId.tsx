@@ -1,4 +1,5 @@
 import { EmailTestChip } from "@/components/EmailTestChip";
+import { ticketHash } from "@/lib/ticket-number";
 import { guestClockView, guestIsWaiting } from "@/lib/ticket-deadline";
 import { useFeatureFlags } from "@/lib/feature-flags";
 import { isEmailTestTicket, seesEmailTestRecords, ticketShownInLens } from "@/lib/email-intake";
@@ -1339,7 +1340,7 @@ export function TicketWorkspace({ ticketId, onClose }: { ticketId: string; onClo
         {inDrawer ? null : <RecordHeaderNav
           origin={origin}
           token={token}
-          current={`Ticket #${ticket.ref}`}
+          current={`Ticket ${ticketHash(ticket)}`}
           recordId={ticketId}
           to="/tickets/$ticketId"
           paramKey="ticketId"

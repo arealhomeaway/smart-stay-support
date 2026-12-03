@@ -197,7 +197,7 @@
 
 ## Group 4 (Dec 3)
 - [x] #78 Team Queue and Oversight show every column (urgency, ticket, property, issue, owner, due)
-- [ ] #79 Ticket number format: running number plus month and year (keeps counting up)
-- [ ] #18 Departure Review: add photo upload, Breezeway clean/photo link, notes, Create ticket (keep Departure Review, no retired reviews)
+- [ ] #79 Ticket number format #5262-1226: main screens done; alerts, emails and smaller screens still show plain number (alerts need staged DB package)
+- [x] #18 Departure Review: add photo upload, Breezeway clean/photo link, notes, Create ticket (keep Departure Review, no retired reviews)
 - [ ] #26 Task view options and "Module" meaning (needs options)
 - [ ] #83 Cleaning block list and 2-week stay tracker (needs scoping)
