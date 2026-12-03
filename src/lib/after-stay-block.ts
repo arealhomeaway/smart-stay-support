@@ -6,3 +6,36 @@ export function requiredTurnoverBlockDays(nights: number, hasPets: boolean, exte
   if (nights >= 14 && hasPets) return 1;
   return 0;
 }
+
+export interface StayRow { id: string; propertyId: string; arrival: string; departure: string | null; pets: number | null; isBlock: boolean; ownerStay: boolean; status: string | null }
+export type AfterStayState = "needs_block" | "short_block" | "in_place" | "arrival_conflict";
+export interface AfterStayItem { bookingId: string; propertyId: string; arrival: string; departure: string; nights: number; hasPets: boolean; requiredDays: number; blockedDays: number; nextArrival: string | null; state: AfterStayState }
+
+const day = (s: string) => Date.parse(`${s.slice(0, 10)}T00:00:00Z`) / 86400000;
+const iso = (n: number) => new Date(n * 86400000).toISOString().slice(0, 10);
+const live = (r: StayRow) => !/cancel/i.test(r.status ?? "");
+
+/** Checkouts between from and to (inclusive) that the SOP says need a turnover block. */
+export function afterStayBlocks(rows: StayRow[], from: string, to: string): AfterStayItem[] {
+  const out: AfterStayItem[] = [];
+  for (const b of rows) {
+    if (b.isBlock || b.ownerStay || !b.departure || !live(b)) continue;
+    const dep = day(b.departure);
+    if (dep < day(from) || dep > day(to)) continue;
+    const nights = dep - day(b.arrival);
+    const hasPets = (b.pets ?? 0) > 0;
+    const requiredDays = requiredTurnoverBlockDays(nights, hasPets);
+    if (!requiredDays) continue;
+    const home = rows.filter((r) => r.propertyId === b.propertyId && r.id !== b.id && live(r));
+    // Count consecutive blocked days starting on checkout day.
+    let blockedDays = 0;
+    while (home.some((r) => r.isBlock && r.departure && day(r.arrival) <= dep + blockedDays && day(r.departure) > dep + blockedDays)) blockedDays++;
+    const next = home.filter((r) => !r.isBlock && day(r.arrival) >= dep).sort((a, c) => day(a.arrival) - day(c.arrival))[0];
+    const nextArrival = next ? iso(day(next.arrival)) : null;
+    const state: AfterStayState = blockedDays >= requiredDays ? "in_place"
+      : next && day(next.arrival) < dep + requiredDays ? "arrival_conflict"
+      : blockedDays > 0 ? "short_block" : "needs_block";
+    out.push({ bookingId: b.id, propertyId: b.propertyId, arrival: iso(day(b.arrival)), departure: iso(dep), nights, hasPets, requiredDays, blockedDays, nextArrival, state });
+  }
+  return out.sort((a, c) => a.departure.localeCompare(c.departure));
+}

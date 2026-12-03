@@ -18,6 +18,7 @@ import { StatusBadge } from "@/components/ui/status";
 import { PropertyPhoto } from "@/components/PropertyPhoto";
 import { RoutineDrawer, type RoutineRow } from "@/components/routines/RoutineDrawer";
 import { ArrivalChecksSection } from "@/components/routines/ArrivalChecksSection";
+import { AfterStayBlocksSection } from "@/components/routines/AfterStayBlocksSection";
 import { MaintenanceReviewQueue } from "@/components/routines/MaintenanceReviewQueue";
 import { useDemo } from "@/components/DemoProvider";
 import { useSeat } from "@/hooks/useSeat";
@@ -145,6 +146,7 @@ function RoutinesPage() {
       />
 
       <ArrivalChecksSection demoMode={demoMode} />
+      {!demoMode && <AfterStayBlocksSection />}
 
       <Section
         title="Late"
