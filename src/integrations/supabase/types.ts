@@ -23209,6 +23209,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      ticket_display_ref: {
+        Args: { _created: string; _ref: number }
+        Returns: string
+      }
       ticket_route_at: {
         Args: { _at?: string; _role_code: string; _work_type_id: string }
         Returns: {
