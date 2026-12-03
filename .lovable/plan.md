@@ -4,7 +4,9 @@
 One Automations page under Admin Tools that lists, explains and controls every automation in Operations and Onboarding, then lets Directors and Admin build new ones (When / If / Then), then adds formula fields. Migrated automations behave exactly as today until someone chooses to change them. Nothing is published, and no live data, permission or schedule change happens without "Approved: apply <folder>".
 
 ## Who can do what
-- Admin and Directors (Director of Operations, Director of Onboarding): turn on/off, edit, create, roll back, use the master kill switch.
+- Admin and all Directors: turn on/off, edit, create, roll back, use the master kill switch. No built-in restrictions by area.
+- Per-rule permissions: each automation has its own "Who can edit" and "Who can turn on/off" setting (roles). Only Admin can change these settings. Default for every automation: Admin and all Directors. Changes to permissions are logged in the automation's history.
+- Webhook and Rai steps: only Admin can add, edit or remove them, whoever can edit the rest of the automation.
 - Operations Supervisor: read-only "What's running" view.
 - Everyone else: no page; they only see the "Why did this happen?" line on records.
 
@@ -51,13 +53,8 @@ Order: lowest risk first (reminders, notices), then routing and SLA, then Active
 ## Phase 3: formula fields
 Notion-style calculated columns on Onboarding homes, budgets and tickets with a formula editor, live preview and error checks; usable in automation conditions. Read-only results, never stored over real data.
 
-## Open decisions for Emily
-- Which Director roles get edit rights (both, or each only for their own area)?
-- Which rules may never be edited in the engine, only viewed (for example queue checks, BN rules, pay-related rules)?
-- Webhook and Rai actions: allowed to send outside data by default, or each one needs Admin approval?
-
 ## Technical details
-- New tables (staged): automation register, automation versions, automation runs and run items, approvals queue; all with grants, RLS by role through has_role style helpers.
+- New tables (staged): automation register, automation versions, automation runs and run items, approvals queue; plus per-automation role permissions; all with grants, RLS by role through has_role style helpers. Webhook and Rai step edits checked as Admin-only in the database, not just the screen.
 - Engine: database event queue plus one scheduled worker that reuses the existing five-minute pass where possible rather than adding many new jobs; actions call existing canonical RPCs.
 - Formulas: a small safe expression language evaluated in one shared pure module (browser and server) with tests; no free SQL.
 - Each phase ships with focused tests, full suite, typecheck, build, and a staged database package (preflight, practice, undo, checksums).
