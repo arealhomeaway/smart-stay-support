@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withJobLog } from "@/lib/job-run-log";
 
 /**
  * Nightly STR cleaner-hours reconciliation (called by the scheduler around
@@ -9,7 +10,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/hooks/cleaner-hours-reconcile")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withJobLog("str-cleaner-time", async ({ request }: { request: Request }) => {
         // Only a private scheduler key is accepted — never the public app key.
         // Either the app's LOVABLE_CRON_SECRET, or the database-held scheduler
         // token (checked by a service-role-only function).
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/api/public/hooks/cleaner-hours-reconcile"
             { status: 500 },
           );
         }
-      },
+      }),
     },
   },
 });

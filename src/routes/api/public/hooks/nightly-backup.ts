@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withJobLog } from "@/lib/job-run-log";
 import { EXPORT_SETTINGS_KEY, inExportWindow, readExportSettings } from "@/lib/nightly-export";
 import { backupCallerAllowed } from "@/lib/backup-cron-auth";
 
@@ -12,7 +13,7 @@ import { backupCallerAllowed } from "@/lib/backup-cron-auth";
 export const Route = createFileRoute("/api/public/hooks/nightly-backup")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withJobLog("nightly-backup", async ({ request }: { request: Request }) => {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const ok = await backupCallerAllowed(request.headers.get("x-cron-secret"), async (t) => {
           const { data } = await (supabaseAdmin as any).rpc("backup_verify_cron_token", { _token: t });
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/api/public/hooks/nightly-backup")({
         const { runNightlyExportStep } = await import("@/lib/nightly-export.server");
         const result = await runNightlyExportStep(supabaseAdmin as never, { now, trigger: "schedule" });
         return Response.json(result, { status: result.ok ? 200 : 500 });
-      },
+      }),
     },
   },
 });

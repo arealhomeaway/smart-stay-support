@@ -107,7 +107,7 @@ export const AUTOMATIONS: AutomationEntry[] = [
     then: "Creates due quarterly inspections", source: job("quarterly-inspection-scheduler"), switchKey: "quarterly_scheduler" },
   { id: "str-cleaner-time", area: "Operations", group: "Routines", name: "STR cleaner time",
     does: "Updates cleaner hours each morning and sends a Monday digest.", when: "Each morning; Mondays",
-    then: "Updates hours; sends the weekly digest", source: job("str-cleaner-time-nightly", "str-cleaner-time-weekly-digest") },
+    then: "Updates hours; sends the weekly digest", source: job("str-cleaner-time") },
   // Onboarding: Project plan and tasks
   { id: "handoff-reminders", area: "Onboarding", group: "Project plan and tasks", name: "Handoff reminders",
     does: "Reminds the team about handoffs waiting to be accepted.", when: "Every day",
@@ -144,7 +144,7 @@ export const AUTOMATIONS: AutomationEntry[] = [
     does: "Reads documents from the approved SharePoint folder.", when: "Someone opens documents", then: "Shows the files", source: sw("onboarding_sharepoint_docs") },
   { id: "backups", area: "Behind the scenes", group: "Nightly jobs", name: "Nightly backups",
     does: "Makes the nightly backup and export, and checks none was missed.", when: "Every night",
-    then: "Saves a backup", source: job("nightly-backup-0700utc", "nightly-backup-0800utc", "nightly-export-continue", "nightly-export-missed-check") },
+    then: "Saves a backup", source: job("nightly-backup", "nightly-export-missed-check") },
   { id: "bonus-periods", area: "Behind the scenes", group: "Nightly jobs", name: "Bonus periods",
     does: "Opens and closes bonus periods on time.", when: "Every hour", then: "Updates periods", source: job("bonus-periods") },
   { id: "team-records-draw", area: "Behind the scenes", group: "Nightly jobs", name: "Team records draw",

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withJobLog } from "@/lib/job-run-log";
 
 /**
  * Drains queued owner alerts to email and (for urgent tickets) text.
@@ -9,7 +10,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/hooks/owner-notify")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withJobLog("deliver-owner-alerts", async ({ request }: { request: Request }) => {
         const token = request.headers.get("x-cron-secret") ?? "";
         if (!token) {
           return Response.json({ ok: false, error: "Unauthorized" }, { status: 401 });
@@ -93,7 +94,7 @@ export const Route = createFileRoute("/api/public/hooks/owner-notify")({
             { status: 500 },
           );
         }
-      },
+      }),
     },
   },
 });

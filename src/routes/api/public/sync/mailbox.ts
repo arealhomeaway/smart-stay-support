@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withJobLog } from "@/lib/job-run-log";
 
 /**
  * Scheduled reconciliation sweep (every minute once switched on).
@@ -14,7 +15,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/sync/mailbox")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withJobLog("resolve-mailbox-sync", async ({ request }: { request: Request }) => {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { authoriseSweep, runSweep } = await import("@/lib/email-intake.server");
         const authorised = await authoriseSweep(request.headers, {
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/api/public/sync/mailbox")({
         const result = await runSweep(supabaseAdmin, { ensureSubscription });
         if (result.refused) return Response.json(result, { status: 200 });
         return Response.json(result, { status: result.ok ? 200 : 502 });
-      },
+      }),
     },
   },
 });

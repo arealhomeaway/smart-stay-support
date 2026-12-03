@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { withJobLog } from "@/lib/job-run-log";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 /**
@@ -13,7 +14,7 @@ import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 export const Route = createFileRoute("/api/public/hooks/breezeway-mirror")({
   server: {
     handlers: {
-      POST: async ({ request }) => {
+      POST: withJobLog("breezeway-safety-sweep", async ({ request }: { request: Request }) => {
         const denied = await authenticateCronRequest(request);
         if (denied) return denied;
 
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/api/public/hooks/breezeway-mirror")({
 
         const result = await runBreezewaySafetySweep(limit);
         return Response.json(result, { status: "error" in result ? 500 : 200 });
-      },
+      }),
     },
   },
 });
