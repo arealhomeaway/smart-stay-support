@@ -39,6 +39,7 @@ export async function fetchBookingsWindow(ownerRezIds: string[], from: string, t
         limit: "100",
         offset: String(offset),
         include_guest: "true",
+        include_charges: "true",
       });
       const items = data.items ?? [];
       out.push(...items);
@@ -110,6 +111,18 @@ export async function runGuestTouchBaseSync(admin: Admin, now = new Date()) {
     const from = fromCandidate < TOUCH_BASE_START_DATE ? TOUCH_BASE_START_DATE : fromCandidate;
     const bookings = today < TOUCH_BASE_START_DATE ? [] : await fetchBookingsWindow([...homes.keys()], from, addDays(today, 1));
     await storeArrivalBookings(admin, bookings);
+    // After-stay blocks (#83): also store the next 45 days of bookings and blocks.
+    // Stored only; touch bases never use these rows.
+    if (today >= TOUCH_BASE_START_DATE) {
+      try {
+        await storeArrivalBookings(admin, await fetchBookingsWindow([...homes.keys()], addDays(today, 2), addDays(today, 45)));
+      } catch (e) {
+        await admin.from("integration_events").insert({
+          system: "arrival_checks", direction: "inbound", operation: "store_upcoming_bookings", status: "failed",
+          error_message: e instanceof Error ? e.message.slice(0, 300) : "Upcoming bookings could not be read.",
+        });
+      }
+    }
 
     let created = 0;
     for (const b of bookings) {

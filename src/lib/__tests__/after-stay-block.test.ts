@@ -17,3 +17,10 @@ describe("after-stay blocks list", () => {
   it("a same-day arrival is flagged", () => expect(afterStayBlocks([s("a", "2026-12-01", "2026-12-31"), s("c", "2026-12-31", "2027-01-05")], "2026-12-01", "2027-01-31")[0]?.state).toBe("arrival_conflict"));
   it("short stays and owner stays are left out", () => expect(afterStayBlocks([s("a", "2026-12-20", "2026-12-25"), s("o", "2026-11-01", "2026-12-31", { ownerStay: true })], "2026-12-01", "2027-01-31")).toHaveLength(0));
 });
+import { bookingPetHint } from "../after-stay-block";
+describe("pet signal beyond pet count", () => {
+  it("a pet deposit in the notes counts", () => expect(bookingPetHint({ notes: "9/22 - I requested a $300 cat deposit - mc" })).toBe(true));
+  it("a pet fee charge counts", () => expect(bookingPetHint({ charges: [{ description: "Pet Fee" }] })).toBe(true));
+  it("'no pets' in notes does not count", () => expect(bookingPetHint({ notes: "Guest confirmed no pets", charges: [{ description: "Rent" }] })).toBe(false));
+  it("a 14 night stay with a pet hint needs a 1 day block", () => expect(afterStayBlocks([s("a", "2026-12-01", "2026-12-15", { pets: 0, petHint: true })], "2026-12-01", "2027-01-31")[0]?.requiredDays).toBe(1));
+});

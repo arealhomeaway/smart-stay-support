@@ -7,7 +7,15 @@ export function requiredTurnoverBlockDays(nights: number, hasPets: boolean, exte
   return 0;
 }
 
-export interface StayRow { id: string; propertyId: string; arrival: string; departure: string | null; pets: number | null; isBlock: boolean; ownerStay: boolean; status: string | null }
+const PET_WORD = /\b(pets?|dogs?|cats?|pupp(y|ies)|kittens?)\b/i;
+const NO_PET = /\bno\s+(pets?|dogs?|cats?)\b/gi;
+/** A pet fee or deposit charge, or a pet mentioned in the booking notes ("no pets" does not count). */
+export function bookingPetHint(b: { notes?: string | null; charges?: { description?: string | null }[] | null }): boolean {
+  if ((b.charges ?? []).some((c) => PET_WORD.test(c?.description ?? ""))) return true;
+  return PET_WORD.test((b.notes ?? "").replace(NO_PET, ""));
+}
+
+export interface StayRow { id: string; propertyId: string; arrival: string; departure: string | null; pets: number | null; isBlock: boolean; ownerStay: boolean; status: string | null; petHint?: boolean | null }
 export type AfterStayState = "needs_block" | "short_block" | "in_place" | "arrival_conflict";
 export interface AfterStayItem { bookingId: string; propertyId: string; arrival: string; departure: string; nights: number; hasPets: boolean; requiredDays: number; blockedDays: number; nextArrival: string | null; state: AfterStayState }
 
@@ -23,7 +31,7 @@ export function afterStayBlocks(rows: StayRow[], from: string, to: string): Afte
     const dep = day(b.departure);
     if (dep < day(from) || dep > day(to)) continue;
     const nights = dep - day(b.arrival);
-    const hasPets = (b.pets ?? 0) > 0;
+    const hasPets = (b.pets ?? 0) > 0 || Boolean(b.petHint);
     const requiredDays = requiredTurnoverBlockDays(nights, hasPets);
     if (!requiredDays) continue;
     const home = rows.filter((r) => r.propertyId === b.propertyId && r.id !== b.id && live(r));

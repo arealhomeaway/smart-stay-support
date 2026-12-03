@@ -1,3 +1,4 @@
+import { bookingPetHint } from "./after-stay-block";
 /**
  * Arrival check queue and Arrival readiness (Build 12; Emily, Nov 10; register BN4, BN10;
  * spec docs/specs/arrival-check.md). Pure and browser-safe: words, times, the Team Queue
@@ -97,6 +98,8 @@ export type SyncBooking = {
   pets?: number | null;
   booked_utc?: string | null;
   created_utc?: string | null;
+  notes?: string | null;
+  charges?: { description?: string | null }[] | null;
 };
 
 export function arrivalIngestRow(b: SyncBooking) {
@@ -119,6 +122,7 @@ export function arrivalIngestRow(b: SyncBooking) {
     pets: b.pets ?? null,
     booked_utc: b.booked_utc ?? null,
     created_utc: b.created_utc ?? null,
+    pet_hint: bookingPetHint(b),
   };
 }
 
