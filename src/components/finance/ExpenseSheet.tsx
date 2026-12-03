@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -496,8 +497,8 @@ function LinksSection({ expenseId, propertyId, links, isDemo, onChanged, canEdit
     enabled: !!propertyId && canEdit,
     queryFn: async (): Promise<{ id: string; label: string }[]> => {
       if (type === "ticket") {
-        const { data } = await supabase.from("tickets").select("id, ref, title").eq("property_id", propertyId!).eq("is_demo", isDemo).order("created_at", { ascending: false }).limit(50);
-        return (data ?? []).map((t) => ({ id: t.id, label: `#${t.ref} ${t.title}` }));
+        const { data } = await supabase.from("tickets").select("id, ref, created_at, title").eq("property_id", propertyId!).eq("is_demo", isDemo).order("created_at", { ascending: false }).limit(50);
+        return (data ?? []).map((t) => ({ id: t.id, label: `${ticketHash(t)} ${t.title}` }));
       }
       if (type === "work_order") {
         const { data } = await supabase.from("work_orders").select("id, title").eq("property_id", propertyId!).eq("is_demo", isDemo).order("created_at", { ascending: false }).limit(50);
@@ -517,12 +518,12 @@ function LinksSection({ expenseId, propertyId, links, isDemo, onChanged, canEdit
       const m = new Map<string, string>();
       const ids = (t: string) => links.filter((l) => l.link_type === t).map((l) => l.target_id);
       const [t, w, c, a] = await Promise.all([
-        ids("ticket").length ? supabase.from("tickets").select("id, ref, title").in("id", ids("ticket")) : null,
+        ids("ticket").length ? supabase.from("tickets").select("id, ref, created_at, title").in("id", ids("ticket")) : null,
         ids("work_order").length ? supabase.from("work_orders").select("id, title").in("id", ids("work_order")) : null,
         ids("claim").length ? supabase.from("claims").select("id, title").in("id", ids("claim")) : null,
         ids("property_activity").length ? supabase.from("property_activity_log").select("id, what_happened").in("id", ids("property_activity")) : null,
       ]);
-      for (const r of (t?.data ?? []) as { id: string; ref: number; title: string }[]) m.set(r.id, `#${r.ref} ${r.title}`);
+      for (const r of (t?.data ?? []) as { id: string; ref: number; created_at: string; title: string }[]) m.set(r.id, `${ticketHash(r)} ${r.title}`);
       for (const r of (w?.data ?? []) as { id: string; title: string | null }[]) m.set(r.id, `Work Order: ${r.title ?? "Untitled"}`);
       for (const r of (c?.data ?? []) as { id: string; title: string | null }[]) m.set(r.id, r.title ?? "Claim");
       for (const r of (a?.data ?? []) as { id: string; what_happened: string }[]) m.set(r.id, r.what_happened.slice(0, 60));

@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -194,7 +195,7 @@ function IntegrationsPage() {
                   params={{ ticketId: t.id }}
                   className="font-medium hover:underline"
                 >
-                  #{t.ref} {t.title}
+                  {ticketHash(t)} {t.title}
                 </Link>
                 <span className="text-muted-foreground">
                   {(t.properties as { name: string } | null)?.name ?? "No home linked"}

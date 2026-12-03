@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 /**
  * Oversight "All open tickets" (change 4, item 2): every open ticket across both teams,
  * with checkboxes and three bulk actions. All writes go through the shared bulk update,
@@ -57,7 +58,7 @@ export function AllOpenTicketsTable({ tickets }: { tickets: OpenRow[] }) {
           ...(action === "assign" ? { assigneeId: assignee } : {}),
         } });
         updated += r.updated;
-        skipped.push(...r.skipped.map((s) => `${s.ref ? `#${s.ref}: ` : ""}${s.why}`));
+        skipped.push(...r.skipped.map((s) => `${s.ref ? `${ticketHash(s)}: ` : ""}${s.why}`));
       }
       toast.success(`${updated} ticket${updated === 1 ? "" : "s"} updated`);
       if (skipped.length) toast.error(`Not changed: ${skipped.slice(0, 3).join("; ")}${skipped.length > 3 ? ` and ${skipped.length - 3} more` : ""}`);
@@ -104,7 +105,7 @@ export function AllOpenTicketsTable({ tickets }: { tickets: OpenRow[] }) {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td className="p-2"><input type="checkbox" className="h-5 w-5" aria-label={`Select ${r.title ?? "ticket"}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} /></td>
-                <td className="p-2"><Link to="/tickets/$ticketId" params={{ ticketId: r.id }} search={r.rollup ? { issues: r.rollup.map((t) => t.id).join(",") } : {}} className="font-medium hover:underline">{r.ref && !r.rollup ? `#${r.ref} ` : ""}{r.title ?? "Ticket"}</Link></td>
+                <td className="p-2"><Link to="/tickets/$ticketId" params={{ ticketId: r.id }} search={r.rollup ? { issues: r.rollup.map((t) => t.id).join(",") } : {}} className="font-medium hover:underline">{r.ref && !r.rollup ? `${ticketHash(r)} ` : ""}{r.title ?? "Ticket"}</Link></td>
                 <td className="p-2">{r.properties ? formatPropertyLabel(r.properties as never).full : ""}</td>
                 <td className="p-2">{String(r.priority ?? "").toUpperCase()}</td>
                 <td className="p-2">{r.assigned_to ? displayName((staff ?? []).find((p) => p.id === r.assigned_to) ?? null) : "Unassigned"}</td>

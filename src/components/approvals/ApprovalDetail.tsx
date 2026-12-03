@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { formatPropertyLabel } from "@/lib/property-label";
 /**
  * One approval, in one place.
@@ -84,7 +85,7 @@ export function ApprovalDetail({
         approval.entity_type === "ticket" && approval.entity_id
           ? supabase
               .from("tickets")
-              .select("id, ref, title")
+              .select("id, ref, created_at, title")
               .eq("id", approval.entity_id)
               .maybeSingle()
           : Promise.resolve({ data: null }),
@@ -195,7 +196,7 @@ export function ApprovalDetail({
               className="inline-block font-medium text-primary hover:underline"
             >
               {q.data?.ticket
-                ? `Open ticket #${q.data.ticket.ref} · ${q.data.ticket.title}`
+                ? `Open ticket ${ticketHash(q.data.ticket)} · ${q.data.ticket.title}`
                 : "Open the ticket this came from"}
             </Link>
           ) : null}

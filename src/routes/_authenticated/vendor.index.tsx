@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { useFeatureFlags } from "@/lib/feature-flags";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -60,7 +61,7 @@ function VendorQueue() {
       const { data, error } = await supabase
         .from("tickets")
         .select(
-          "id, ref, title, priority, status, category, vendor_status, due_at, vendor_dispatched_at, properties(name, address_line1, unit, city, state, postal_code, primary_photo_url)",
+          "id, ref, created_at, title, priority, status, category, vendor_status, due_at, vendor_dispatched_at, properties(name, address_line1, unit, city, state, postal_code, primary_photo_url)",
         )
         .eq("is_demo", false)
         .is("archived_at", null)
@@ -138,7 +139,7 @@ function VendorQueue() {
                     >
                       {job.priority ? priorityMeta(job.priority).short : ""}
                     </Chip>
-                    <span className="numeric text-xs text-muted-foreground">#{job.ref}</span>
+                    <span className="numeric text-xs text-muted-foreground">{ticketHash(job)}</span>
                     <span className="font-medium">{job.title}</span>
                     <StatusBadge tone={state.tone} className="ml-auto">
                       {state.label}
@@ -173,7 +174,7 @@ function VendorQueue() {
                   className="surface-row flex flex-wrap items-center gap-2 py-2.5 pl-4 pr-4 text-sm"
                 >
                   <span className="font-medium">
-                    #{job.ref} {job.title}
+                    {ticketHash(job)} {job.title}
                   </span>
                   <span className="text-muted-foreground">{formatPropertyLabel(property).primary}</span>
                   <StatusBadge tone="resolved" className="ml-auto">

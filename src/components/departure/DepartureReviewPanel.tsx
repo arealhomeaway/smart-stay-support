@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -81,7 +82,7 @@ export function DepartureReviewPanel({ reviewId }: { reviewId: string }) {
       const { data: r, error } = await supabase.from("departure_reviews").select("*, properties(name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id)").eq("id", reviewId).single();
       if (error) throw error;
       const [linked, events, claim, ext, docs, cr] = await Promise.all([
-        supabase.from("tickets").select("id, ref, title, status, entry_kind").eq("departure_review_id", reviewId).is("archived_at", null).order("created_at"),
+        supabase.from("tickets").select("id, ref, created_at, title, status, entry_kind").eq("departure_review_id", reviewId).is("archived_at", null).order("created_at"),
         supabase.from("departure_review_events").select("*").eq("departure_review_id", reviewId).order("created_at"),
         r.claim_id ? supabase.from("claims").select("id, title, stage").eq("id", r.claim_id).maybeSingle() : Promise.resolve({ data: null }),
         r.ownerrez_booking_id || r.reservation_code
@@ -321,7 +322,7 @@ export function DepartureReviewPanel({ reviewId }: { reviewId: string }) {
                     {q.data.linked.map((t) => (
                       <li key={t.id}>
                         <button type="button" className="underline" onClick={() => drawer?.openTicket(t.id)}>
-                          #{t.ref} {t.title}
+                          {ticketHash(t)} {t.title}
                         </button>{" "}
                         <Badge variant="outline">{t.entry_kind === "maintenance" ? "Maintenance" : "Ops Ticket"} · {t.status}</Badge>
                       </li>

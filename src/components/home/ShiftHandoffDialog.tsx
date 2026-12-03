@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 /**
  * End my shift and Hand off before lunch (register T6, S1): one walk through the
  * person's open tickets. Each goes to the next person on shift (from routing) with
@@ -178,7 +179,7 @@ export function ShiftHandoffDialog({
                   return (
                     <li key={t.id} className={cn("space-y-2 rounded-lg border p-3", problem ? "border-danger/50" : "border-border")} data-walk-ticket={t.id}>
                       <div className="flex flex-wrap items-baseline gap-2">
-                        <span className="font-semibold">{t.ref ? `#${t.ref} ` : ""}{t.title ?? "Ticket"}</span>
+                        <span className="font-semibold">{t.ref ? `${ticketHash(t)} ` : ""}{t.title ?? "Ticket"}</span>
                         {tag && <span className="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-semibold text-danger">{tag}</span>}
                       </div>
                       {t.homeLabel && <p className="text-sm text-muted-foreground">{t.homeLabel}</p>}

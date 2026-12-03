@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,7 +53,7 @@ function VendorJob() {
         supabase
           .from("tickets")
           .select(
-            "id, ref, title, description, priority, status, category, due_at, vendor_brief, vendor_status, vendor_accepted_at, guest_in_residence, occupancy_status, properties(name, address_line1, city, state, postal_code, unit, access_notes, wifi_notes, primary_photo_url)",
+            "id, ref, created_at, title, description, priority, status, category, due_at, vendor_brief, vendor_status, vendor_accepted_at, guest_in_residence, occupancy_status, properties(name, address_line1, city, state, postal_code, unit, access_notes, wifi_notes, primary_photo_url)",
           )
           .eq("id", ticketId)
           .maybeSingle(),
@@ -219,7 +220,7 @@ function VendorJob() {
             )}
           </div>
           <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight">
-            #{ticket.ref} {ticket.title}
+            {ticketHash(ticket)} {ticket.title}
           </h1>
           {ticket.due_at && (
             <p className="text-sm text-muted-foreground">Needed by {usDateTime(ticket.due_at)}</p>

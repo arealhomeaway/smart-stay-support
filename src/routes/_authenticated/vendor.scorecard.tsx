@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { LaunchStateGate } from "@/components/LaunchStateGate";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -168,7 +169,7 @@ function Scorecard() {
                 className="surface-row flex flex-wrap items-center gap-2 py-2.5 pl-4 pr-4 text-sm"
               >
                 <span className="font-medium">
-                  {r.ref ? `#${r.ref} ` : ""}
+                  {r.ref ? `${ticketHash(r)} ` : ""}
                   {r.title}
                 </span>
                 <span className="text-muted-foreground">{usDate(r.createdAt)}</span>

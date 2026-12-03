@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -37,7 +38,7 @@ export function GuestFeedbackFollowUpPanel({ feedbackId, readOnly }: { feedbackI
     queryFn: async () => {
       const [{ data: fb, error }, { data: linked }] = await Promise.all([
         supabase.from("guest_feedback").select("*").eq("id", feedbackId).maybeSingle(),
-        supabase.from("tickets").select("id, ref, title, status, entry_kind").eq("linked_feedback_id", feedbackId).is("archived_at", null).order("created_at"),
+        supabase.from("tickets").select("id, ref, created_at, title, status, entry_kind").eq("linked_feedback_id", feedbackId).is("archived_at", null).order("created_at"),
       ]);
       if (error) throw error;
       return { fb: fb as FeedbackRow | null, linked: linked ?? [] };
@@ -158,7 +159,7 @@ export function GuestFeedbackFollowUpPanel({ feedbackId, readOnly }: { feedbackI
               {(fbq.data?.linked ?? []).map((t) => (
                 <div key={t.id} className="text-sm">
                   <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="text-primary hover:underline">
-                    #{t.ref} {t.title}
+                    {ticketHash(t)} {t.title}
                   </Link>{" "}
                   <span className="text-muted-foreground">({t.entry_kind === "maintenance" ? "Maintenance" : "Ops Ticket"} · {t.status})</span>
                 </div>

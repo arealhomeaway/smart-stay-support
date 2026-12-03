@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -77,7 +78,7 @@ function ImportedTicketsPage() {
     const { error } = await supabase.from("tickets").update(patch as never).eq("id", row.id);
     if (error) toast.error(error.message);
     else {
-      toast.success(`Ticket #${row.ref} moved to the queues`);
+      toast.success(`Ticket ${ticketHash(row)} moved to the queues`);
       qc.invalidateQueries({ queryKey: ["imported-held-tickets"] });
     }
   }
@@ -129,7 +130,7 @@ function HeldRow({ row, homes, readOnly, onMove }: { row: Row; homes: Home[]; re
     <li className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
       <div className="min-w-0">
         <Link to="/tickets/$ticketId" params={{ ticketId: row.id }} className="font-medium hover:underline">
-          #{row.ref} {row.title}
+          {ticketHash(row)} {row.title}
         </Link>
         <p className="text-xs text-muted-foreground">Created {new Date(row.reported_at).toLocaleDateString()}</p>
       </div>

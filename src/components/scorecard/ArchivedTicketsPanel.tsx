@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,7 +20,7 @@ export function ArchivedTicketsPanel() {
           {rows.map((t) => (
             <li key={t.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border px-3 py-2 text-sm">
               <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="font-medium hover:underline">
-                #{t.ref} {t.title}
+                {ticketHash(t)} {t.title}
               </Link>
               {t.archive_reason && <span className="text-muted-foreground">{t.archive_reason}</span>}
               <span className="ml-auto text-xs text-muted-foreground">{usDateTime(t.archived_at)}</span>

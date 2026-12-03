@@ -4,7 +4,7 @@
  * Ticket 5262 made in December 2026 reads 5262-1226. The stored number never changes.
  */
 export type TicketNumberSource = {
-  ref?: number | null;
+  ref?: number | string | null;
   created_at?: string | null;
   reported_at?: string | null;
 };

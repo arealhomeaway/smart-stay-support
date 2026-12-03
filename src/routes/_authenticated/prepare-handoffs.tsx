@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 /**
  * Prepare handoffs (change 5 of 5, items 1 and 2): my open tickets due today, each with
  * "Hand off to [next person]" and a Hand off all. Uses the existing End my shift handoff
@@ -113,7 +114,7 @@ function PrepareHandoffs() {
                 <li key={t.id} className="space-y-2 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded bg-muted px-2 py-0.5 text-xs">{priorityMeta(t.priority).short}</span>
-                    <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="font-medium hover:underline">{t.ref ? `#${t.ref} ` : ""}{t.title ?? "Ticket"}</Link>
+                    <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="font-medium hover:underline">{t.ref ? `${ticketHash(t)} ` : ""}{t.title ?? "Ticket"}</Link>
                   </div>
                   <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
                     <Input aria-label="Done so far" placeholder="Done so far" value={drafts[t.id]?.done ?? ""} onChange={(e) => setDrafts((d) => ({ ...d, [t.id]: { ...d[t.id]!, done: e.target.value } }))} />

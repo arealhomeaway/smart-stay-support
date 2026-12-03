@@ -753,7 +753,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
             <ul className="mt-1 space-y-1" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
               {r.rollup.map((i) => (
                 <li key={i.id} className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-2 py-1 text-sm">
-                  <span className="truncate">#{i.ref} {i.title}</span>
+                  <span className="truncate">{ticketHash(i)} {i.title}</span>
                   <Button size="sm" variant="outline" className="min-h-11" onClick={() => void closeIssues([i.id])}>Mark resolved</Button>
                 </li>
               ))}
@@ -1107,7 +1107,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
                   </div>
                   {selectedPin.openJobs.length ? selectedPin.openJobs.map((job) => (
                     <div key={job.id} className="space-y-2 rounded-lg border border-border bg-card p-3">
-                      <div className="flex items-start justify-between gap-2"><strong>{job.ticketId ? `#${job.ref}` : "Work Order"} {job.title}</strong>
+                      <div className="flex items-start justify-between gap-2"><strong>{job.ticketId ? ticketHash(job) : "Work Order"} {job.title}</strong>
                         <StatusBadge tone={ticketTone(job.status)}>{priorityMeta(job.priority).short}</StatusBadge></div>
                       <div className="grid grid-cols-2 gap-1 text-xs">
                         <span>Status: {job.status}</span><span>Owner: {job.assigneeId ? displayName(people.get(job.assigneeId)) : "Unassigned"}</span>
@@ -1205,7 +1205,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
           <div className="space-y-2">
             {teamBMode && noteFor ? (
               <div className="space-y-2 rounded-lg border border-border bg-card p-3" data-testid="quick-note">
-                <p className="text-sm font-semibold">Add an update to #{noteFor.ref} {noteFor.title}</p>
+                <p className="text-sm font-semibold">Add an update to {ticketHash(noteFor)} {noteFor.title}</p>
                 <Textarea value={noteText} onChange={(e) => setNoteText(e.target.value)} rows={2} aria-label="Update" />
                 <div className="flex gap-2">
                   <Button className="min-h-11" disabled={!noteText.trim() || noteSaving} onClick={() => void saveQuickNote()}>{noteSaving ? "Saving..." : "Add update"}</Button>

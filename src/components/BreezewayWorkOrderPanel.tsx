@@ -1,3 +1,4 @@
+import { ticketHash } from "@/lib/ticket-number";
 /**
  * Breezeway Work Orders for one property, inside Resolve.
  *
@@ -308,7 +309,7 @@ function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writabl
         toast.error(res.message ?? "Could not create the Ticket.");
         return;
       }
-      toast.success(res.ref ? `Ticket #${res.ref} created. ${res.note}` : res.note);
+      toast.success(res.ref ? `Ticket ${ticketHash(res)} created. ${res.note}` : res.note);
       void qc.invalidateQueries({ queryKey: ["bw-work-orders"] });
     },
     onError: () => toast.error("Could not create the Ticket."),
