@@ -1,5 +1,13 @@
 # Roadmap
 
+## Group 4 finish: template checklist, after-stay blocks and extension check-ins (Emily, Dec 3)
+- [x] #26 marked resolved with one history entry after Emily accepted the existing template-step checklist.
+- [x] #83 booking 19343769 has `pet_hint=true`; signed-in After-stay blocks shows Cozy Contemporary with pets and its 2 day block in place. Ticket marked resolved with one history entry.
+- [x] Reuse the existing OwnerRez booking/block sync and Routines navigation for one extension check-in list; no Notion tracker import or duplicate booking/block store.
+- [x] Record two-week outreach, follow-ups, extension outcomes, block changes and supervisor closure with staff attribution and append-only history; guest messaging stays manual in OwnerRez as Emily chose.
+- [x] Stage `docs/pending/extension-check-ins/` with live preflight, isolated apply/undo practice, undo and checksums; apply only after exact `Approved: apply extension-check-ins`.
+- [ ] Full-suite verification is running; focused rules/access/wording tests, preview build and desktop/phone pre-apply rendering passed. Save/close in the preview waits for database approval. No publishing.
+
 ## Group 3: Team Profiles & Roles (Emily, Dec 2)
 - [x] Read help tickets #40 and #48, map their requests to existing profile and role controls, and avoid duplicate paths.
 - [x] #40 share the five current Onboarding roles across step/project editors and team pools; preserve one Designer and vendor Stager.
