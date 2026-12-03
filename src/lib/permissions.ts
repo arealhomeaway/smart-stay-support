@@ -167,7 +167,11 @@ export type Capability =
   | "shift_handoffs"
   // Monthly home records (Admin, Nov 17): the read only money record per home per month in
   // Insight. Admin, the Directors, the Operations Supervisor and the Finance lead.
-  | "home_records";
+  | "home_records"
+  // Logic and Automations (register M6, B9; Emily, Dec 3): Admin and all Directors change;
+  // the Operations Supervisor views. Mirrors private.can_edit_automations / can_view_automations.
+  | "automations_view"
+  | "automations_edit";
 
 // Creating a ticket is internal-staff work. Vendors and homeowners never get it.
 const STAFF_BASE: Capability[] = [
@@ -392,6 +396,11 @@ export function capabilitiesFor(roles: AppRole[], seats: AccessSeats = {}): Set<
   if (roles.includes("admin") || seats.opsSupervisor || seats.opsDirector || seats.onboardingDirector || seats.finance) {
     set.add("home_records");
   }
+  if (roles.includes("admin") || seats.opsDirector || seats.onboardingDirector) {
+    set.add("automations_view");
+    set.add("automations_edit");
+  }
+  if (seats.opsSupervisor) set.add("automations_view");
   if (seats.finance) {
     set.add("team_records");
     set.add("weekly_scorecard");

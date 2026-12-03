@@ -18,6 +18,7 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedActiveOwnerFollowupRouteImport } from './routes/_authenticated/active-owner-followup'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAuditRouteImport } from './routes/_authenticated/audit'
+import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenticated/automations'
 import { Route as AuthenticatedAvailabilityFinderRouteImport } from './routes/_authenticated/availability-finder'
 import { Route as AuthenticatedBonusSettingsRouteImport } from './routes/_authenticated/bonus-settings'
 import { Route as AuthenticatedBonusVerifyRouteImport } from './routes/_authenticated/bonus-verify'
@@ -182,6 +183,12 @@ const AuthenticatedAuditRoute = AuthenticatedAuditRouteImport.update({
   path: '/audit',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAutomationsRoute =
+  AuthenticatedAutomationsRouteImport.update({
+    id: '/automations',
+    path: '/automations',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAvailabilityFinderRoute =
   AuthenticatedAvailabilityFinderRouteImport.update({
     id: '/availability-finder',
@@ -867,6 +874,7 @@ export interface FileRoutesByFullPath {
   '/active-owner-followup': typeof AuthenticatedActiveOwnerFollowupRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/audit': typeof AuthenticatedAuditRoute
+  '/automations': typeof AuthenticatedAutomationsRoute
   '/availability-finder': typeof AuthenticatedAvailabilityFinderRoute
   '/bonus-settings': typeof AuthenticatedBonusSettingsRoute
   '/bonus-verify': typeof AuthenticatedBonusVerifyRoute
@@ -995,6 +1003,7 @@ export interface FileRoutesByTo {
   '/active-owner-followup': typeof AuthenticatedActiveOwnerFollowupRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/audit': typeof AuthenticatedAuditRoute
+  '/automations': typeof AuthenticatedAutomationsRoute
   '/availability-finder': typeof AuthenticatedAvailabilityFinderRoute
   '/bonus-settings': typeof AuthenticatedBonusSettingsRoute
   '/bonus-verify': typeof AuthenticatedBonusVerifyRoute
@@ -1119,6 +1128,7 @@ export interface FileRoutesById {
   '/_authenticated/active-owner-followup': typeof AuthenticatedActiveOwnerFollowupRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/audit': typeof AuthenticatedAuditRoute
+  '/_authenticated/automations': typeof AuthenticatedAutomationsRoute
   '/_authenticated/availability-finder': typeof AuthenticatedAvailabilityFinderRoute
   '/_authenticated/bonus-settings': typeof AuthenticatedBonusSettingsRoute
   '/_authenticated/bonus-verify': typeof AuthenticatedBonusVerifyRoute
@@ -1249,6 +1259,7 @@ export interface FileRouteTypes {
     | '/active-owner-followup'
     | '/analytics'
     | '/audit'
+    | '/automations'
     | '/availability-finder'
     | '/bonus-settings'
     | '/bonus-verify'
@@ -1377,6 +1388,7 @@ export interface FileRouteTypes {
     | '/active-owner-followup'
     | '/analytics'
     | '/audit'
+    | '/automations'
     | '/availability-finder'
     | '/bonus-settings'
     | '/bonus-verify'
@@ -1500,6 +1512,7 @@ export interface FileRouteTypes {
     | '/_authenticated/active-owner-followup'
     | '/_authenticated/analytics'
     | '/_authenticated/audit'
+    | '/_authenticated/automations'
     | '/_authenticated/availability-finder'
     | '/_authenticated/bonus-settings'
     | '/_authenticated/bonus-verify'
@@ -1706,6 +1719,13 @@ declare module '@tanstack/react-router' {
       path: '/audit'
       fullPath: '/audit'
       preLoaderRoute: typeof AuthenticatedAuditRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/automations': {
+      id: '/_authenticated/automations'
+      path: '/automations'
+      fullPath: '/automations'
+      preLoaderRoute: typeof AuthenticatedAutomationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/availability-finder': {
@@ -2699,6 +2719,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedActiveOwnerFollowupRoute: typeof AuthenticatedActiveOwnerFollowupRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedAuditRoute: typeof AuthenticatedAuditRoute
+  AuthenticatedAutomationsRoute: typeof AuthenticatedAutomationsRoute
   AuthenticatedAvailabilityFinderRoute: typeof AuthenticatedAvailabilityFinderRoute
   AuthenticatedBonusSettingsRoute: typeof AuthenticatedBonusSettingsRoute
   AuthenticatedBonusVerifyRoute: typeof AuthenticatedBonusVerifyRoute
@@ -2779,6 +2800,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedActiveOwnerFollowupRoute: AuthenticatedActiveOwnerFollowupRoute,
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedAuditRoute: AuthenticatedAuditRoute,
+  AuthenticatedAutomationsRoute: AuthenticatedAutomationsRoute,
   AuthenticatedAvailabilityFinderRoute: AuthenticatedAvailabilityFinderRoute,
   AuthenticatedBonusSettingsRoute: AuthenticatedBonusSettingsRoute,
   AuthenticatedBonusVerifyRoute: AuthenticatedBonusVerifyRoute,

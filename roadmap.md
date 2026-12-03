@@ -215,6 +215,8 @@
 - [x] M6 updated: all Directors edit (Dec 3)
 - [x] Bonus/scorecard rules: COO, CEO, Admin only
 - [x] Show/hide switches: separate collapsed Page settings group
-- [ ] Phase 1 list, health, switches (staged DB, needs approval)
+- [x] Phase 1 page built (list, status, last run, switches, details)
+- [ ] Phase 1 database part staged: waits on `Approved: apply automations-list`
+- [ ] Phase 1 later: what each rule created this week; per-rule permissions (Admin sets)
 - [ ] Phase 2 builder + migration
 - [ ] Phase 3 formula fields

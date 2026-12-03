@@ -215,11 +215,12 @@ export const PAGE_TAB_GROUPS: PageTabGroup[] = [
   {
     key: "admin",
     match: (p) =>
-      ["/integrations", "/audit", "/help-tickets", "/oversight-access-log", "/imported-tickets", "/export-check", "/bonus-settings"].some(
+      ["/integrations", "/automations", "/audit", "/help-tickets", "/oversight-access-log", "/imported-tickets", "/export-check", "/bonus-settings"].some(
         (r) => p === r || p.startsWith(r + "/"),
       ),
     tabs: [
       { label: "Integrations", to: "/integrations", capability: "integrations" },
+      { label: "Logic and Automations", to: "/automations", capability: "automations_view" },
       // Admin pages are Admin only; Help Tickets shows each person their own reports (register A20, M6).
       { label: "Audit History", to: "/audit", capability: "admin_pages" },
       { label: "Help Tickets", to: "/help-tickets", capability: "help_tickets_own" },
@@ -324,6 +325,7 @@ export const ANALYTICS_TARGETS: { to: string; capability: Capability }[] = [
 export const ADMIN_TARGETS: { to: string; capability: Capability }[] = [
   { to: "/integrations", capability: "integrations" },
   { to: "/audit", capability: "admin_pages" },
+  { to: "/automations", capability: "automations_view" },
   // Build 16 D: the Admin tools item shows only to people who can open an Admin page.
   // Help Tickets alone (each person's own reports) is not one; the ? control opens it.
 ];

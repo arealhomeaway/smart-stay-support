@@ -69,6 +69,8 @@ const RULES: Rule[] = [
   { prefix: "/help-tickets", capability: "help_tickets_own" },
   // The other Admin pages are Admin only, by address too (register A20, M6).
   { prefix: "/audit", capability: "admin_pages" },
+  // Logic and Automations (register M6, B9): Admin, all Directors and the Operations Supervisor (view).
+  { prefix: "/automations", capability: "automations_view" },
   { prefix: "/oversight-access-log", capability: "admin_pages" },
   { prefix: "/integrations", capability: "integrations" },
   // The read only nightly Export check (register N10): Admin, Operations Supervisor, Directors.
