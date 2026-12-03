@@ -25,7 +25,7 @@ BEGIN
   ORDER BY j.jobname;
 END $$;
 
--- Switches that only Admin changes, after a test, on their own page (email intake, bridge, arrival checks, sends).
+-- Switches only Admin may change (email intake, bridge, arrival checks, sends). Directors change all others.
 CREATE OR REPLACE FUNCTION private.automation_switch_protected(_key text)
 RETURNS boolean LANGUAGE sql IMMUTABLE AS $$
   SELECT _key = ANY (ARRAY['email_intake','breezeway_bridge','breezeway_outbound','arrival_checks','onboarding_breezeway_send','owner_alerts','internal_work_orders','pid_nightly_sync','quarterly_scheduler'])
@@ -36,7 +36,7 @@ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, priv
 DECLARE _uid uuid := auth.uid(); _before boolean; _label text;
 BEGIN
   IF NOT private.can_edit_automations(_uid) THEN RAISE EXCEPTION 'Not allowed' USING ERRCODE = '42501'; END IF;
-  IF private.automation_switch_protected(_key) THEN RAISE EXCEPTION 'This switch is changed on its own page' USING ERRCODE = '42501'; END IF;
+  IF private.automation_switch_protected(_key) AND NOT public.has_role(_uid, 'admin') THEN RAISE EXCEPTION 'Only Admin changes this switch' USING ERRCODE = '42501'; END IF;
   SELECT enabled, label INTO _before, _label FROM public.feature_flags WHERE key = _key FOR UPDATE;
   IF NOT FOUND THEN RAISE EXCEPTION 'Unknown switch' USING ERRCODE = 'P0002'; END IF;
   IF _before = _enabled THEN RETURN _enabled; END IF;

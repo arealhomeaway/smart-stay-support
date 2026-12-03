@@ -3,7 +3,7 @@
 Not applied. Apply only after Emily writes exactly `Approved: apply automations-list`.
 
 ## What changes
-- Who: Admin and all Directors may change; the Operations Supervisor views. Nobody else.
+- Who: Admin may change every switch; all Directors change every switch except the nine sensitive ones (email intake, Breezeway bridge, both Breezeway sends, arrival checks, owner alerts, internal work orders, PID nightly copy, quarterly scheduler); the Operations Supervisor views. Nobody else.
 - One reader shows each scheduled job's last run, result and the past 7 days of runs and failures. No commands or credentials are returned.
 - One audited switch path: each change writes one Audit History line (before, after, who, optional reason).
 - Protected switches (email intake, Breezeway bridge and sends, arrival checks, owner alerts, internal work orders, PID nightly copy, quarterly scheduler) are refused here; they stay on their own pages and existing guards.

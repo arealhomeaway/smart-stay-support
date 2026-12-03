@@ -24,7 +24,7 @@ export type AutomationEntry = {
 
 export const AREA_ORDER: AutomationArea[] = ["Operations", "Onboarding", "Behind the scenes", "Page settings"];
 
-/** Switches changed only by Admin after a test, on their own page. Mirrors private.automation_switch_protected. */
+/** Switches only Admin may change on this page. Mirrors private.automation_switch_protected. */
 export const PROTECTED_SWITCHES = [
   "email_intake", "breezeway_bridge", "breezeway_outbound", "arrival_checks", "onboarding_breezeway_send",
   "owner_alerts", "internal_work_orders", "pid_nightly_sync", "quarterly_scheduler",
@@ -193,7 +193,7 @@ export function runsThisWeek(entry: AutomationEntry, jobs: Map<string, JobHealth
 }
 
 /** The switch this row's toggle changes, when the page may change it. */
-export function toggleKey(entry: AutomationEntry): string | null {
+export function toggleKey(entry: AutomationEntry, isAdmin = false): string | null {
   const key = entry.source.kind === "switch" ? entry.source.key : entry.switchKey;
-  return key && !isProtectedSwitch(key) ? key : null;
+  return key && (isAdmin || !isProtectedSwitch(key)) ? key : null;
 }

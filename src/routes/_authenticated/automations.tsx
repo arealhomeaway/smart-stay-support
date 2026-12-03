@@ -34,7 +34,7 @@ function AutomationsPage() {
   const load = useServerFn(getAutomationsOverview);
   const save = useServerFn(setAutomationSwitch);
   const qc = useQueryClient();
-  const { can } = useRole();
+  const { can, isAdmin } = useRole();
   const canEdit = can("automations_edit");
   const [open, setOpen] = useState<AutomationEntry | null>(null);
   const { data, isLoading } = useQuery({ queryKey: ["automations-overview"], queryFn: () => load() });
@@ -72,9 +72,9 @@ function AutomationsPage() {
               </div>
               {rows.filter((r) => r.group === g).map((r) => (
                 <Row key={r.id} entry={r} status={automationStatus(r, flags, jobs)} jobs={jobs}
-                  canToggle={canEdit && switchesReady && toggleKey(r) !== null} flags={flags}
+                  canToggle={canEdit && switchesReady && toggleKey(r, isAdmin) !== null} flags={flags}
                   busy={mutation.isPending} onOpen={() => setOpen(r)}
-                  onToggle={(enabled) => { const k = toggleKey(r); if (k) mutation.mutate({ key: k, enabled }); }} />
+                  onToggle={(enabled) => { const k = toggleKey(r, isAdmin); if (k) mutation.mutate({ key: k, enabled }); }} />
               ))}
             </div>
           </div>
@@ -133,7 +133,7 @@ function Detail({ entry, jobs, flagRow }: { entry: AutomationEntry; jobs: Map<st
         {key ? <div><dt className="font-semibold">If</dt><dd>Its switch is on</dd></div> : null}
         <div><dt className="font-semibold">Then</dt><dd>{entry.then}</dd></div>
       </dl>
-      {key && isProtectedSwitch(key) ? <p className="text-sm">Turned on or off only by Admin after a test, on its own page.</p> : null}
+      {key && isProtectedSwitch(key) ? <p className="text-sm">Only Admin turns this on or off.</p> : null}
       {jobRows.length ? (
         <div className="space-y-2">
           <h3 className="font-semibold">Runs</h3>
