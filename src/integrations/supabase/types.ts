@@ -1620,6 +1620,7 @@ export type Database = {
           owner_stay: boolean
           ownerrez_booking_id: string
           ownerrez_property_id: string | null
+          pet_hint: boolean | null
           pets: number | null
           property_id: string | null
           status: string | null
@@ -1647,6 +1648,7 @@ export type Database = {
           owner_stay?: boolean
           ownerrez_booking_id: string
           ownerrez_property_id?: string | null
+          pet_hint?: boolean | null
           pets?: number | null
           property_id?: string | null
           status?: string | null
@@ -1673,6 +1675,7 @@ export type Database = {
           owner_stay?: boolean
           ownerrez_booking_id?: string
           ownerrez_property_id?: string | null
+          pet_hint?: boolean | null
           pets?: number | null
           property_id?: string | null
           status?: string | null

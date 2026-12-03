@@ -2794,6 +2794,13 @@
       "when": 1796317395951,
       "tag": "0398_ticket_number_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 399,
+      "version": "7",
+      "when": 1796328777922,
+      "tag": "0399_after_stay_pets",
+      "breakpoints": true
     }
   ]
 }
