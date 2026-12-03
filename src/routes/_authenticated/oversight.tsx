@@ -112,7 +112,7 @@ function useOversightData() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("tickets")
-        .select("*, properties(name, nickname, market, city, primary_photo_url, address_line1, unit, state, postal_code, ownerrez_property_id, lifecycle_status)")
+        .select("*, properties(name, nickname, market, city, primary_photo_url, address_line1, unit, state, postal_code, ownerrez_property_id, lifecycle_status), work_types(name)")
         .eq("is_demo", demoMode)
         .is("archived_at", null)
         .order("reported_at", { ascending: false })

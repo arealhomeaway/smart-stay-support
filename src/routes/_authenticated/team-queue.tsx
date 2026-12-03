@@ -668,14 +668,14 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
   const teamShort = (id: string) => TEAMS.find((t) => t.value === homeTeamOf(id))?.short ?? null;
   const columns: TicketTableColumn<TableItem>[] = [
     {
-      key: "priority", header: "Priority", track: "96px",
+      key: "priority", header: "Priority", track: "60px",
       cell: (row) => {
         const p = effectiveOperationsPriority(row);
         return <TablePill className={priorityTone(p)}>{priorityMeta(p).short}</TablePill>;
       },
     },
     {
-      key: "ticket", header: "Ticket", track: "minmax(200px,2fr)",
+      key: "ticket", header: "Ticket", track: "minmax(150px,2fr)",
       cell: (row) => (
         <TwoLine
           top={<>{row.title}{"kind" in row ? null : isEmailTestTicket(row) ? <> <EmailTestChip /></> : null}</>}
@@ -685,7 +685,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
       ),
     },
     {
-      key: "property", header: "Property", track: "minmax(190px,1.6fr)",
+      key: "property", header: "Property", track: "minmax(130px,1.5fr)",
       cell: (row) => (
         <TwoLine
           top={row.property_id ? formatPropertyLabel(row.properties).full : TEAM_QUEUE_COPY.noHome}
@@ -694,7 +694,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
       ),
     },
     {
-      key: "type", header: "Ticket type", track: "minmax(120px,1fr)",
+      key: "type", header: "Ticket type", track: "minmax(90px,1fr)",
       cell: (row) => (
         <span className="block truncate">
           {(row as { work_types?: { name?: string | null } | null }).work_types?.name ?? labelFor(CATEGORIES, "category" in row ? (row.category as string | null) : null)}
@@ -702,7 +702,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
       ),
     },
     {
-      key: "owner", header: "Owner", track: "minmax(130px,1fr)",
+      key: "owner", header: "Owner", track: "minmax(100px,1fr)",
       cell: (row) => {
         const id = ownerOf(row);
         return id
@@ -711,11 +711,11 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
       },
     },
     {
-      key: "status", header: "Status", track: "minmax(140px,1fr)",
+      key: "status", header: "Status", track: "minmax(100px,1fr)",
       cell: (row) => <TablePill className={statusTone(row.status)}>{statusPillLabel(row as never)}</TablePill>,
     },
     {
-      key: "due", header: "Due", track: "minmax(120px,1fr)",
+      key: "due", header: "Due", track: "minmax(96px,1fr)",
       cell: (row) => {
         const d = dueOf(row);
         const red = d.overdue || d.alert;
@@ -730,7 +730,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
       },
     },
     {
-      key: "reported", header: "Reported", track: "92px",
+      key: "reported", header: "Reported", track: "76px",
       cell: (row) => <span className="block truncate text-xs text-muted-foreground">{reportedShort(row.reported_at, now)}</span>,
     },
   ];
@@ -1215,6 +1215,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
             <TicketTable
               label={TEAM_QUEUE_COPY.tableLabel}
               testId="everyone-list"
+              minWidth={teamBMode ? 1240 : 900}
               columns={activeColumns}
               groups={tableGroups}
               rowKey={(row) => row.id}

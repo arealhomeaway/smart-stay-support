@@ -194,3 +194,10 @@
 - [ ] Database-level department boundaries staged with preflight/undo and passing isolated practice; waits on "Approved: apply email-template-libraries". App library reads/writes enforce department access now.
 - [x] Verified signed-in desktop/phone Task autofill, template lists and Introduction editor; 62 related tests pass. No sending or publishing.
 - [x] Confirmed Onboarding template editing stays with Directors and Admin, not Project Managers.
+
+## Group 4 (Dec 3)
+- [x] #78 Team Queue and Oversight show every column (urgency, ticket, property, issue, owner, due)
+- [ ] #79 Ticket number format: running number plus month and year (keeps counting up)
+- [ ] #18 Departure Review: add photo upload, Breezeway clean/photo link, notes, Create ticket (keep Departure Review, no retired reviews)
+- [ ] #26 Task view options and "Module" meaning (needs options)
+- [ ] #83 Cleaning block list and 2-week stay tracker (needs scoping)

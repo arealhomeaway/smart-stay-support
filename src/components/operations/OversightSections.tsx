@@ -14,6 +14,8 @@ import { SectionCard } from "@/components/ui/page";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { displayName, useStaffDirectory } from "@/hooks/useTeam";
 import { formatPropertyLabel } from "@/lib/property-label";
+import { CATEGORIES, labelFor, priorityMeta, priorityTone } from "@/lib/tickets";
+import { TablePill } from "@/components/queue/TicketTable";
 import { bulkUpdateTicketsFn } from "@/lib/queue-bulk.functions";
 import { usDate } from "@/lib/dates";
 import { currentOwnerId } from "@/lib/matters";
@@ -29,7 +31,12 @@ export type SectionRow = SectionTicket & {
   title?: string | null;
   due_locked?: boolean | null;
   properties?: Parameters<typeof formatPropertyLabel>[0] | null;
+  category?: string | null;
+  work_types?: { name?: string | null } | null;
 };
+
+/** Columns shared by the three ticket sections: Urgency, Ticket, Property, Issue, Owner, Due, then the section's action. */
+const SECTION_GRID = "sm:grid-cols-[72px_minmax(0,1.6fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)_110px]";
 
 const PEOPLE_CODES = [...SH_COORDINATOR_CODES, "ops_supervisor"] as string[];
 const ROLE_LABEL: Record<string, string> = { ...COORDINATOR_ROLE_LABELS, ops_supervisor: "Operations Supervisor" };
@@ -119,17 +126,29 @@ export function OversightSections({
     return (
       <SectionCard title={`${title} (${rows.length})`}>
         {rows.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : (
-          <ul className="divide-y divide-border">
+          <div role="table" aria-label={title} className="text-sm">
+            <div role="row" className={`hidden gap-3 border-b border-border pb-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground sm:grid ${SECTION_GRID}`}>
+              <span role="columnheader">Urgency</span><span role="columnheader">Ticket</span><span role="columnheader">Property</span>
+              <span role="columnheader">Issue</span><span role="columnheader">Owner</span><span role="columnheader">Due</span>
+            </div>
             {rows.slice(0, SECTION_LIMIT).map((t) => (
-              <li key={t.id} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:gap-4">
-                <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="flex min-h-11 min-w-0 flex-1 flex-col justify-center hover:underline">
-                  <span className="truncate font-medium">{t.ref ? `#${t.ref} ` : ""}{t.title ?? "Ticket"}</span>
-                  <span className="truncate text-xs text-muted-foreground">{t.properties ? formatPropertyLabel(t.properties).full : "No property"}</span>
+              <div role="row" key={t.id} className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-1 border-b border-border py-2 last:border-b-0 ${SECTION_GRID}`}>
+                <span role="cell">{t.priority ? <TablePill className={priorityTone(t.priority)}>{priorityMeta(t.priority).short}</TablePill> : null}</span>
+                <Link role="cell" to="/tickets/$ticketId" params={{ ticketId: t.id }} className="flex min-h-11 min-w-0 flex-col justify-center hover:underline">
+                  <span className="truncate font-semibold">{t.title ?? "Ticket"}</span>
+                  {t.ref ? <span className="text-xs text-muted-foreground">#{t.ref}</span> : null}
                 </Link>
-                <div className="flex flex-wrap items-center gap-3 text-sm">{extra(t)}</div>
-              </li>
+                <span role="cell" className="col-span-2 min-w-0 sm:col-span-1">
+                  <span className="block truncate">{t.properties ? formatPropertyLabel(t.properties).full : "No property"}</span>
+                  {(t.properties as { market?: string | null } | null)?.market ? <span className="block truncate text-xs text-muted-foreground">{(t.properties as { market?: string | null }).market}</span> : null}
+                </span>
+                <span role="cell" className="col-span-2 truncate text-muted-foreground sm:col-span-1">{t.work_types?.name ?? labelFor(CATEGORIES, t.category ?? null)}</span>
+                <span role="cell" className={`col-span-2 truncate sm:col-span-1 ${currentOwnerId(t) ? "" : "font-semibold text-coral"}`}>{ownerName(t)}</span>
+                <span role="cell" className={`col-span-2 sm:col-span-1 ${key === "past_due" ? "font-semibold text-coral" : ""}`}><Due t={t} /></span>
+                {(() => { const x = extra(t); return x ? <div role="cell" className="col-span-2 flex flex-wrap items-center justify-end gap-2 sm:col-span-6">{x}</div> : null; })()}
+              </div>
             ))}
-          </ul>
+          </div>
         )}
         {rows.length > 0 ? (
           <Button variant="outline" className="mt-3 min-h-11" onClick={() => onSeeAll({ kind: key })}>See all</Button>
@@ -142,9 +161,9 @@ export function OversightSections({
 
   return (
     <div className="space-y-4" data-testid="oversight-sections">
-      {block("p1", "P1 right now", "No P1 tickets open.", (t) => (<><span>{ownerName(t)}</span><Due t={t} /></>))}
-      {block("no_owner", "No owner", "Every open ticket has an owner.", (t) => (<><Due t={t} /><ReassignOne ticketId={t.id} /></>))}
-      {block("past_due", "Past due date", "Nothing is past its due date.", (t) => (<><span>{ownerName(t)}</span><span className="font-semibold text-coral"><Due t={t} /></span></>))}
+      {block("p1", "P1 right now", "No P1 tickets open.", () => null)}
+      {block("no_owner", "No owner", "Every open ticket has an owner.", (t) => <ReassignOne ticketId={t.id} />)}
+      {block("past_due", "Past due date", "Nothing is past its due date.", () => null)}
       <SectionCard title="Who has what">
         {people.isLoading ? <p className="text-sm text-muted-foreground">Loading...</p> : (people.data ?? []).length === 0 ? (
           <p className="text-sm text-muted-foreground">No coordinators set up.</p>
