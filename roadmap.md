@@ -212,7 +212,8 @@
 
 ## Logic and Automations (Dec 3)
 - [x] Phase 0 inventory review (.lovable/reviews/automations-inventory.md)
-- [ ] Waiting on Emily: M6 update, bonus rules owner, Screens group
+- [x] M6 updated: all Directors edit (Dec 3)
+- [ ] Waiting on Emily: bonus rules owner, Screens group
 - [ ] Phase 1 list, health, switches (staged DB, needs approval)
 - [ ] Phase 2 builder + migration
 - [ ] Phase 3 formula fields
