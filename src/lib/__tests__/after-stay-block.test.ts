@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { requiredTurnoverBlockDays as d } from "../after-stay-block";
 describe("after-stay turnover block", () => {
   it("14 nights with pets needs 1 day", () => expect(d(14, true)).toBe(1));
