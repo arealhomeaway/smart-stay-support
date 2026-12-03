@@ -121,7 +121,7 @@ function Row({ entry, status, jobs, flags, canToggle, busy, onOpen, onToggle }: 
   );
 }
 
-function Detail({ entry, jobs, flagRow }: { entry: AutomationEntry; jobs: Map<string, JobHealth>; flagRow?: { updated_at: string } }) {
+function Detail({ entry, jobs, flagRow }: { entry: AutomationEntry; jobs: Map<string, JobHealth>; flagRow: { updated_at: string } | undefined }) {
   const key = toggleKeyOrSwitch(entry);
   const jobRows = entry.source.kind === "job" ? entry.source.names.map((n) => jobs.get(n)).filter((j): j is JobHealth => !!j) : [];
   return (
