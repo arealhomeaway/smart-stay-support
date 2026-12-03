@@ -6,7 +6,7 @@
 - [x] Reuse the existing OwnerRez booking/block sync and Routines navigation for one extension check-in list; no Notion tracker import or duplicate booking/block store.
 - [x] Record two-week outreach, follow-ups, extension outcomes, block changes and supervisor closure with staff attribution and append-only history; guest messaging stays manual in OwnerRez as Emily chose.
 - [x] Stage `docs/pending/extension-check-ins/` with live preflight, isolated apply/undo practice, undo and checksums; apply only after exact `Approved: apply extension-check-ins`.
-- [ ] Full-suite verification is running; focused rules/access/wording tests, preview build and desktop/phone pre-apply rendering passed. Save/close in the preview waits for database approval. No publishing.
+- [x] Full suite 5,184 pass / 5 skip / 0 fail. Applied as migration 0400 after exact approval; readback and audit row done; signed-in desktop/phone list shows 16 holds. No live save made by agent. No publishing.
 
 ## Group 3: Team Profiles & Roles (Emily, Dec 2)
 - [x] Read help tickets #40 and #48, map their requests to existing profile and role controls, and avoid duplicate paths.

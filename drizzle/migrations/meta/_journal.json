@@ -2801,6 +2801,13 @@
       "when": 1796328777922,
       "tag": "0399_after_stay_pets",
       "breakpoints": true
+    },
+    {
+      "idx": 400,
+      "version": "7",
+      "when": 1796332821494,
+      "tag": "0400_extension_check_ins",
+      "breakpoints": true
     }
   ]
 }

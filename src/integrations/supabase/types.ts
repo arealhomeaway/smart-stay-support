@@ -6678,6 +6678,113 @@ export type Database = {
           },
         ]
       }
+      extension_check_in_events: {
+        Row: {
+          author_id: string
+          author_name: string
+          block_end_on: string | null
+          created_at: string
+          extension_until: string | null
+          id: string
+          kind: string
+          note: string | null
+          ownerrez_block_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          author_name: string
+          block_end_on?: string | null
+          created_at?: string
+          extension_until?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          ownerrez_block_id: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          block_end_on?: string | null
+          created_at?: string
+          extension_until?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          ownerrez_block_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extension_check_in_events_ownerrez_block_id_fkey"
+            columns: ["ownerrez_block_id"]
+            isOneToOne: false
+            referencedRelation: "extension_check_ins"
+            referencedColumns: ["ownerrez_block_id"]
+          },
+        ]
+      }
+      extension_check_ins: {
+        Row: {
+          closed_at: string | null
+          closed_by: string | null
+          created_at: string
+          created_by: string
+          extension_until: string | null
+          ownerrez_block_id: string
+          property_id: string
+          status: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by: string
+          extension_until?: string | null
+          ownerrez_block_id: string
+          property_id: string
+          status?: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          closed_at?: string | null
+          closed_by?: string | null
+          created_at?: string
+          created_by?: string
+          extension_until?: string | null
+          ownerrez_block_id?: string
+          property_id?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "extension_check_ins_ownerrez_block_id_fkey"
+            columns: ["ownerrez_block_id"]
+            isOneToOne: true
+            referencedRelation: "arrival_reservations"
+            referencedColumns: ["ownerrez_booking_id"]
+          },
+          {
+            foreignKeyName: "extension_check_ins_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "guest_recovery_ledger"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "extension_check_ins_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       external_databases: {
         Row: {
           archived_at: string | null
@@ -21195,6 +21302,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      close_extension_check_in: {
+        Args: { _block_id: string; _expected_updated_at: string; _note: string }
+        Returns: Json
+      }
       close_owner_followup: { Args: { _task_id: string }; Returns: undefined }
       close_owner_opportunity: {
         Args: {
@@ -21547,6 +21658,10 @@ export type Database = {
       }
       expense_authorization_status: {
         Args: { _expense: string }
+        Returns: Json
+      }
+      extension_check_in_list: {
+        Args: Record<PropertyKey, never>
         Returns: Json
       }
       finish_email_job_run: {
@@ -22463,6 +22578,17 @@ export type Database = {
       record_email_job_part: {
         Args: { _errors: Json; _part: string; _result: Json; _run_id: string }
         Returns: undefined
+      }
+      record_extension_check_in: {
+        Args: {
+          _block_end_on: string
+          _block_id: string
+          _expected_updated_at: string
+          _extension_until: string
+          _note: string
+          _outcome: string
+        }
+        Returns: Json
       }
       record_finance_packet: {
         Args: { _complete: boolean; _note?: string; _week_ending: string }
