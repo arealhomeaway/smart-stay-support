@@ -209,3 +209,10 @@
 - [x] #18 Departure Review: add photo upload, Breezeway clean/photo link, notes, Create ticket (keep Departure Review, no retired reviews)
 - [ ] #26 Task view options and "Module" meaning (needs options)
 - [ ] #83 Cleaning block list and 2-week stay tracker (needs scoping)
+
+## Logic and Automations (Dec 3)
+- [x] Phase 0 inventory review (.lovable/reviews/automations-inventory.md)
+- [ ] Waiting on Emily: M6 update, bonus rules owner, Screens group
+- [ ] Phase 1 list, health, switches (staged DB, needs approval)
+- [ ] Phase 2 builder + migration
+- [ ] Phase 3 formula fields
