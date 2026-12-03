@@ -20,7 +20,7 @@ import { StepReviewSection } from "@/components/onboarding/StepReviewSection";
 import { arrangeTemplateStepsFn, deleteTemplateStepFn, saveTemplateStepFn } from "@/lib/onboarding-template-admin.functions";
 import { moveStep, stepGroups } from "@/lib/template-step-order";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical } from "lucide-react";
+import { Check, GripVertical, Minus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +84,26 @@ type StepInput = {
   condition: { all: ConditionClause[] } | null;
   opportunity: OpportunityContent | null;
 };
+
+/** Help ticket #26: what each step does, shown as a checklist on the step row. */
+function StepActionChecklist({ step }: { step: Step }) {
+  const items = [
+    { label: "Description", on: Boolean(step.description?.trim()) },
+    { label: "Done when", on: Boolean(step.done_when?.trim()) },
+    { label: "Send to Breezeway", on: Boolean(step.breezeway_template_id) },
+    { label: "Send to owner", on: isOwnerTouchpoint({ owner_dependency: step.owner_dependency ?? null, requires_owner_approval: step.requires_owner_approval, opportunity: step.opportunity ?? null }) },
+  ];
+  return (
+    <ul className="flex w-full flex-wrap gap-x-3 gap-y-1 text-xs" aria-label={`What ${step.title} does`}>
+      {items.map((i) => (
+        <li key={i.label} className={i.on ? "flex items-center gap-1 text-foreground" : "flex items-center gap-1 text-muted-foreground"}>
+          {i.on ? <Check className="size-3.5 shrink-0 text-primary" aria-hidden /> : <Minus className="size-3.5 shrink-0" aria-hidden />}
+          <span>{i.label}</span><span className="sr-only">{i.on ? "on" : "off"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function onErr(e: unknown) {
   toast.error(e instanceof Error ? e.message : "Something went wrong.");
@@ -605,6 +625,7 @@ export function TemplateV2Settings({ templateId }: { templateId: string }) {
                           {s.blocks_handoff ? <Badge variant="outline">Blocks handoff</Badge> : null}
                           {s.breezeway_template_id ? <Badge variant="outline">Breezeway</Badge> : null}{s.opportunity ? <Badge variant="secondary">Owner Opportunity</Badge> : null}
                           {readCondition(s.condition).condition ? <Badge variant="outline">{describeCondition(readCondition(s.condition).condition)}</Badge> : null}
+                          <StepActionChecklist step={s} />
                         </button>
                       </DraggableStepRow>
                     ))}
