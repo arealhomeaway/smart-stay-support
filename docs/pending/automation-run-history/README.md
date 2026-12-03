@@ -10,3 +10,6 @@ Gives every scheduled job on the Logic and Automations page a real last run, run
 - Who reads: Admin, Directors, Operations Supervisor. Nobody writes except the jobs.
 - Undo: 99-undo.sql restores the original seven commands on the same timing, then removes the new parts.
 - Apply only on exact `Approved: apply automation-run-history`.
+
+## Status (Dec 3, 2026)
+Applied as migration 0402 with one extra first comment line (a scheduling review note); SQL otherwise identical to 01-apply.sql. Readback: same job ids and timing; arrival checks, ticket alerts and direct booking escalation recorded successful runs within two minutes.

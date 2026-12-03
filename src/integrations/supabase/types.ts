@@ -1826,6 +1826,59 @@ export type Database = {
         }
         Relationships: []
       }
+      automation_job_daily: {
+        Row: {
+          day: string
+          failures: number
+          job_name: string
+          runs: number
+        }
+        ComputedFields: never
+        Insert: {
+          day: string
+          failures?: number
+          job_name: string
+          runs?: number
+        }
+        Update: {
+          day?: string
+          failures?: number
+          job_name?: string
+          runs?: number
+        }
+        Relationships: []
+      }
+      automation_job_status: {
+        Row: {
+          job_name: string
+          last_failure_at: string | null
+          last_failure_message: string | null
+          last_finish: string | null
+          last_message: string | null
+          last_start: string
+          last_status: string
+        }
+        ComputedFields: never
+        Insert: {
+          job_name: string
+          last_failure_at?: string | null
+          last_failure_message?: string | null
+          last_finish?: string | null
+          last_message?: string | null
+          last_start: string
+          last_status: string
+        }
+        Update: {
+          job_name?: string
+          last_failure_at?: string | null
+          last_failure_message?: string | null
+          last_finish?: string | null
+          last_message?: string | null
+          last_start?: string
+          last_status?: string
+        }
+        Relationships: []
+      }
       backup_export_alerts: {
         Row: {
           created_at: string
@@ -20853,6 +20906,19 @@ export type Database = {
       arrival_check_for_ticket: { Args: { _ticket_id: string }; Returns: Json }
       arrival_checks_status: { Args: Record<PropertyKey, never>; Returns: Json }
       arrival_ingest_bookings: { Args: { _bookings: Json }; Returns: Json }
+      automation_job_health: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          failures_7d: number
+          job_name: string
+          last_message: string
+          last_start: string
+          last_status: string
+          runs_7d: number
+          schedule: string
+        }[]
+      }
       backup_list_files: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -22593,6 +22659,15 @@ export type Database = {
       record_finance_packet: {
         Args: { _complete: boolean; _note?: string; _week_ending: string }
         Returns: Json
+      }
+      record_job_run: {
+        Args: {
+          _job: string
+          _message?: string
+          _ok: boolean
+          _started?: string
+        }
+        Returns: undefined
       }
       record_onboarding_review_edit: {
         Args: { _note: string; _review_id: string }
