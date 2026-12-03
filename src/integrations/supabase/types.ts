@@ -23146,6 +23146,10 @@ export type Database = {
         Args: { _actor_id: string; _document_id: string; _visibility: string }
         Returns: string
       }
+      set_automation_switch: {
+        Args: { _enabled: boolean; _key: string; _reason?: string }
+        Returns: boolean
+      }
       set_breezeway_bridge: { Args: { _enabled: boolean }; Returns: Json }
       set_cleaner_hours_participation: {
         Args: {

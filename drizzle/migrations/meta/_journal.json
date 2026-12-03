@@ -2808,6 +2808,13 @@
       "when": 1796332821494,
       "tag": "0400_extension_check_ins",
       "breakpoints": true
+    },
+    {
+      "idx": 401,
+      "version": "7",
+      "when": 1796341783330,
+      "tag": "0401_automations_list_switches",
+      "breakpoints": true
     }
   ]
 }

@@ -14,3 +14,7 @@ Not applied. Apply only after Emily writes exactly `Approved: apply automations-
 
 ## Practice
 src/lib/__tests__/automations-list-sql.test.ts runs preflight, apply and undo on an isolated PGlite copy.
+
+## Status (Dec 3, 2026)
+- Applied as migration 0401 (switches only): can_edit/can_view_automations, automation_switch_protected, set_automation_switch.
+- Not applied: automation_job_health. The platform blocks SQL that reads cron run history. Replacement: read each job's own run record (email_job_runs, backup_runs, cleaner_sync_runs and similar), staged separately for approval.
