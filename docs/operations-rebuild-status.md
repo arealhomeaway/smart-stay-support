@@ -50,8 +50,8 @@ Partly means not done. No item implies a live workflow change or publication.
 | 3 | Grouped menu and badges | Partly | Team A/B separate entry points only |
 | 4 | Every portal page guide and report | Not built | Read-only inventory researched; no guide implementation |
 | 5 | Routine Work four cards | Partly | Replacement four-card screen; arrivals selected, touchbase/survey open unchanged panel; Guest reviews still opens the old panel |
-| 6 | Arrival list | Partly | Four-step chips, Central dates, Same-day and closed check-in-day retention; Admin 80 real rows verified. Coordinator all-open visibility/booking read projection still pending |
-| 7 | Four-step arrival check | Partly | Four saved boxes/shared page and drawer; canonical close/history/recheck release staged and tested, not applied. Playbook and per-stay guidebook/lock facts missing |
+| 6 | Arrival list | Partly | Four-step chips, Central dates, Same-day and closed check-in-day retention; Admin 80 real rows verified. Team A all-open visibility/booking read projection still pending per Emily's Dec 4 answer |
+| 7 | Four-step arrival check | Partly | Four saved boxes/shared page and drawer; canonical close/history/recheck release applied as 0403 after exact approval. Real guest closure not performed; Playbook and per-stay guidebook/lock facts missing |
 | 8 | Guest review two-step workflow | Not built | Existing workflow retained |
 | 9 | Linked review ticket creation | Not built | Existing workflow retained |
 | 10 | New email leads | Not built | Existing workflow retained |
@@ -85,7 +85,7 @@ Partly means not done. No item implies a live workflow change or publication.
 
 ## Remaining work
 
-Continue the remaining spec pages and shared frame. Stage all canonical database behavior changes with captured live definitions, exact ACL-preserving undo, preflight, isolated practice and checksums. Then verify real save/readback flows in authorized test records, the whole suite and every named desktop/phone page. `operations-arrival-four-steps` is staged with exact undo and 12 isolated checks, not applied. Coordinator list/read projection and missing per-stay facts remain separate work. No publishing.
+Continue the remaining spec pages and shared frame. Stage all canonical database behavior changes with captured live definitions, exact ACL-preserving undo, preflight, isolated practice and checksums. Then verify real save/readback flows in authorized test records, the whole suite and every named desktop/phone page. `operations-arrival-four-steps` was applied as 0403 after exact approval. Team A list/read projection and missing per-stay facts remain separate work. No publishing.
 
 ## Routine Work continuation checked
 
@@ -117,7 +117,7 @@ New source: `arrival-workspace.ts`, `routines.$ticketId.tsx`, `arrival-four-step
 - Guest reviews is still the existing panel, not the two-step replacement. Guest touchbase and Guest surveys are unchanged as requested.
 - The arrival Playbook link is not delivered. No live code/battery value or per-stay guidebook was found in checked arrival records; unknown connection is reported, never fabricated. The home's existing Guidebook link is the fallback.
 - Coordinator SELECT access remains the existing own/completed-check rule and reservation SELECT is Admin-only; no silent policy widening. The Admin rendering check is not a coordinator visibility verification.
-- Closure, new history, and automatic reminder clearing require the staged package's exact approval. Until then the preview cannot close via the new four-step action.
+- Closure, new history, and automatic reminder clearing were applied as 0403 after exact approval. Close remains disabled until all four stored answers are true.
 - Old arrival dates remain real open work; not silently hidden or closed.
 
 Retained After-stay blocks and Extension check-ins shell links and Guest reviews overlay were opened in the signed-in preview. Final live function fingerprints match the captured preflight; the new closer remains absent. No live rule applied.
@@ -126,4 +126,12 @@ Retained After-stay blocks and Extension check-ins shell links and Guest reviews
 
 Full run finished: **5,204 passed, 5 skipped, 11 failed**, 561 files, 418 seconds. This run began before the final two additional arrival tests and navigation refinement. No tests were weakened. Failures: receipt/history timing (1), older Routine Work button assertion (1), older role-menu expectations (3), Admin menu expectations (2), older grouped-menu expectations (2), protected automation switch Admin expectation (1), priority-code source scan (1). The older menu/button expectations conflict with the approved replacement; unrelated prior failures were not silently changed. Full-suite acceptance remains **Not built**, not a clean regression claim. Final focused run: **61 passed, 0 failed**. Latest platform preview check: **build OK**.
 
-Remaining rebuild pages, coordinator-wide arrival access, exact Playbook/per-stay facts, live save/readback verification and full-suite reconciliation are still open. Staged arrival apply waits for `Approved: apply operations-arrival-four-steps`; nothing published.
+Remaining rebuild pages, Team A arrival access, exact Playbook/per-stay facts, live save/readback verification and full-suite reconciliation are still open. The arrival package was applied after `Approved: apply operations-arrival-four-steps`; nothing published.
+
+## Approved arrival apply, Dec 4
+
+Checked code, live functions/ACLs and signed-in Admin desktop/390 px preview. Published version not checked or changed. Checksums passed; all 12 isolated apply/undo tests passed before apply; final 28 focused checks passed. Applied as `0403_operations_arrival_four_steps.sql` with approval audit in the same transaction. All five function bodies match approved SQL tokens; formatting and comments differ only. Existing arrival snapshot, ticket-owner snapshot and feature-switch snapshot are byte-fingerprint identical before/after; counts remain 80 open, 22 complete, 96 cancelled. No schedule statements were submitted; scheduler internals cannot be inspected through agent SQL, so no live schedule readback claim is made.
+
+Signed-in arrival Open link shows four boxes and the authenticated reader returns `four_steps_enabled=true`; unchecked real arrival correctly keeps Close disabled. Phone has no document overflow or runtime errors. No real arrival answers were changed, no guest completion was performed, and no outbound send occurred. Latest preview check is build OK. Team A visibility answer recorded for the next separate staged access package; existing read policies remain unchanged.
+
+Existing files modified in this approval turn: `roadmap.md` records applied milestone and Team A task; this report replaces pending-apply claims with verified results; generated migration journal/snapshot and generated client types were updated by the migration tool only. New files: migration 0403 and the applied-package receipt. No presentation or business logic outside the approved SQL was changed.

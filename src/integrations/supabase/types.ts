@@ -21411,6 +21411,10 @@ export type Database = {
         }
         Returns: Json
       }
+      complete_arrival_check_steps: {
+        Args: { _check_id: string }
+        Returns: Json
+      }
       complete_attachment_upload: {
         Args: {
           _actor_id: string
