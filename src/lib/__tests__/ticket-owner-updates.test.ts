@@ -34,10 +34,11 @@ it("loads reviewed history with the canonical Owner version and no raw Ticket na
     from: (table: string) => {
       const query = {
         select: (fields: string) => {
-          if (table === "tickets") expect(fields).toBe("id, updated_at, property_id");
+          if (table === "tickets") expect(fields).toBe("id, updated_at, property_id, status");
           return query;
         },
         eq: () => query,
+        not: async () => ({ count: 0, error: null }),
         order: () => query,
         single: async () => ({
           data:
@@ -55,4 +56,5 @@ it("loads reviewed history with the canonical Owner version and no raw Ticket na
   expect(result.ownerRecordId).toBe("canonical owner");
   expect(result.ticket.updated_at).toBe("viewed version");
   expect(result.history[0]!.revision).toBe(1);
+  expect(result.workDone).toBe(false);
 });

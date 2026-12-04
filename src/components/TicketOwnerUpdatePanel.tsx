@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useRouteContext } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ticketOwnerUpdates, saveTicketOwnerUpdate } from "@/lib/ticket-owner-updates.functions";
+import { ticketOwnerUpdates, saveTicketOwnerUpdate, draftTicketOwnerUpdate } from "@/lib/ticket-owner-updates.functions";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,6 +41,49 @@ function TicketOwnerUpdateEditor({ ticketId, wizard }: { ticketId: string; wizar
   const [preview, setPreview] = useState(false);
   const latest = context.data?.history[0];
   const [initialized,setInitialized]=useState(false);
+  const draftFn = useServerFn(draftTicketOwnerUpdate);
+  const aiWanted = Boolean(!wizard && context.data && !latest && context.data.workDone);
+  const ai = useQuery({
+    queryKey: ["ticket-owner-update-draft", ticketId],
+    queryFn: () => draftFn({ data: { ticketId } }),
+    enabled: aiWanted,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const NO_RESPONSE = "For your information. No response is needed.";
+  const startDraft = (text: { issue: string; workPerformed: string; outcome: string }, reviewed: boolean) =>
+    context.data &&
+    setDraft({
+      ...text,
+      ownerRequestType: "information_only",
+      ownerRequestWhy: NO_RESPONSE,
+      expectedTicketUpdatedAt: context.data.ticket.updated_at,
+      expectedOwnerId: context.data.ownerRecordId,
+      expectedRevision: 0,
+      reviewed,
+    });
+  const approve = useMutation({
+    mutationFn: async () => {
+      const text = ai.data?.draft;
+      if (!text || !context.data) throw new Error("No draft to approve.");
+      return save({
+        data: {
+          ticketId,
+          ...text,
+          ownerRequestType: "information_only",
+          ownerRequestWhy: NO_RESPONSE,
+          expectedTicketUpdatedAt: context.data.ticket.updated_at,
+          expectedOwnerId: context.data.ownerRecordId,
+          expectedRevision: 0,
+          reviewed: true,
+        },
+      });
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: key });
+      void qc.invalidateQueries({ queryKey: ["owner-home"] });
+    },
+  });
   if(wizard && !initialized && context.data) {
     setInitialized(true);
     setDraft({issue:'',workPerformed:'',outcome:'',ownerRequestType:'information_only',ownerRequestWhy:'For your information. No response is needed.',expectedTicketUpdatedAt:context.data.ticket.updated_at,expectedRevision:latest?.revision??0,expectedOwnerId:context.data.ownerRecordId,reviewed:false});
@@ -88,7 +131,37 @@ function TicketOwnerUpdateEditor({ ticketId, wizard }: { ticketId: string; wizar
           </p>
         </div>
       )}
-      {!draft && context.data && (
+      {aiWanted && !draft && (
+        <div className="space-y-2 rounded-md border bg-muted/40 p-3 text-sm" aria-label="Homeowner update draft">
+          {ai.isPending && <p role="status">Writing the homeowner update...</p>}
+          {ai.data?.draft && (
+            <>
+              <p className="font-medium">Ready for your check</p>
+              <p className="whitespace-pre-wrap"><span className="font-medium">What happened: </span>{ai.data.draft.issue}</p>
+              <p className="whitespace-pre-wrap"><span className="font-medium">What we did: </span>{ai.data.draft.workPerformed}</p>
+              {ai.data.draft.outcome && <p className="whitespace-pre-wrap"><span className="font-medium">How it turned out: </span>{ai.data.draft.outcome}</p>}
+              {approve.error && <p role="alert">{approve.error.message}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button type="button" className="min-h-11" disabled={approve.isPending} onClick={() => approve.mutate()}>
+                  {approve.isPending ? "Sending..." : "Approve"}
+                </Button>
+                <Button type="button" variant="outline" className="min-h-11" disabled={approve.isPending} onClick={() => ai.data?.draft && startDraft(ai.data.draft, false)}>
+                  Edit
+                </Button>
+              </div>
+            </>
+          )}
+          {(ai.error || (ai.data && !ai.data.draft)) && (
+            <>
+              <p>The draft could not be written. Write a short update instead.</p>
+              <Button type="button" variant="outline" className="min-h-11" onClick={() => startDraft({ issue: "", workPerformed: "", outcome: "" }, false)}>
+                Write owner update
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+      {!draft && context.data && !aiWanted && (
         <Button
           type="button"
           variant="outline"

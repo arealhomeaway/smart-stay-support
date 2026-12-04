@@ -66,3 +66,4 @@
 
 - Onboarding stage rules: see `src/lib/AGENTS.md`.
 - Onboarding Home table and Budget & Invoices rules: see `src/lib/AGENTS.md`.
+- Ticket homeowner update rules: see `src/lib/AGENTS.md`.

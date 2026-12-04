@@ -10,6 +10,7 @@ export type OwnerAlertKind =
   | "ticket_opened"
   | "ticket_p1"
   | "ticket_resolved"
+  | "ticket_update_ready"
   | "review_ready"
   | "reminder"
   | "progress_pace"
@@ -42,6 +43,10 @@ export const ALERT_LABELS: Record<OwnerAlertKind, { label: string; tone: string 
   ticket_p1: { label: "Urgent", tone: "bg-destructive/10 text-destructive border-destructive/20" },
   ticket_resolved: {
     label: "Resolved",
+    tone: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
+  },
+  ticket_update_ready: {
+    label: "Update ready",
     tone: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
   },
   review_ready: {

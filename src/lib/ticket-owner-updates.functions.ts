@@ -47,3 +47,16 @@ export const saveTicketOwnerUpdate = createServerFn({ method: "POST" })
     if (result.error) throw result.error;
     return { id: result.data };
   });
+
+/** Drafts the homeowner update from ticket notes and Breezeway records; staff still approve it. */
+export const draftTicketOwnerUpdate = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => z.object({ ticketId: z.string().uuid() }).parse(data))
+  .handler(async ({ context, data }) => {
+    const access = await context.supabase.rpc("is_internal_staff", { _user_id: context.userId });
+    if (access.error) throw access.error;
+    if (!access.data) throw new Error("Only staff may draft owner updates.");
+    const { gatherTicketWork, draftOwnerUpdate } = await import("./owner-update-draft.server");
+    const gathered = await gatherTicketWork(context.supabase, data.ticketId);
+    return { done: gathered.done, draft: await draftOwnerUpdate(gathered) };
+  });

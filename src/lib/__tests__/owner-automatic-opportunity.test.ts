@@ -18,6 +18,7 @@ const ticket = {
   property_id: "home",
   title: "Maintenance · Ticket #42",
   description: "Published context pending",
+  owner_update_revision: 1,
   request: ownerTicketRequest([{ quote_amount: 150 }]),
 } as OwnerTicket;
 it("renders current canonical request and WHY while preserving the opportunity and response", () => {

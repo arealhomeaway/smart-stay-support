@@ -14,6 +14,11 @@ export function ownerNotificationText(row: {
       title: "Urgent property work update",
       body: "We recorded an urgent update about your property. Open your owner portal to review the owner-safe context and any action required.",
     };
+  if (row.kind === "ticket_update_ready")
+    return {
+      title: "Your property work update is ready",
+      body: "We finished work at your home. Open your owner portal to see what happened, what we did and how it turned out.",
+    };
   if (row.kind === "ticket_resolved")
     return {
       title: "Property work marked resolved",
