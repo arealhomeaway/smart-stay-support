@@ -1,5 +1,12 @@
 # Roadmap
 
+## Operations workflow rebuild (Emily, Dec 4)
+- [x] Read the complete uploaded Operations spec, render the mockup, inspect current Home/Queue code and live ownership/routing records, and reproduce the 102 versus 455 counts in signed-in preview.
+- [ ] Resolve spec conflicts with T6 (handoff acceptance), T15/T18 (assignment), C4 (Breezeway creation), C6/T14 (review sources), and BN10/arrival-check spec (checklist); clarify Home, which the uploaded spec explicitly preserves.
+- [ ] Replace the named Operations pages and shared frame in spec order; retain canonical records/actions and Team A access, not parallel workflows.
+- [ ] Stage required database changes with preflight, exact undo, isolated practice and checksums; no application or external sends without explicit approval.
+- [ ] Verify all 36 spec items, all-portal page guides, desktop/phone flows, regression suite and preview checks; provide element-by-element report. No publishing.
+
 ## Group 4 finish: template checklist, after-stay blocks and extension check-ins (Emily, Dec 3)
 - [x] #26 marked resolved with one history entry after Emily accepted the existing template-step checklist.
 - [x] #83 booking 19343769 has `pet_hint=true`; signed-in After-stay blocks shows Cozy Contemporary with pets and its 2 day block in place. Ticket marked resolved with one history entry.
