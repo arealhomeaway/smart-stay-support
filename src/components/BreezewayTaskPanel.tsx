@@ -12,6 +12,7 @@
  * and a fresh request key per composed request makes a double-click or a
  * retry incapable of producing two Work Orders.
  */
+import { BreezewayAssigneePicker } from "@/components/operations/BreezewayAssigneePicker";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -403,20 +404,9 @@ export function BreezewayTaskPanel({
           </div>
 
           {vendorMode ? (
-            <div className="grid gap-1.5">
-              <Label>Vendor</Label>
-              <Select value={vendorOrgId} onValueChange={(id) => {
-                setVendorOrgId(id);
-                const vendor = vendors.find((row) => row.id === id);
-                setAssigneeIds(vendor ? [vendor.personId] : []);
-              }}>
-                <SelectTrigger><SelectValue placeholder="Choose a vendor" /></SelectTrigger>
-                <SelectContent>
-                  {vendors.map((vendor) => <SelectItem key={vendor.id} value={vendor.id}>{vendor.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-              {!options.isLoading && vendors.length === 0 ? <p className="text-xs text-muted-foreground">No eligible Breezeway vendors are available.</p> : null}
-            </div>
+            <BreezewayAssigneePicker vendors={vendors} people={assignees} loading={options.isLoading}
+              value={{ vendorOrgId, assigneeIds }}
+              onChange={(next) => { setVendorOrgId(next.vendorOrgId); setAssigneeIds(next.assigneeIds); }} />
           ) : (
             <div className="grid gap-1.5">
               <Label>Who is doing the work</Label>
@@ -508,7 +498,8 @@ export function BreezewayTaskPanel({
           <dt className="text-muted-foreground">Assigned to</dt>
           <dd>
             {vendorMode
-              ? vendors.find((vendor) => vendor.id === vendorOrgId)?.name ?? "Choose a vendor"
+              ? vendors.find((vendor) => vendor.id === vendorOrgId)?.name
+                ?? (assigneeIds.length ? assignees.filter((p) => assigneeIds.includes(p.id)).map((p) => p.name).join(", ") : "Choose who does the work")
               : assigneeIds.length
                 ? assignees.filter((p) => assigneeIds.includes(p.id)).map((p) => p.name).join(", ")
                 : "Not assigned yet: sent unassigned"}

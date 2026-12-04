@@ -1,3 +1,4 @@
+import { BreezewayAssigneePicker } from '@/components/operations/BreezewayAssigneePicker';
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
@@ -57,6 +58,7 @@ function NewTeamBTicketPage() {
   const [description, setDescription] = useState(search.description ?? '');
   const [sendWorkOrder, setSendWorkOrder] = useState(false);
   const [vendorId, setVendorId] = useState('');
+  const [assigneeIds, setAssigneeIds] = useState<number[]>([]);
   const [templateId, setTemplateId] = useState('none');
   const [saving, setSaving] = useState(false);
   const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
@@ -79,16 +81,17 @@ function NewTeamBTicketPage() {
     staleTime: 10 * 60_000,
   });
   const vendors = options.data?.vendors ?? [];
+  const people = options.data?.assignees ?? [];
   const templates = options.data?.templates ?? [];
   const back = () => router.history.back();
 
   async function create() {
-    const problem = newTicketProblem({ propertyId, description, sendWorkOrder, vendorId, scheduledDate });
+    const problem = newTicketProblem({ propertyId, description, sendWorkOrder, vendorId: vendorId || (assigneeIds.length ? 'breezeway' : ''), scheduledDate });
     if (problem) { toast.error(problem); return; }
     if (!role.userId || role.readOnly || saving) return;
     if (sendWorkOrder && templateId !== 'none' && instructions.loading) return;
     const vendor = vendors.find(row => row.id === vendorId);
-    if (sendWorkOrder && !vendor) { toast.error('Choose a vendor for the work order'); return; }
+    if (sendWorkOrder && vendorId && !vendor) { toast.error('Choose a vendor for the work order'); return; }
     setSaving(true);
     let createdTicketId: string | null = null;
     try {
@@ -122,7 +125,7 @@ function NewTeamBTicketPage() {
       }
       void qc.invalidateQueries({ queryKey: ['operations-queue-tickets'] });
 
-      if (sendWorkOrder && vendor) {
+      if (sendWorkOrder && assigneeIds.length) {
         const result = await sendFn({ data: {
           sourceType: 'ticket', sourceId: ticketId, requestKey,
           title: description.trim(),
@@ -130,7 +133,7 @@ function NewTeamBTicketPage() {
           department: 'maintenance', priority: type.priority === 'p1' ? 'urgent' : 'normal',
           scheduledDate, scheduledTime: null,
           templateId: templateId === 'none' ? null : Number(templateId),
-          assigneeIds: [vendor.personId], vendorOrgId: vendor.id,
+          assigneeIds, vendorOrgId: vendor ? vendor.id : null,
         } });
         if (!result.ok) {
           if ('retryable' in result && result.retryable) setRequestKey(crypto.randomUUID());
@@ -180,13 +183,9 @@ function NewTeamBTicketPage() {
       <div className="space-y-4">
         <label className="flex min-h-11 items-center gap-3 text-sm"><Checkbox disabled={role.readOnly} checked={sendWorkOrder} onCheckedChange={checked => setSendWorkOrder(checked === true)} />Send Breezeway work order now</label>
         {sendWorkOrder && <div className="grid gap-4 rounded-lg border border-border p-4 sm:grid-cols-2">
-          <div className="space-y-2"><Label htmlFor="nt-vendor">Vendor</Label>
-            <select id="nt-vendor" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={vendorId} onChange={e => setVendorId(e.target.value)}>
-              <option value="">{options.isLoading ? 'Loading vendors...' : 'Choose a vendor'}</option>
-              {vendors.map(vendor => <option key={vendor.id} value={vendor.id}>{vendor.name}</option>)}
-            </select>
-            {!options.isLoading && vendors.length === 0 ? <p className="text-xs text-muted-foreground">No eligible Breezeway vendors are available.</p> : null}
-          </div>
+          <div className="sm:col-span-2"><BreezewayAssigneePicker vendors={vendors} people={people} loading={options.isLoading}
+            value={{ vendorOrgId: vendorId, assigneeIds }}
+            onChange={next => { setVendorId(next.vendorOrgId); setAssigneeIds(next.assigneeIds); }} /></div>
           <div className="space-y-2"><Label htmlFor="nt-template">Template</Label>
             <select id="nt-template" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={templateId} onChange={e => setTemplateId(e.target.value)}>
               <option value="none">No template</option>
