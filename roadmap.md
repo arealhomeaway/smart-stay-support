@@ -2,7 +2,7 @@
 
 ## Operations workflow rebuild (Emily, Dec 4)
 - [x] Stage `operations-arrival-team-a-visibility`: Team A arrival/booking list and guarded shared reader, exact undo/preflight/checksums/isolated permission tests. Live reader/policy unchanged and new functions absent verified.
-- [ ] Apply `operations-arrival-team-a-visibility` and verify live Team A/Team B reads only after exact approval; preview list intentionally unavailable until applied.
+- [x] Applied `operations-arrival-team-a-visibility` as 0404 after exact approval; live records, owners and switches unchanged, 69 focused tests passed, signed-in Admin list/detail checked. Real Team A/Team B sign-ins and phone visual verification remain unclaimed; isolated role tests passed.
 - [x] Guest reviews first pass: shared list/count, newest first, seven-day closed retention, real review Open into exact existing routine form, shell Back and desktop/phone checked.
 - [ ] Guest reviews remaining: two independently saved steps, explicit No maintenance item and guarded close, canonical review-to-ticket prefill/link/history and round-trip. Existing write action lacks these semantics; stage the canonical extension before enabling writes.
 - [x] Read the complete uploaded Operations spec, render the mockup, inspect current Home/Queue code and live ownership/routing records, and reproduce the 102 versus 455 counts in signed-in preview.

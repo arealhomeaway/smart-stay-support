@@ -22041,6 +22041,7 @@ export type Database = {
       }
       oncall_user_for_night: { Args: { _night: string }; Returns: string }
       open_handoff_blockers: { Args: { _property_id: string }; Returns: number }
+      operations_arrival_list: { Args: { _demo?: boolean }; Returns: Json }
       ops_send_owner_ready: {
         Args: Record<PropertyKey, never>
         Returns: boolean
