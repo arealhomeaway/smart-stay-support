@@ -19,6 +19,7 @@ import { TEAM_B_TABS, TEAM_B_TAB_LABELS, TEAM_B_DUE, TEAM_B_DUE_LABELS, parseTea
 import { reportedShort, statusPillLabel } from '@/lib/ticket-table';
 import { dueDateLabel } from '@/lib/ticket-due-date';
 import { setTicketStatusFn } from '@/lib/ticket-lifecycle.functions';
+import { TeamBTicketPanel } from './TeamBTicketPanel';
 
 const HINTS = {
   maintenance: 'Tickets the team created, including ones from guest reviews and email.',
@@ -57,7 +58,9 @@ export function TeamBQueue() {
   const view = operationsQueueView(queue.rows, tab, due, now);
   const people = new Map((staff.data ?? []).map(p => [p.id,p]));
   const ownerName = (id: string | null) => id ? people.get(id)?.full_name?.trim().split(/\s+/)[0] || 'Team member' : 'Unclaimed';
-  const setFilter = (patch: Record<string,string>) => void navigate({ to: '/team-queue', search: { team:'b', bTab:tab, bDue:due, ...patch } });
+  const openTicket = typeof params['ticket'] === 'string' ? params['ticket'] : null;
+  const setFilter = (patch: Record<string,string>) => void navigate({ to: '/team-queue', search: { team:'b', bTab:tab, bDue:due, ...(openTicket ? { ticket:openTicket } : {}), ...patch } });
+  const setPanel = (id: string | null) => void navigate({ to: '/team-queue', search: { team:'b', bTab:tab, bDue:due, ...(id ? { ticket:id } : {}) } });
   async function claim(row: OperationsQueueRow) {
     if (!role.userId || !row.ticket || role.readOnly) return;
     setBusy(row.id);
@@ -89,7 +92,7 @@ export function TeamBQueue() {
     else setRoutine(queue.routines?.get(row.recordId) ?? null);
   };
   const description = (row: OperationsQueueRow) => <div className="space-y-1">
-    {row.source === 'ticket' ? <Button asChild variant="link" className="h-auto min-h-11 w-full justify-start whitespace-normal px-0 py-1 text-left font-semibold"><Link to="/tickets/$ticketId" params={{ ticketId:row.recordId }} search={row.rollup ? { issues: row.rollup.map(r => r.recordId).join(',') } : {}} onClick={() => setActive(row.id)}>{row.title}</Link></Button> : <Button variant="link" className="h-auto min-h-11 w-full justify-start whitespace-normal px-0 py-1 text-left font-semibold" onClick={() => openReview(row)}>{row.title}</Button>}
+    {row.source === 'ticket' ? <Button variant="link" className="h-auto min-h-11 w-full justify-start whitespace-normal px-0 py-1 text-left font-semibold" onClick={() => { setActive(row.id); setPanel(row.recordId); }}>{row.title}</Button> : <Button variant="link" className="h-auto min-h-11 w-full justify-start whitespace-normal px-0 py-1 text-left font-semibold" onClick={() => openReview(row)}>{row.title}</Button>}
     <OperationsSource label={row.rollup ? 'Breezeway reported issues' : row.sourceLabel} />
     {row.rollup && <><Button variant="link" className="min-h-11 px-0 text-sm" onClick={() => setExpanded(expanded === row.id ? null : row.id)} aria-expanded={expanded === row.id}>{expanded === row.id ? 'Hide issues' : 'Show issues'}</Button>
       {expanded === row.id && <ul className="space-y-2 border-l-2 border-border pl-3">{row.rollup.map(issue => <li key={issue.id} className="space-y-1"><div className="flex items-center gap-2"><OperationsPriority priority={issue.priority} /><span className="break-words font-medium">{issue.title}</span></div><div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><span>Due <OperationsDue row={issue} now={now} /></span><Button variant="outline" size="sm" className="min-h-11" disabled={role.readOnly || busy !== null} onClick={() => void resolveIssue(issue)}>Mark resolved</Button></div></li>)}</ul>}
@@ -108,11 +111,13 @@ export function TeamBQueue() {
   ];
   return <div className="space-y-5" data-testid="operations-team-b-queue">
     <QueueOpenLogger source="team_queue" />
-    <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-muted-foreground">Team B</p><h1 className="mt-1 text-3xl font-bold">Queue</h1></div><Button asChild className="min-h-11"><Link to="/tickets/new"><Plus className="size-4" />New ticket</Link></Button></header>
+    <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-muted-foreground">Team B</p><h1 className="mt-1 text-3xl font-bold">Queue</h1></div><Button asChild className="min-h-11"><Link to="/team-b/new-ticket"><Plus className="size-4" />New ticket</Link></Button></header>
     <nav aria-label="Team B work" className="flex max-w-full overflow-x-auto border-b border-border">{TEAM_B_TABS.map(key => <Button key={key} variant="ghost" className={`min-h-11 shrink-0 rounded-none border-b-2 px-4 ${tab === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`} aria-current={tab === key ? 'page' : undefined} onClick={() => setFilter({ bTab:key })}>{TEAM_B_TAB_LABELS[key]}<span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{queue.loading ? '…' : view.counts[key]}</span></Button>)}</nav>
     <div className="flex flex-wrap items-center gap-3"><div className="flex flex-wrap gap-2" aria-label="Due filters">{TEAM_B_DUE.map(key => <Button key={key} variant="outline" aria-pressed={due === key} className={`min-h-11 rounded-full ${due === key ? 'border-foreground bg-foreground text-background hover:bg-foreground hover:text-background' : ''}`} onClick={() => setFilter({ bDue:key })}>{TEAM_B_DUE_LABELS[key]}</Button>)}</div><p className="text-sm text-muted-foreground">{HINTS[tab]}</p></div>
     {noteFor && <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-label="Quick note"><div className="flex items-start justify-between gap-2"><h2 className="font-semibold">Quick note on {noteFor.title} · {noteFor.property}</h2><Button variant="ghost" size="icon" aria-label="Close quick note" onClick={() => setNoteFor(null)}><X className="size-4" /></Button></div><Textarea value={note} onChange={e => setNote(e.target.value)} aria-label="Quick note" placeholder="Called vendor, ETA 3 PM" /><div className="flex gap-2"><Button className="min-h-11" disabled={busy !== null} onClick={() => void saveNote()}>Save note</Button><Button variant="outline" className="min-h-11" onClick={() => setNoteFor(null)}>Cancel</Button></div></section>}
-    {queue.error ? <div role="alert" className="space-y-2 border border-border p-4"><p>The queue could not be loaded.</p><Button variant="outline" onClick={() => void queue.refetch()}>Try again</Button></div> : queue.loading ? <p role="status" className="py-8 text-muted-foreground">Loading work...</p> : <TicketTable flat label="Team B Queue" testId="team-b-table" minWidth={1190} columns={columns} groups={[{ key:'work',header:null,label:'Work',rows:view.rows,empty:'Nothing here for this filter.' }]} rowKey={r=>r.id} renderRow={(r,props,children)=><div {...props} className={`${props.className} ${active === r.id ? 'bg-ops-selected' : ''}`}>{children}</div>} />}
+    <div className={openTicket ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]' : ''}><div className="min-w-0">
+    {queue.error ? <div role="alert" className="space-y-2 border border-border p-4"><p>The queue could not be loaded.</p><Button variant="outline" onClick={() => void queue.refetch()}>Try again</Button></div> : queue.loading ? <p role="status" className="py-8 text-muted-foreground">Loading work...</p> : <TicketTable flat label="Team B Queue" testId="team-b-table" minWidth={1190} columns={columns} groups={[{ key:'work',header:null,label:'Work',rows:view.rows,empty:'Nothing here for this filter.' }]} rowKey={r=>r.id} renderRow={(r,props,children)=><div {...props} className={`${props.className} ${active === r.id || (openTicket && r.recordId === openTicket) ? 'bg-ops-selected' : ''}`}>{children}</div>} />}
+    </div>{openTicket && <TeamBTicketPanel key={openTicket} ticketId={openTicket} rollup={view.rows.find(r => r.recordId === openTicket)?.rollup} onClose={() => { setActive(null); setPanel(null); }} onChanged={() => queue.refetch()} />}</div>
     <DepartureReviewSheet reviewId={departure} onClose={() => { setDeparture(null);void queue.refetch(); }} />
     <RoutineDrawer row={routine} open={Boolean(routine)} onOpenChange={open => { if(!open){setRoutine(null);void queue.refetch();} }} />
   </div>;

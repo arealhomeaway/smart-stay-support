@@ -556,6 +556,7 @@ export function buildTrail(input: {
     if (tab) trail.push({ label: tab, to: `/onboarding/${id}`, search: { tab: search["tab"] as string } });
   } else if (pathname.startsWith("/routines/")) {
     trail.push({ label: "Routine Work", to: "/routines" });
+    if (pathname.startsWith("/routines/guest-review/")) trail.push({ label: "Guest reviews", to: "/routines/guest-reviews" });
     trail.push({ label: input.pageLabel || (pathname === '/routines/guest-reviews' ? 'Guest reviews' : 'Arrival check'), to: pathname });
   } else if (pathname.startsWith("/property/")) {
     trail.push({ label: "Properties", to: "/properties" });

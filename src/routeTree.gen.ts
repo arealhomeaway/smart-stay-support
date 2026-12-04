@@ -112,6 +112,7 @@ import { Route as AuthenticatedRecoveryManagerRouteImport } from './routes/_auth
 import { Route as AuthenticatedRecoveryMyRecoveriesRouteImport } from './routes/_authenticated/recovery.my-recoveries'
 import { Route as AuthenticatedRoutinesTicketIdRouteImport } from './routes/_authenticated/routines.$ticketId'
 import { Route as AuthenticatedRoutinesGuestReviewsRouteImport } from './routes/_authenticated/routines.guest-reviews'
+import { Route as AuthenticatedTeamBNewTicketRouteImport } from './routes/_authenticated/team-b.new-ticket'
 import { Route as AuthenticatedTicketsIndexRouteImport } from './routes/_authenticated/tickets.index'
 import { Route as AuthenticatedTicketsTicketIdRouteImport } from './routes/_authenticated/tickets.$ticketId'
 import { Route as AuthenticatedTicketsNewRouteImport } from './routes/_authenticated/tickets.new'
@@ -127,6 +128,7 @@ import { Route as AuthenticatedWorkOrdersMyWorkOrdersRouteImport } from './route
 import { Route as OauthSharepointReturnRouteImport } from './routes/oauth/sharepoint/return'
 import { Route as AuthenticatedOnboardingTransitionsSplatRouteImport } from './routes/_authenticated/onboarding.transitions.$'
 import { Route as AuthenticatedOnboardingUtilitiesSplatRouteImport } from './routes/_authenticated/onboarding.utilities.$'
+import { Route as AuthenticatedRoutinesGuestReviewReviewIdRouteImport } from './routes/_authenticated/routines.guest-review.$reviewId'
 import { Route as ApiPublicHooksBreezewayMirrorRouteImport } from './routes/api/public/hooks/breezeway-mirror'
 import { Route as ApiPublicHooksCleanerHoursReconcileRouteImport } from './routes/api/public/hooks/cleaner-hours-reconcile'
 import { Route as ApiPublicHooksNightlyBackupRouteImport } from './routes/api/public/hooks/nightly-backup'
@@ -720,6 +722,12 @@ const AuthenticatedRoutinesGuestReviewsRoute =
     path: '/guest-reviews',
     getParentRoute: () => AuthenticatedRoutinesRoute,
   } as any)
+const AuthenticatedTeamBNewTicketRoute =
+  AuthenticatedTeamBNewTicketRouteImport.update({
+    id: '/team-b/new-ticket',
+    path: '/team-b/new-ticket',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTicketsIndexRoute =
   AuthenticatedTicketsIndexRouteImport.update({
     id: '/tickets/',
@@ -807,6 +815,12 @@ const AuthenticatedOnboardingUtilitiesSplatRoute =
     id: '/$',
     path: '/$',
     getParentRoute: () => AuthenticatedOnboardingUtilitiesRoute,
+  } as any)
+const AuthenticatedRoutinesGuestReviewReviewIdRoute =
+  AuthenticatedRoutinesGuestReviewReviewIdRouteImport.update({
+    id: '/guest-review/$reviewId',
+    path: '/guest-review/$reviewId',
+    getParentRoute: () => AuthenticatedRoutinesRoute,
   } as any)
 const ApiPublicHooksBreezewayMirrorRoute =
   ApiPublicHooksBreezewayMirrorRouteImport.update({
@@ -975,6 +989,7 @@ export interface FileRoutesByFullPath {
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
   '/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
   '/routines/guest-reviews': typeof AuthenticatedRoutinesGuestReviewsRoute
+  '/team-b/new-ticket': typeof AuthenticatedTeamBNewTicketRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -997,6 +1012,7 @@ export interface FileRoutesByFullPath {
   '/work-orders/': typeof AuthenticatedWorkOrdersIndexRoute
   '/onboarding/transitions/$': typeof AuthenticatedOnboardingTransitionsSplatRoute
   '/onboarding/utilities/$': typeof AuthenticatedOnboardingUtilitiesSplatRoute
+  '/routines/guest-review/$reviewId': typeof AuthenticatedRoutinesGuestReviewReviewIdRoute
   '/api/public/hooks/breezeway-mirror': typeof ApiPublicHooksBreezewayMirrorRoute
   '/api/public/hooks/cleaner-hours-reconcile': typeof ApiPublicHooksCleanerHoursReconcileRoute
   '/api/public/hooks/nightly-backup': typeof ApiPublicHooksNightlyBackupRoute
@@ -1100,6 +1116,7 @@ export interface FileRoutesByTo {
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
   '/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
   '/routines/guest-reviews': typeof AuthenticatedRoutinesGuestReviewsRoute
+  '/team-b/new-ticket': typeof AuthenticatedTeamBNewTicketRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1122,6 +1139,7 @@ export interface FileRoutesByTo {
   '/work-orders': typeof AuthenticatedWorkOrdersIndexRoute
   '/onboarding/transitions/$': typeof AuthenticatedOnboardingTransitionsSplatRoute
   '/onboarding/utilities/$': typeof AuthenticatedOnboardingUtilitiesSplatRoute
+  '/routines/guest-review/$reviewId': typeof AuthenticatedRoutinesGuestReviewReviewIdRoute
   '/api/public/hooks/breezeway-mirror': typeof ApiPublicHooksBreezewayMirrorRoute
   '/api/public/hooks/cleaner-hours-reconcile': typeof ApiPublicHooksCleanerHoursReconcileRoute
   '/api/public/hooks/nightly-backup': typeof ApiPublicHooksNightlyBackupRoute
@@ -1233,6 +1251,7 @@ export interface FileRoutesById {
   '/_authenticated/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
   '/_authenticated/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
   '/_authenticated/routines/guest-reviews': typeof AuthenticatedRoutinesGuestReviewsRoute
+  '/_authenticated/team-b/new-ticket': typeof AuthenticatedTeamBNewTicketRoute
   '/_authenticated/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/_authenticated/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/_authenticated/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1255,6 +1274,7 @@ export interface FileRoutesById {
   '/_authenticated/work-orders/': typeof AuthenticatedWorkOrdersIndexRoute
   '/_authenticated/onboarding/transitions/$': typeof AuthenticatedOnboardingTransitionsSplatRoute
   '/_authenticated/onboarding/utilities/$': typeof AuthenticatedOnboardingUtilitiesSplatRoute
+  '/_authenticated/routines/guest-review/$reviewId': typeof AuthenticatedRoutinesGuestReviewReviewIdRoute
   '/api/public/hooks/breezeway-mirror': typeof ApiPublicHooksBreezewayMirrorRoute
   '/api/public/hooks/cleaner-hours-reconcile': typeof ApiPublicHooksCleanerHoursReconcileRoute
   '/api/public/hooks/nightly-backup': typeof ApiPublicHooksNightlyBackupRoute
@@ -1366,6 +1386,7 @@ export interface FileRouteTypes {
     | '/recovery/my-recoveries'
     | '/routines/$ticketId'
     | '/routines/guest-reviews'
+    | '/team-b/new-ticket'
     | '/tickets/$ticketId'
     | '/tickets/new'
     | '/vendor/$ticketId'
@@ -1388,6 +1409,7 @@ export interface FileRouteTypes {
     | '/work-orders/'
     | '/onboarding/transitions/$'
     | '/onboarding/utilities/$'
+    | '/routines/guest-review/$reviewId'
     | '/api/public/hooks/breezeway-mirror'
     | '/api/public/hooks/cleaner-hours-reconcile'
     | '/api/public/hooks/nightly-backup'
@@ -1491,6 +1513,7 @@ export interface FileRouteTypes {
     | '/recovery/my-recoveries'
     | '/routines/$ticketId'
     | '/routines/guest-reviews'
+    | '/team-b/new-ticket'
     | '/tickets/$ticketId'
     | '/tickets/new'
     | '/vendor/$ticketId'
@@ -1513,6 +1536,7 @@ export interface FileRouteTypes {
     | '/work-orders'
     | '/onboarding/transitions/$'
     | '/onboarding/utilities/$'
+    | '/routines/guest-review/$reviewId'
     | '/api/public/hooks/breezeway-mirror'
     | '/api/public/hooks/cleaner-hours-reconcile'
     | '/api/public/hooks/nightly-backup'
@@ -1623,6 +1647,7 @@ export interface FileRouteTypes {
     | '/_authenticated/recovery/my-recoveries'
     | '/_authenticated/routines/$ticketId'
     | '/_authenticated/routines/guest-reviews'
+    | '/_authenticated/team-b/new-ticket'
     | '/_authenticated/tickets/$ticketId'
     | '/_authenticated/tickets/new'
     | '/_authenticated/vendor/$ticketId'
@@ -1645,6 +1670,7 @@ export interface FileRouteTypes {
     | '/_authenticated/work-orders/'
     | '/_authenticated/onboarding/transitions/$'
     | '/_authenticated/onboarding/utilities/$'
+    | '/_authenticated/routines/guest-review/$reviewId'
     | '/api/public/hooks/breezeway-mirror'
     | '/api/public/hooks/cleaner-hours-reconcile'
     | '/api/public/hooks/nightly-backup'
@@ -2405,6 +2431,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRoutinesGuestReviewsRouteImport
       parentRoute: typeof AuthenticatedRoutinesRoute
     }
+    '/_authenticated/team-b/new-ticket': {
+      id: '/_authenticated/team-b/new-ticket'
+      path: '/team-b/new-ticket'
+      fullPath: '/team-b/new-ticket'
+      preLoaderRoute: typeof AuthenticatedTeamBNewTicketRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tickets/': {
       id: '/_authenticated/tickets/'
       path: '/tickets'
@@ -2509,6 +2542,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding/utilities/$'
       preLoaderRoute: typeof AuthenticatedOnboardingUtilitiesSplatRouteImport
       parentRoute: typeof AuthenticatedOnboardingUtilitiesRoute
+    }
+    '/_authenticated/routines/guest-review/$reviewId': {
+      id: '/_authenticated/routines/guest-review/$reviewId'
+      path: '/guest-review/$reviewId'
+      fullPath: '/routines/guest-review/$reviewId'
+      preLoaderRoute: typeof AuthenticatedRoutinesGuestReviewReviewIdRouteImport
+      parentRoute: typeof AuthenticatedRoutinesRoute
     }
     '/api/public/hooks/breezeway-mirror': {
       id: '/api/public/hooks/breezeway-mirror'
@@ -2723,12 +2763,15 @@ const AuthenticatedRecoveryRouteWithChildren =
 interface AuthenticatedRoutinesRouteChildren {
   AuthenticatedRoutinesTicketIdRoute: typeof AuthenticatedRoutinesTicketIdRoute
   AuthenticatedRoutinesGuestReviewsRoute: typeof AuthenticatedRoutinesGuestReviewsRoute
+  AuthenticatedRoutinesGuestReviewReviewIdRoute: typeof AuthenticatedRoutinesGuestReviewReviewIdRoute
 }
 
 const AuthenticatedRoutinesRouteChildren: AuthenticatedRoutinesRouteChildren = {
   AuthenticatedRoutinesTicketIdRoute: AuthenticatedRoutinesTicketIdRoute,
   AuthenticatedRoutinesGuestReviewsRoute:
     AuthenticatedRoutinesGuestReviewsRoute,
+  AuthenticatedRoutinesGuestReviewReviewIdRoute:
+    AuthenticatedRoutinesGuestReviewReviewIdRoute,
 }
 
 const AuthenticatedRoutinesRouteWithChildren =
@@ -2840,6 +2883,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIntegrationsNotionImportRoute: typeof AuthenticatedIntegrationsNotionImportRoute
   AuthenticatedOwnerHistoryRoute: typeof AuthenticatedOwnerHistoryRoute
   AuthenticatedPropertyPropertyIdRoute: typeof AuthenticatedPropertyPropertyIdRoute
+  AuthenticatedTeamBNewTicketRoute: typeof AuthenticatedTeamBNewTicketRoute
   AuthenticatedTicketsTicketIdRoute: typeof AuthenticatedTicketsTicketIdRoute
   AuthenticatedTicketsNewRoute: typeof AuthenticatedTicketsNewRoute
   AuthenticatedVendorTicketIdRoute: typeof AuthenticatedVendorTicketIdRoute
@@ -2926,6 +2970,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedIntegrationsNotionImportRoute,
   AuthenticatedOwnerHistoryRoute: AuthenticatedOwnerHistoryRoute,
   AuthenticatedPropertyPropertyIdRoute: AuthenticatedPropertyPropertyIdRoute,
+  AuthenticatedTeamBNewTicketRoute: AuthenticatedTeamBNewTicketRoute,
   AuthenticatedTicketsTicketIdRoute: AuthenticatedTicketsTicketIdRoute,
   AuthenticatedTicketsNewRoute: AuthenticatedTicketsNewRoute,
   AuthenticatedVendorTicketIdRoute: AuthenticatedVendorTicketIdRoute,

@@ -9,6 +9,8 @@ export const OPERATIONS_SEARCH_KEYS = [
   "bTab", "bDue",
   // Team Queue table grouping: priority, status or person.
   "groupBy",
+  // Team B ticket panel: the open ticket.
+  "ticket",
 ] as const;
 
 export type OperationsView = "list" | "kanban" | "map" | "calendar";

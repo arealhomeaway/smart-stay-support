@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { reviewCheckKey, reviewNeedsCheck } from './record-routine';
 import type { PropertyLabelFields } from './property-label';
+import { reviewStepsFrom, type ReviewSteps } from './guest-review-steps';
 
 export type OperationsReview = {
   id:string; property_id:string|null; rating:number|null; summary:string|null;
@@ -11,6 +12,7 @@ export type OperationsReview = {
 };
 export type OperationsReviewCheck = {
   event_key:string; status:string; completed_at:string|null; updated_at:string;
+  id?:string; answers?:unknown; follow_up_ticket_id?:string|null;
 };
 export function operationsReviewRows(reviews:OperationsReview[], checks:OperationsReviewCheck[], now = Date.now()) {
   const byKey = new Map<string,OperationsReviewCheck>();
@@ -26,7 +28,8 @@ export function operationsReviewRows(reviews:OperationsReview[], checks:Operatio
       const closedAt=Date.parse(check.completed_at??check.updated_at);
       if(!Number.isFinite(closedAt)||now-closedAt>=7*86_400_000) return [];
     } else if(!reviewNeedsCheck(review,closedKeys,now)) return [];
-    return [{...review,closed}];
+    const steps:ReviewSteps=reviewStepsFrom(check?.answers,check?.follow_up_ticket_id);
+    return [{...review,closed,steps,routineId:check?.id??null}];
   }).sort((a,b)=>b.submitted_at.localeCompare(a.submitted_at));
 }
 
@@ -45,7 +48,7 @@ export function operationsGuestReviewsOptions(demoMode:boolean) {
       }
       for(let from=0;;from+=500) {
         const {data,error}=await supabase.from('routine_controls')
-          .select('event_key,status,completed_at,updated_at').eq('is_demo',demoMode).eq('kind','guest_review')
+          .select('id,event_key,status,completed_at,updated_at,answers,follow_up_ticket_id').eq('is_demo',demoMode).eq('kind','guest_review')
           .order('id').range(from,from+499);
         if(error) throw new Error('Guest reviews could not load.');
         checks.push(...(data??[])); if(!data || data.length<500) break;

@@ -4,10 +4,10 @@ import { useDemo } from '@/components/DemoProvider';
 import { useShellPageLabel } from '@/components/nav/ShellNav';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { openRecordRoutine } from '@/components/routines/RecordRoutinePanel';
+import { Link } from '@tanstack/react-router';
 import { operationsGuestReviewsOptions } from '@/lib/operations-guest-reviews';
 import { formatPropertyLabel } from '@/lib/property-label';
-import { reviewCheckKey } from '@/lib/record-routine';
+import { reviewProgressLabel } from '@/lib/guest-review-steps';
 
 export const Route=createFileRoute('/_authenticated/routines/guest-reviews')({
   head:()=>({meta:[
@@ -36,8 +36,8 @@ function GuestReviewsList({demoMode}:{demoMode:boolean}){
           <p className="text-xs text-muted-foreground">{r.booking_platform??'Booking channel'} · {new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric'}).format(new Date(r.submitted_at))}</p>
           <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{r.summary??'Review text is not available.'}</p>
         </div>
-        <div className="flex min-h-11 shrink-0 items-center gap-3"><Badge variant="outline" className={r.closed?'border-success/30 text-success':'text-muted-foreground'}>{r.closed?'Closed':'0 of 2 done'}</Badge>
-          {!r.closed&&<Button variant="outline" className="min-h-11" onClick={()=>openRecordRoutine({kind:'guest_review',eventKey:reviewCheckKey(r.id)})}>Open</Button>}
+        <div className="flex min-h-11 shrink-0 items-center gap-3"><Badge variant="outline" className={r.closed?'border-success/30 text-success':'text-muted-foreground'}>{reviewProgressLabel(r.steps,r.closed)}</Badge>
+          <Button asChild variant="outline" className="min-h-11"><Link to="/routines/guest-review/$reviewId" params={{reviewId:r.id}}>Open</Link></Button>
         </div>
       </article>)}
     </div>}
