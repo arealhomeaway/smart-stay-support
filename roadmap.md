@@ -4,7 +4,10 @@
 - [x] Read the complete uploaded Operations spec, render the mockup, inspect current Home/Queue code and live ownership/routing records, and reproduce the 102 versus 455 counts in signed-in preview.
 - [x] Emily approved the uploaded spec over T6/T15/T18/C4/C6/T14/BN10 and approved simplifying Home (Dec 4). Live changes and verification sends remain approval-only.
 - [ ] Replace remaining named Operations pages and shared frame in spec order; retain canonical records/actions and Team A access, not parallel workflows. Home compact header and Team B single-table first pass completed; remaining scope listed in docs/operations-rebuild-status.md.
-- [ ] Stage required database changes with preflight, exact undo, isolated practice and checksums; no application or external sends without explicit approval.
+- [x] Routine Work/arrival continuation: four cards, four saved-answer page and list, Admin desktop/phone rendering; 61 focused checks including 12 isolated apply/undo tests.
+- [ ] Apply `operations-arrival-four-steps` only after exact approval; canonical closure, answer history and newest-clean reminder release staged. Coordinator-wide arrival read projection, per-stay guidebook/lock facts and Playbook remain unfinished.
+- [ ] Stage the other required database changes with preflight, exact undo, isolated practice and checksums; no application or external sends without explicit approval.
+- [ ] Reconcile full-suite failures without weakening checks: 5,204 pass / 5 skip / 11 fail on this continuation; older menu/button assertions and unrelated existing failures.
 - [ ] Verify all 36 spec items, all-portal page guides, desktop/phone flows, regression suite and preview checks; provide element-by-element report. No publishing.
 
 ## Group 4 finish: template checklist, after-stay blocks and extension check-ins (Emily, Dec 3)

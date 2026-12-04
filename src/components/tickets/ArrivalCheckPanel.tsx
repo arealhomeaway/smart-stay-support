@@ -1,301 +1,146 @@
-/**
- * Ticket page, arrival check (Build 12; register BN4, BN10; docs/specs/arrival-check.md).
- * Shows the guest's arrival, the deadline, guests and pets, the lock brand (never a code) and
- * the home's open Breezeway work orders, then the three steps. Saving calls the one
- * caller-authenticated database step `complete_arrival_check`, which takes an unowned check,
- * records the result and who did it, makes the issue ticket when one is flagged and closes the
- * check ticket.
- */
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { ExternalLink } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
-import { SectionCard } from "@/components/ui/page";
-import { ARRIVAL_COPY as C, arrivalResultLabel, arrivalTime, lastClean, openMaintenance, type ArrivalResult, type MirrorOrder } from "@/lib/arrival-check";
-import { breezewayTaskLink } from "@/lib/breezeway-bridge";
-import { useGuidebookLink } from "@/components/property/GuidebookLinkCard";
+/** One arrival checklist shared by the ticket drawer and the dedicated page. */
+import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { Copy, ExternalLink, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useGuidebookLink } from '@/components/property/GuidebookLinkCard';
+import { arrivalDateTime, arrivalProgress, arrivalGuestInformedKey, lastClean, openMaintenance, type ArrivalStep, type MirrorOrder } from '@/lib/arrival-check';
+import { arrivalWorkspaceOptions, arrivalRpc } from '@/lib/arrival-workspace';
+import { breezewayTaskLink } from '@/lib/breezeway-bridge';
 
-type WorkOrder = { id: number; name: string | null; department: string | null; status: string | null; link: string };
-type CheckView = {
-  id: string;
-  ticket_id: string;
-  home: string;
-  check_in_at: string;
-  deadline_at: string;
-  time_zone: string;
-  guest_first_name: string | null;
-  guests: number | null;
-  pets: number | null;
-  owner_stay: boolean;
-  late_booking: boolean;
-  is_test: boolean;
-  status: "open" | "complete" | "cancelled";
-  result: ArrivalResult | null;
-  outcome: "ready" | "issue" | null;
-  lock_connected: boolean | null;
-  lock_note: string | null;
-  issue_text: string | null;
-  backup_plan: string | null;
-  issue_ticket_id: string | null;
-  completed_at: string | null;
-  completed_by_name: string | null;
-  lock_brand: string | null;
-  work_orders: WorkOrder[];
-  steps?: Record<string, unknown> | null;
-  recheck_flag?: boolean | null;
-};
-
-type Rpc = { rpc: (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> };
-
-export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: { ticketId: string; propertyId: string | null; readOnly: boolean }) {
+export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId: string; propertyId: string | null; readOnly: boolean}) {
   const qc = useQueryClient();
-  const q = useQuery({
-    queryKey: ["arrival-check", ticketId],
-    queryFn: async () => {
-      const { data, error } = await (supabase as unknown as Rpc).rpc("arrival_check_for_ticket", { _ticket_id: ticketId });
-      if (error) throw new Error(error.message);
-      return (data ?? null) as CheckView | null;
-    },
-  });
-  const [lock, setLock] = useState<"yes" | "no" | null>(null);
-  const [lockNote, setLockNote] = useState("");
-  const [reviewed, setReviewed] = useState(false);
-  const [outcome, setOutcome] = useState<"ready" | "issue" | null>(null);
-  const [issue, setIssue] = useState("");
-  const [plan, setPlan] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [cleanOk, setCleanOk] = useState(false);
-  const [detailsSent, setDetailsSent] = useState(false);
-  const [recheck, setRecheck] = useState<boolean | null>(null);
+  const q = useQuery(arrivalWorkspaceOptions(ticketId));
+  const [pending, setPending] = useState<string | null>(null);
   const mirror = useQuery({
-    queryKey: ["arrival-mirror", propertyId],
-    enabled: Boolean(propertyId),
+    queryKey: ['arrival-mirror', propertyId], enabled: Boolean(propertyId), refetchInterval: 60_000,
     queryFn: async () => {
-      const { data, error } = await (supabase as unknown as { from: (t: string) => any }) // eslint-disable-line @typescript-eslint/no-explicit-any
-        .from("breezeway_work_orders")
-        .select("breezeway_task_id, name, department, status, stage, breezeway_created_at, finished_at, scheduled_date, report_url")
-        .eq("property_id", propertyId).order("breezeway_created_at", { ascending: false }).limit(300);
+      if (!propertyId) return [];
+      const {data, error} = await supabase.from('breezeway_work_orders')
+        .select('breezeway_task_id, name, department, status, stage, breezeway_created_at, finished_at, scheduled_date, report_url')
+        .eq('property_id', propertyId).order('breezeway_created_at', {ascending: false}).limit(300);
       if (error) throw new Error(error.message);
       return (data ?? []) as MirrorOrder[];
     },
   });
   const guidebook = useGuidebookLink(propertyId);
-  const rpc = supabase as unknown as Rpc;
-  async function saveStep(step: string, done: boolean, flag?: boolean) {
-    if (!q.data) return;
-    // Saved progress needs the staged arrival-team-a package; the screen works without it.
-    await rpc.rpc("save_arrival_check_step", { _check_id: q.data.id, _step: step, _done: done, ...(flag === undefined ? {} : { _recheck: flag }) });
-  }
-  async function guestInformed(o: MirrorOrder) {
-    const { data: u } = await supabase.auth.getUser();
-    if (!u.user || !q.data) return;
-    const { error } = await supabase.from("ticket_activity").insert({ ticket_id: q.data.ticket_id, author_id: u.user.id, kind: "note", event_type: "note", body: `Guest informed about work order: ${o.name ?? o.breezeway_task_id}.` } as never);
-    if (error) toast.error("Not saved. Try again."); else toast.success("Note added.");
-  }
-
   const c = q.data;
-  if (!c) return null;
+  if (q.isPending) return <p className="py-6 text-sm text-muted-foreground">Loading arrival check...</p>;
+  if (q.error) return <p role="alert" className="py-6 text-sm text-destructive">Arrival check could not load. <Button variant="link" onClick={() => void q.refetch()}>Try again</Button></p>;
+  if (!c) return <p className="py-6 text-sm text-muted-foreground">Arrival check is not available.</p>;
   const clean = lastClean(mirror.data ?? []);
-  const maint = openMaintenance(mirror.data ?? []);
-  const cleanDone = clean ? clean.done && clean.approved : cleanOk;
-  const flagged = recheck ?? Boolean(c.recheck_flag);
-  const done = c.status !== "open";
-  const canSave =
-    !readOnly && !saving && cleanDone && detailsSent && lock !== null && (lock === "yes" || lockNote.trim().length > 0) && reviewed &&
-    outcome !== null && (outcome === "ready" || (issue.trim().length > 0 && plan.trim().length > 0));
+  const maintenance = openMaintenance(mirror.data ?? []);
+  const done = c.status !== 'open';
+  const blocked = readOnly || done || pending !== null;
+  const guidebookUrl = c.guidebook_url || guidebook.data;
+  const cleanReady = Boolean(clean?.done && clean.approved);
 
-  async function save() {
-    if (!c || !canSave) return;
-    setSaving(true);
+  async function refresh() {
+    await Promise.all(['arrival-check', 'routine-arrival-checks', 'ticket', 'team-queue', 'home-my-work'].map(key => qc.invalidateQueries({queryKey: [key]})));
+  }
+  async function step(key: ArrivalStep, value: boolean, recheck?: boolean) {
+    if (blocked || !c) return;
+    setPending(key);
     try {
-      const { error } = await (supabase as unknown as Rpc).rpc("complete_arrival_check", {
-        _check_id: c.id,
-        _lock_connected: lock === "yes",
-        _lock_note: lock === "no" ? lockNote.trim() : null,
-        _work_orders_reviewed: reviewed,
-        _outcome: outcome,
-        _issue: outcome === "issue" ? issue.trim() : null,
-        _backup_plan: outcome === "issue" ? plan.trim() : null,
+      const {error} = await arrivalRpc.rpc('save_arrival_check_step', {
+        _check_id: c.id, _step: key, _done: value, ...(recheck === undefined ? {} : {_recheck: recheck}),
       });
       if (error) throw new Error(error.message);
-      toast.success(C.saved);
-      await Promise.all([
-        qc.invalidateQueries({ queryKey: ["arrival-check", ticketId] }),
-        qc.invalidateQueries({ queryKey: ["ticket", ticketId] }),
-        qc.invalidateQueries({ queryKey: ["team-queue"] }),
-        qc.invalidateQueries({ queryKey: ["home-my-work"] }),
-      ]);
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Not saved. Try again.");
-    } finally {
-      setSaving(false);
-    }
+      await refresh();
+      if (recheck === true) toast.success('Reminder set. This check stays flagged until the clean is approved.');
+    } catch(e) { toast.error(e instanceof Error ? e.message : 'Not saved. Try again.'); }
+    finally {setPending(null);}
   }
-
-  const choice = (on: boolean) =>
-    `min-h-11 flex-1 rounded-md border px-3 text-sm font-medium ${on ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground"}`;
-
-  return (
-    <SectionCard title={C.panelTitle} className="mt-2">
-      <div className="space-y-4" data-arrival-check={c.id}>
-        <div className="flex flex-wrap gap-2">
-          {c.is_test && <Badge variant="outline">{C.test}</Badge>}
-          {c.owner_stay && <Badge variant="secondary">{C.ownerStay}</Badge>}
-          {c.late_booking && <Badge variant="outline">{C.lateBooking}</Badge>}
-          {(done || c.result) && <Badge variant={c.result === "on_time" ? "secondary" : "outline"}>{arrivalResultLabel(c)}</Badge>}
-        </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-          <dt className="text-muted-foreground">{C.guestArrives}</dt>
-          <dd className="font-medium">{arrivalTime(c.check_in_at, c.time_zone)}</dd>
-          <dt className="text-muted-foreground">{C.checkBy}</dt>
-          <dd className="font-medium">{arrivalTime(c.deadline_at, c.time_zone)}</dd>
-          <dt className="text-muted-foreground">{c.guest_first_name ?? "Guest"}</dt>
-          <dd>{C.guests(c.guests)} · {C.pets(c.pets)}</dd>
-        </dl>
-        {propertyId && (
-          <Link to="/property/$propertyId" params={{ propertyId }} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
-            {C.homePage}
-          </Link>
-        )}
-
-        {done ? (
-          <div className="space-y-2 text-sm" data-arrival-done>
-            {c.status === "complete" && (
-              <p>{C.done(c.completed_by_name ?? "a teammate", arrivalTime(c.completed_at, c.time_zone))}</p>
-            )}
-            {c.status === "complete" && (
-              <p className="text-muted-foreground">
-                Lock {c.lock_connected ? "connected" : `not connected: ${c.lock_note ?? ""}`}.{" "}
-                {c.outcome === "ready" ? C.ready + "." : `${c.issue_text ?? ""} Backup plan: ${c.backup_plan ?? ""}`}
-              </p>
-            )}
-            {c.issue_ticket_id && (
-              <Button asChild variant="outline" className="min-h-11">
-                <Link to="/tickets/$ticketId" params={{ ticketId: c.issue_ticket_id }}>{C.issueTicket}</Link>
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-5">
-            <fieldset className="space-y-2" disabled={readOnly} data-step="clean">
-              <legend className="text-sm font-semibold">Last clean is closed and approved</legend>
-              {mirror.isLoading ? <p className="text-sm text-muted-foreground">Loading...</p> : clean ? (
-                <>
-                  <p className="text-sm">{clean.order.name || "Clean"} · {clean.order.status ?? "No status"} · {clean.approved ? "Approved" : "Not approved yet"}</p>
-                  <a href={breezewayTaskLink(clean.order.breezeway_task_id, clean.order.report_url)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-primary hover:underline">
-                    Open Breezeway requirements <ExternalLink className="size-3.5" aria-hidden="true" />
-                  </a>
-                  {!cleanDone ? (
-                    <div className="space-y-2">
-                      <p className="text-sm text-muted-foreground">{clean.done ? "The clean is done but not approved yet." : "The clean is not done yet. The last guest may not have checked out."}</p>
-                      <Button variant="outline" className="min-h-11" onClick={() => { const next = !flagged; setRecheck(next); void saveStep("clean", false, next); }}>
-                        {flagged ? "Recheck is on" : "Remind me to recheck"}
-                      </Button>
-                    </div>
-                  ) : null}
-                </>
-              ) : (
-                <label className="flex min-h-11 items-center gap-3 text-sm">
-                  <Checkbox checked={cleanOk} onCheckedChange={(v) => { setCleanOk(v === true); void saveStep("clean", v === true); }} aria-label="No clean on record. Checked." />
-                  No clean on record. Checked.
-                </label>
-              )}
-            </fieldset>
-
-            <fieldset className="space-y-2" disabled={readOnly}>
-              <legend className="text-sm font-semibold">{C.stepLock}</legend>
-              <p className="text-sm text-muted-foreground">{c.lock_brand ? C.lockBrand(c.lock_brand) : C.lockUnknown}</p>
-              <p className="text-sm">{C.lockQuestion}</p>
-              <div className="flex gap-2">
-                <button type="button" className={choice(lock === "yes")} aria-pressed={lock === "yes"} onClick={() => { setLock("yes"); void saveStep("lock", true); }}>{C.lockYes}</button>
-                <button type="button" className={choice(lock === "no")} aria-pressed={lock === "no"} onClick={() => setLock("no")}>{C.lockNo}</button>
-              </div>
-              {lock === "yes" && propertyId ? (
-                <Link to="/property/$propertyId" params={{ propertyId }} search={{ tab: "profile" }} hash="hp-entry" className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">View lock</Link>
-              ) : null}
-              {lock === "no" && (
-                <div className="space-y-1">
-                  <Label htmlFor="arrival-lock-note">{C.lockNote}</Label>
-                  <Textarea id="arrival-lock-note" value={lockNote} onChange={(e) => setLockNote(e.target.value)} rows={2} />
-                </div>
-              )}
-            </fieldset>
-
-            <fieldset className="space-y-2" disabled={readOnly}>
-              <legend className="text-sm font-semibold">{C.stepWorkOrders}</legend>
-              {maint.shown.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{C.noWorkOrders}</p>
-              ) : (
-                <ul className="space-y-1">
-                  {maint.shown.map((w) => (
-                    <li key={w.breezeway_task_id} className="flex flex-wrap items-center justify-between gap-2">
-                      <a href={breezewayTaskLink(w.breezeway_task_id, w.report_url)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-primary hover:underline">
-                        {w.name || "Work order"}{w.status ? ` · ${w.status}` : ""}
-                        <ExternalLink className="size-3.5" aria-hidden="true" />
-                      </a>
-                      <Button size="sm" variant="outline" className="min-h-11" onClick={() => void guestInformed(w)}>Guest informed</Button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {maint.leftOut ? <p className="text-xs text-muted-foreground">{maint.leftOut}</p> : null}
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <Checkbox checked={reviewed} onCheckedChange={(v) => { setReviewed(v === true); void saveStep("work_orders", v === true); }} aria-label={C.reviewed} />
-                {C.reviewed}
-              </label>
-            </fieldset>
-
-            <fieldset className="space-y-2" disabled={readOnly} data-step="details">
-              <legend className="text-sm font-semibold">Check-in details sent to guest</legend>
-              {guidebook.data ? (
-                <div className="flex flex-wrap items-center gap-2">
-                  <a className="break-all text-sm text-primary underline" href={guidebook.data} target="_blank" rel="noreferrer">{guidebook.data}</a>
-                  <Button type="button" variant="outline" className="min-h-11" onClick={() => { void navigator.clipboard.writeText(guidebook.data!).then(() => toast.success("Link copied."), () => toast.error("Not copied. Try again.")); }}>Copy link</Button>
-                </div>
-              ) : null}
-              <label className="flex min-h-11 items-center gap-3 text-sm">
-                <Checkbox checked={detailsSent} onCheckedChange={(v) => { setDetailsSent(v === true); void saveStep("details", v === true); }} aria-label="Check-in details sent" />
-                Check-in details sent
-              </label>
-            </fieldset>
-
-            <fieldset className="space-y-2" disabled={readOnly}>
-              <legend className="text-sm font-semibold">{C.stepOutcome}</legend>
-              <div className="flex gap-2">
-                <button type="button" className={choice(outcome === "ready")} aria-pressed={outcome === "ready"} onClick={() => { setOutcome("ready"); void saveStep("home", true); }}>{C.ready}</button>
-                <button type="button" className={choice(outcome === "issue")} aria-pressed={outcome === "issue"} onClick={() => setOutcome("issue")}>{C.issue}</button>
-              </div>
-              {outcome === "issue" && (
-                <div className="space-y-3">
-                  <div className="space-y-1">
-                    <Label htmlFor="arrival-issue">{C.issueText}</Label>
-                    <Textarea id="arrival-issue" value={issue} onChange={(e) => setIssue(e.target.value)} rows={2} />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="arrival-plan">{C.backupPlan}</Label>
-                    <Textarea id="arrival-plan" value={plan} onChange={(e) => setPlan(e.target.value)} rows={2} />
-                  </div>
-                </div>
-              )}
-            </fieldset>
-
-            {readOnly ? (
-              <p className="text-sm text-muted-foreground">{C.readOnly}</p>
-            ) : (
-              <Button className="min-h-11 w-full sm:w-auto" disabled={!canSave} onClick={() => void save()} data-arrival-save>
-                {saving ? C.saving : C.save}
-              </Button>
-            )}
-          </div>
-        )}
-      </div>
-    </SectionCard>
+  async function inform(order: MirrorOrder) {
+    if (blocked || !c) return;
+    const body = `Guest informed about ${order.name || 'Work order'}`;
+    setPending(`guest:${order.breezeway_task_id}`);
+    try {
+      const {data, error: authError} = await supabase.auth.getUser();
+      if (authError || !data.user) throw new Error('Please sign in again.');
+      const {error} = await supabase.from('ticket_activity').insert({ticket_id: ticketId, author_id: data.user.id, kind: 'note', event_type: 'arrival_guest_informed', external_id: arrivalGuestInformedKey(ticketId, order.breezeway_task_id), body, internal: true});
+      if (error) throw new Error(error.message);
+      await refresh();
+      toast.success(`Noted on the ticket: guest informed about ${order.name || 'Work order'}`);
+    } catch(e) {toast.error(e instanceof Error ? e.message : 'Not saved. Try again.');}
+    finally {setPending(null);}
+  }
+  async function close() {
+    if (!c || blocked || arrivalProgress(c.steps).done !== 4 || !c.four_steps_enabled) return;
+    setPending('close');
+    try {
+      const {error} = await arrivalRpc.rpc('complete_arrival_check_steps', {_check_id: c.id});
+      if (error) throw new Error(error.message);
+      await refresh();
+      toast.success(`Arrival check closed · ${c.home}`);
+    } catch(e) {toast.error(e instanceof Error ? e.message : 'Not closed. Try again.');}
+    finally {setPending(null);}
+  }
+  const heading = (key: ArrivalStep, title: string, extraDisabled = false) => (
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold">
+      <Checkbox checked={c.steps[key] === true} disabled={blocked || extraDisabled}
+        onCheckedChange={v => void step(key, v === true)} aria-label={title}/>{title}
+      {pending === key && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-label="Saving"/>}
+    </label>
   );
+  return <div data-arrival-check={c.id} className="space-y-4">
+    <div className="divide-y divide-border rounded-lg border border-border bg-card">
+      <section className="p-4 sm:p-5">
+        {heading('clean', '1. Last clean is closed and approved', !cleanReady || mirror.isPending || Boolean(mirror.error))}
+        <div className="ml-7 space-y-2 text-sm">
+          {mirror.isPending ? <p className="text-muted-foreground">Loading clean...</p> : mirror.error ? <p className="text-destructive">Breezeway work could not load. <Button variant="link" onClick={() => void mirror.refetch()}>Try again</Button></p> : clean ? <>
+            <p className={cleanReady ? 'font-medium text-success' : 'font-medium text-warning'}>{clean.order.name || 'Clean'} {clean.approved && <Badge variant="outline" className="ml-2 border-success/30 text-success">Approved</Badge>}</p>
+            {clean.order.finished_at && <p className="text-muted-foreground">Completed {arrivalDateTime(clean.order.finished_at).replace(/^Today/, 'today')}</p>}
+            <a href={breezewayTaskLink(clean.order.breezeway_task_id, clean.order.report_url)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">Open Breezeway requirements <ExternalLink className="size-3.5"/></a>
+            {!cleanReady && <p className="text-warning">{clean.done ? 'Clean done, not approved yet.' : 'Clean not done yet.'}</p>}
+          </> : <p className="text-warning">No cleaning work order on record.</p>}
+          {!cleanReady && !done && (c.recheck_flag ? <Badge variant="outline" className="whitespace-normal border-warning/30 text-warning">Recheck reminder set · stays at top until approved</Badge> : <Button variant="outline" className="min-h-11" disabled={blocked} onClick={() => void step('clean', false, true)}>Remind me to recheck</Button>)}
+          <p className="text-xs text-muted-foreground">Only the most recent cleaning work order shows here.</p>
+        </div>
+      </section>
+      <section className="p-4 sm:p-5">
+        {heading('lock', '2. Smart lock ready')}
+        <div className="ml-7 space-y-2 text-sm">
+          <Badge variant="outline" className={c.lock_connected === true ? 'border-success/30 text-success' : 'border-warning/30 text-warning'}>{c.lock_connected === true ? 'Connected' : c.lock_connected === false ? 'Not connected' : 'Connection not reported'}</Badge>
+          <p className="text-muted-foreground">{c.lock_brand ? `${c.lock_brand}. ` : ''}Battery not visible in Resolve; check the lock app.</p>
+          {propertyId && <Link to="/property/$propertyId" params={{propertyId}} search={{tab: 'profile'}} hash="hp-entry" className="inline-flex min-h-11 items-center text-primary hover:underline">View lock</Link>}
+        </div>
+      </section>
+      <section className="p-4 sm:p-5">
+        {heading('work_orders', '3. Open maintenance work orders reviewed', mirror.isPending || Boolean(mirror.error))}
+        <div className="ml-7 space-y-2 text-sm">
+          <p className="text-muted-foreground">Maintenance only: created in the last 30 days and not Finished in Breezeway. If one won't be done before check-in, confirm with the vendor or tell the guest.</p>
+          {mirror.error ? <p className="text-destructive">Maintenance could not load.</p> : mirror.isPending ? <p className="text-muted-foreground">Loading maintenance...</p> : maintenance.shown.length === 0 ? <p className="text-success">No open maintenance in the last 30 days.</p> : maintenance.shown.map(order => {
+            const informed = c.guest_informed.includes(arrivalGuestInformedKey(ticketId, order.breezeway_task_id));
+            return <div key={order.breezeway_task_id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border p-3">
+              <div><a href={breezewayTaskLink(order.breezeway_task_id, order.report_url)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary hover:underline">{order.name || 'Work order'} <ExternalLink className="size-3.5"/></a>
+                <p className="text-xs text-muted-foreground">created {arrivalDateTime(order.breezeway_created_at)} <span className="text-warning">· {order.status || 'No status'}</span></p></div>
+              {informed ? <Badge variant="outline" className="border-success/30 text-success">Guest informed · noted</Badge> : <Button variant="outline" size="sm" className="min-h-11" disabled={blocked} onClick={() => void inform(order)}>Guest informed</Button>}
+            </div>;
+          })}
+          {maintenance.leftOut && <p className="text-xs text-muted-foreground">{maintenance.leftOut}</p>}
+        </div>
+      </section>
+      <section className="p-4 sm:p-5">
+        {heading('details', '4. Check-in details sent to guest')}
+        <div className="ml-7 space-y-2 text-sm">
+          <p className="font-medium">Guidebook for this stay:</p>
+          {guidebookUrl ? <div className="flex flex-wrap items-center gap-2">
+            <a href={guidebookUrl} target="_blank" rel="noreferrer" className="min-w-0 break-all text-primary hover:underline">{guidebookUrl}</a>
+            <Button variant="outline" className="min-h-11" onClick={() => void navigator.clipboard.writeText(guidebookUrl).then(() => toast.success('Guidebook link for this stay copied'), () => toast.error('Link could not copy.'))}><Copy className="size-4"/>Copy link</Button>
+          </div> : <p className="text-muted-foreground">Guidebook link not set.</p>}
+          <p className="text-xs text-muted-foreground">Pulled from Breezeway per stay. Send it in OwnerRez, then check this step.</p>
+        </div>
+      </section>
+    </div>
+    {done ? <Badge variant="outline" className="border-success/30 text-success">{c.status === 'complete' ? 'Closed' : 'Cancelled'}</Badge> : <>
+      <Button className="min-h-11" disabled={blocked || arrivalProgress(c.steps).done !== 4 || !c.four_steps_enabled} onClick={() => void close()}>{pending === 'close' ? 'Closing...' : 'Close arrival check'}</Button>
+      <p className="text-xs text-muted-foreground">Closes once all four steps are checked.</p>
+    </>}
+  </div>;
 }

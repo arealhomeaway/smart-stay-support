@@ -343,6 +343,9 @@ const OPERATIONS_MENU: MenuGroup[] = [
     label: "My day",
     items: [
       { key: "dashboard", label: "Home", to: "/dashboard" },
+      { key: "routines", label: "Routine Work", to: "/routines", capability: "routines", alsoActive: ["/routines"] },
+      { key: "after-stay-blocks", label: "After-stay blocks", to: "/routines", search: {view: "after-stay-blocks"}, capability: "routines" },
+      { key: "extension-check-ins", label: "Extension check-ins", to: "/routines", search: {view: "extension-check-ins"}, capability: "routines" },
       { key: "team-queue", label: "Team A Queue", to: "/team-queue", search: { team: "a" } },
       { key: "team-b-queue", label: "Team B Queue", to: "/team-queue", search: { team: "b" } },
       // Placeholder: where Direct Bookings opens is decided per person below.
@@ -551,6 +554,9 @@ export function buildTrail(input: {
     trail.push({ label: name, to: `/onboarding/${id}` });
     const tab = typeof search["tab"] === "string" ? ONBOARDING_TABS[search["tab"]] : undefined;
     if (tab) trail.push({ label: tab, to: `/onboarding/${id}`, search: { tab: search["tab"] as string } });
+  } else if (pathname.startsWith("/routines/")) {
+    trail.push({ label: "Routine Work", to: "/routines" });
+    trail.push({ label: input.pageLabel || "Arrival check", to: pathname });
   } else if (pathname.startsWith("/property/")) {
     trail.push({ label: "Properties", to: "/properties" });
     trail.push({ label: name, to: pathname });

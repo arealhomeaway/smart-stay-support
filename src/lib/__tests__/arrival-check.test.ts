@@ -139,12 +139,23 @@ describe("wording", () => {
   });
 });
 
-import { arrivalProgress, isSameDayBooking, lastClean, openMaintenance } from "../arrival-check";
+import { arrivalProgress, arrivalGuestInformedKey, arrivalDateTime, isSameDayBooking, lastClean, openMaintenance } from "../arrival-check";
 describe("arrival check change 3", () => {
+  it("keeps guest-informed confirmation on the exact task and ticket", () => {
+    expect(arrivalGuestInformedKey("ticket-a",501)).toBe("arrival-guest-informed:ticket-a:501");
+    expect(arrivalGuestInformedKey("ticket-a",502)).not.toBe(arrivalGuestInformedKey("ticket-a",501));
+    expect(arrivalGuestInformedKey("ticket-b",501)).not.toBe(arrivalGuestInformedKey("ticket-a",501));
+  });
+  it("labels Today and Tomorrow from Central check-in instants", () => {
+    const now = new Date("2026-12-04T03:00:00Z");
+    expect(arrivalDateTime("2026-12-03T22:00:00Z",now)).toBe("Today 4:00 PM");
+    expect(arrivalDateTime("2026-12-04T21:00:00Z",now)).toBe("Tomorrow 3:00 PM");
+  });
   const o = (x: Record<string, unknown>) => ({ breezeway_task_id: 1, name: null, department: "maintenance", status: "Created", stage: "new", breezeway_created_at: "2026-11-20T00:00:00Z", finished_at: null, scheduled_date: null, report_url: null, ...x });
   const now = new Date("2026-11-25T18:00:00Z");
-  it("progress counts five steps", () => {
-    expect(arrivalProgress({ clean: true, lock: true }).label).toBe("2 of 5 done");
+  it("progress counts only the four saved steps", () => {
+    expect(arrivalProgress({ clean: true, lock: true, home: true }).done).toBe(2);
+    expect(arrivalProgress({ clean: true, lock: true, work_orders: true, details: true, home: true }).done).toBe(4);
   });
   it("same day booking is Central date", () => {
     expect(isSameDayBooking("2026-11-25T15:00:00Z", "2026-11-25")).toBe(true);

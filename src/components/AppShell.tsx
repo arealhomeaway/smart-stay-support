@@ -98,6 +98,7 @@ const ITEM_ICONS: Record<string, typeof Home> = {
   dashboard: Home,
   "team-queue": Users,
   "team-b-queue": Wrench,
+  routines: ClipboardCheck,
   "bookings-leads": UserPlus,
   vendors: HardHat,
   "work-orders": Wrench,
@@ -315,7 +316,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     // Guided tours (Admin, Nov 16): one tour per team, started from the header or Help.
     <GuidedTourProvider disabled={rolesLoading || vendorMode || ownerMode}>
-    <SidebarProvider className={!ownerMode && !vendorMode && !onboardingOnly && (pathname === "/dashboard" || (pathname === "/team-queue" && recordSearch["team"] !== "a")) ? "operations-shell" : undefined}>
+    <SidebarProvider className={!ownerMode && !vendorMode && !onboardingOnly && (pathname === "/dashboard" || pathname.startsWith("/routines") || (pathname === "/team-queue" && recordSearch["team"] !== "a")) ? "operations-shell" : undefined}>
       <CloseMenuOnPageChange />
       <Sidebar collapsible="icon">
         <SidebarHeader>

@@ -203,11 +203,11 @@ export function arrivalTotals(rows: ArrivalRow[]) {
   };
 }
 
-// ---------- Change 3 of 5 (Emily, Nov 25): Team A Routine Work, five steps ----------
-export const ARRIVAL_STEPS = ["clean", "lock", "work_orders", "details", "home"] as const;
+// Four saved arrival steps from the approved Operations rebuild.
+export const ARRIVAL_STEPS = ["clean", "lock", "work_orders", "details"] as const;
 export type ArrivalStep = (typeof ARRIVAL_STEPS)[number];
 
-/** "2 of 5 done" from the saved step map. */
+/** Progress from the four canonical saved answers. */
 export function arrivalProgress(steps: Record<string, unknown> | null | undefined): { done: number; label: string } {
   const done = ARRIVAL_STEPS.filter((s) => steps?.[s] === true).length;
   return { done, label: `${done} of ${ARRIVAL_STEPS.length} done` };
@@ -268,4 +268,27 @@ export function openMaintenance(orders: MirrorOrder[], now = new Date()) {
   if (cleanOrInspection) parts.push(`${cleanOrInspection} cleaning or inspection work order${cleanOrInspection === 1 ? "" : "s"}`);
   if (older) parts.push(`${older} maintenance report${older === 1 ? "" : "s"} older than 30 days`);
   return { shown, leftOut: parts.length ? `Not shown: ${parts.join(", ")}.` : null };
+}
+
+/** Relative check-in and booking labels, always Central time. */
+export function arrivalDateTime(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "Not recorded";
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return "Not recorded";
+  const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const today = day(now);
+  const tomorrow = day(new Date(now.getTime() + 86_400_000));
+  const label = day(date) === today ? "Today" : day(date) === tomorrow ? "Tomorrow" : new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" }).format(date);
+  return `${label} ${arrivalTime(iso)}`;
+}
+
+export function arrivalBookedLine(iso: string | null | undefined, now = new Date()): string {
+  if (!iso) return "Booking time not recorded";
+  const label = arrivalDateTime(iso, now);
+  return label.startsWith("Today") ? `Booked today${label.slice(5)}` : `Booked ${new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" }).format(new Date(iso))}`;
+}
+
+/** Work-order confirmation identity is never inferred from a reused task name. */
+export function arrivalGuestInformedKey(ticketId: string, taskId: number): string {
+  return `arrival-guest-informed:${ticketId}:${taskId}`;
 }

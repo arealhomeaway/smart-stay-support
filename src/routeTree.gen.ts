@@ -110,6 +110,7 @@ import { Route as AuthenticatedPropertyPropertyIdRouteImport } from './routes/_a
 import { Route as AuthenticatedRecoveryIndexRouteImport } from './routes/_authenticated/recovery.index'
 import { Route as AuthenticatedRecoveryManagerRouteImport } from './routes/_authenticated/recovery.manager'
 import { Route as AuthenticatedRecoveryMyRecoveriesRouteImport } from './routes/_authenticated/recovery.my-recoveries'
+import { Route as AuthenticatedRoutinesTicketIdRouteImport } from './routes/_authenticated/routines.$ticketId'
 import { Route as AuthenticatedTicketsIndexRouteImport } from './routes/_authenticated/tickets.index'
 import { Route as AuthenticatedTicketsTicketIdRouteImport } from './routes/_authenticated/tickets.$ticketId'
 import { Route as AuthenticatedTicketsNewRouteImport } from './routes/_authenticated/tickets.new'
@@ -706,6 +707,12 @@ const AuthenticatedRecoveryMyRecoveriesRoute =
     path: '/my-recoveries',
     getParentRoute: () => AuthenticatedRecoveryRoute,
   } as any)
+const AuthenticatedRoutinesTicketIdRoute =
+  AuthenticatedRoutinesTicketIdRouteImport.update({
+    id: '/$ticketId',
+    path: '/$ticketId',
+    getParentRoute: () => AuthenticatedRoutinesRoute,
+  } as any)
 const AuthenticatedTicketsIndexRoute =
   AuthenticatedTicketsIndexRouteImport.update({
     id: '/tickets/',
@@ -918,7 +925,7 @@ export interface FileRoutesByFullPath {
   '/properties': typeof AuthenticatedPropertiesRoute
   '/quarterly': typeof AuthenticatedQuarterlyRoute
   '/recovery': typeof AuthenticatedRecoveryRouteWithChildren
-  '/routines': typeof AuthenticatedRoutinesRoute
+  '/routines': typeof AuthenticatedRoutinesRouteWithChildren
   '/shift-handoffs': typeof AuthenticatedShiftHandoffsRoute
   '/str-dispatch-check': typeof AuthenticatedStrDispatchCheckRoute
   '/str-participation-report': typeof AuthenticatedStrParticipationReportRoute
@@ -959,6 +966,7 @@ export interface FileRoutesByFullPath {
   '/property/$propertyId': typeof AuthenticatedPropertyPropertyIdRoute
   '/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
+  '/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1043,7 +1051,7 @@ export interface FileRoutesByTo {
   '/prepare-handoffs': typeof AuthenticatedPrepareHandoffsRoute
   '/properties': typeof AuthenticatedPropertiesRoute
   '/quarterly': typeof AuthenticatedQuarterlyRoute
-  '/routines': typeof AuthenticatedRoutinesRoute
+  '/routines': typeof AuthenticatedRoutinesRouteWithChildren
   '/shift-handoffs': typeof AuthenticatedShiftHandoffsRoute
   '/str-dispatch-check': typeof AuthenticatedStrDispatchCheckRoute
   '/str-participation-report': typeof AuthenticatedStrParticipationReportRoute
@@ -1082,6 +1090,7 @@ export interface FileRoutesByTo {
   '/property/$propertyId': typeof AuthenticatedPropertyPropertyIdRoute
   '/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
+  '/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1172,7 +1181,7 @@ export interface FileRoutesById {
   '/_authenticated/properties': typeof AuthenticatedPropertiesRoute
   '/_authenticated/quarterly': typeof AuthenticatedQuarterlyRoute
   '/_authenticated/recovery': typeof AuthenticatedRecoveryRouteWithChildren
-  '/_authenticated/routines': typeof AuthenticatedRoutinesRoute
+  '/_authenticated/routines': typeof AuthenticatedRoutinesRouteWithChildren
   '/_authenticated/shift-handoffs': typeof AuthenticatedShiftHandoffsRoute
   '/_authenticated/str-dispatch-check': typeof AuthenticatedStrDispatchCheckRoute
   '/_authenticated/str-participation-report': typeof AuthenticatedStrParticipationReportRoute
@@ -1213,6 +1222,7 @@ export interface FileRoutesById {
   '/_authenticated/property/$propertyId': typeof AuthenticatedPropertyPropertyIdRoute
   '/_authenticated/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/_authenticated/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
+  '/_authenticated/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
   '/_authenticated/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/_authenticated/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/_authenticated/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1344,6 +1354,7 @@ export interface FileRouteTypes {
     | '/property/$propertyId'
     | '/recovery/manager'
     | '/recovery/my-recoveries'
+    | '/routines/$ticketId'
     | '/tickets/$ticketId'
     | '/tickets/new'
     | '/vendor/$ticketId'
@@ -1467,6 +1478,7 @@ export interface FileRouteTypes {
     | '/property/$propertyId'
     | '/recovery/manager'
     | '/recovery/my-recoveries'
+    | '/routines/$ticketId'
     | '/tickets/$ticketId'
     | '/tickets/new'
     | '/vendor/$ticketId'
@@ -1597,6 +1609,7 @@ export interface FileRouteTypes {
     | '/_authenticated/property/$propertyId'
     | '/_authenticated/recovery/manager'
     | '/_authenticated/recovery/my-recoveries'
+    | '/_authenticated/routines/$ticketId'
     | '/_authenticated/tickets/$ticketId'
     | '/_authenticated/tickets/new'
     | '/_authenticated/vendor/$ticketId'
@@ -2365,6 +2378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRecoveryMyRecoveriesRouteImport
       parentRoute: typeof AuthenticatedRecoveryRoute
     }
+    '/_authenticated/routines/$ticketId': {
+      id: '/_authenticated/routines/$ticketId'
+      path: '/$ticketId'
+      fullPath: '/routines/$ticketId'
+      preLoaderRoute: typeof AuthenticatedRoutinesTicketIdRouteImport
+      parentRoute: typeof AuthenticatedRoutinesRoute
+    }
     '/_authenticated/tickets/': {
       id: '/_authenticated/tickets/'
       path: '/tickets'
@@ -2680,6 +2700,19 @@ const AuthenticatedRecoveryRouteWithChildren =
     AuthenticatedRecoveryRouteChildren,
   )
 
+interface AuthenticatedRoutinesRouteChildren {
+  AuthenticatedRoutinesTicketIdRoute: typeof AuthenticatedRoutinesTicketIdRoute
+}
+
+const AuthenticatedRoutinesRouteChildren: AuthenticatedRoutinesRouteChildren = {
+  AuthenticatedRoutinesTicketIdRoute: AuthenticatedRoutinesTicketIdRoute,
+}
+
+const AuthenticatedRoutinesRouteWithChildren =
+  AuthenticatedRoutinesRoute._addFileChildren(
+    AuthenticatedRoutinesRouteChildren,
+  )
+
 interface AuthenticatedVendorsRouteChildren {
   AuthenticatedVendorsVendorIdRoute: typeof AuthenticatedVendorsVendorIdRoute
   AuthenticatedVendorsIndexRoute: typeof AuthenticatedVendorsIndexRoute
@@ -2763,7 +2796,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPropertiesRoute: typeof AuthenticatedPropertiesRoute
   AuthenticatedQuarterlyRoute: typeof AuthenticatedQuarterlyRoute
   AuthenticatedRecoveryRoute: typeof AuthenticatedRecoveryRouteWithChildren
-  AuthenticatedRoutinesRoute: typeof AuthenticatedRoutinesRoute
+  AuthenticatedRoutinesRoute: typeof AuthenticatedRoutinesRouteWithChildren
   AuthenticatedShiftHandoffsRoute: typeof AuthenticatedShiftHandoffsRoute
   AuthenticatedStrDispatchCheckRoute: typeof AuthenticatedStrDispatchCheckRoute
   AuthenticatedStrParticipationReportRoute: typeof AuthenticatedStrParticipationReportRoute
@@ -2844,7 +2877,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPropertiesRoute: AuthenticatedPropertiesRoute,
   AuthenticatedQuarterlyRoute: AuthenticatedQuarterlyRoute,
   AuthenticatedRecoveryRoute: AuthenticatedRecoveryRouteWithChildren,
-  AuthenticatedRoutinesRoute: AuthenticatedRoutinesRoute,
+  AuthenticatedRoutinesRoute: AuthenticatedRoutinesRouteWithChildren,
   AuthenticatedShiftHandoffsRoute: AuthenticatedShiftHandoffsRoute,
   AuthenticatedStrDispatchCheckRoute: AuthenticatedStrDispatchCheckRoute,
   AuthenticatedStrParticipationReportRoute:

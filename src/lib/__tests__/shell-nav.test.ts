@@ -2,6 +2,11 @@ import { describe, expect, it } from "bun:test";
 import { buildTrail, departmentFor, parentOf } from "../shell-nav";
 
 describe("shared shell navigation", () => {
+  it("arrival workspace returns to Routine Work without losing the current check", () => {
+    const t = buildTrail({pathname:"/routines/check-id",search:{},pageLabel:"1 Maple St"});
+    expect(parentOf(t)?.to).toBe("/routines");
+    expect(t.at(-1)?.to).toBe("/routines/check-id");
+  });
   it("property tab trail links back to the same property", () => {
     const t = buildTrail({ pathname: "/onboarding/abc", search: { tab: "design" }, propertyName: "3915 W 104th" });
     // Part 3: the More tab is gone; an old Design link reads as Files, where its files live now.

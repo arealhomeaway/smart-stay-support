@@ -1,95 +1,59 @@
-/**
- * Routine Work, Arrival checks (change 3 of 5). Team A takes open checks here; the work itself
- * happens on the check's ticket. Flagged rechecks sit at the top.
- */
-import { Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { SectionCard } from "@/components/ui/page";
-import { useCurrentUserId } from "@/hooks/useTeam";
-import { takeTicketPatch } from "@/lib/automated-sources";
-import { arrivalProgress, arrivalTime, isSameDayBooking } from "@/lib/arrival-check";
+/** One arrival list: four saved answers, sorted by check-in with flagged checks first. */
+import { Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { arrivalProgress, arrivalDateTime, arrivalBookedLine, isSameDayBooking } from '@/lib/arrival-check';
+import { formatPropertyLabel } from '@/lib/property-label';
 
-type Row = {
-  id: string; ticket_id: string; home_label: string; arrival_on: string; check_in_at: string; time_zone: string;
-  ownerrez_booking_id: string; steps?: Record<string, unknown> | null; recheck_flag?: boolean | null; is_test: boolean;
-  tickets: { assigned_to: string | null; current_action_owner: string | null; record_owner: string | null; accountable_owner: string | null } | null;
-};
-type Db = { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
-
-export function ArrivalChecksSection({ demoMode }: { demoMode: boolean }) {
-  const userId = useCurrentUserId();
-  const qc = useQueryClient();
-  const q = useQuery({
-    queryKey: ["routine-arrival-checks", demoMode],
-    refetchInterval: 60_000,
+export function useRoutineArrivals(demoMode: boolean, demoReady = true) {
+  return useQuery({
+    queryKey: ['routine-arrival-checks', demoMode], enabled: demoReady, refetchInterval: 60_000,
     queryFn: async () => {
-      const db = supabase as unknown as Db;
-      const { data, error } = await db.from("arrival_checks")
-        .select("*")
-        .eq("status", "open").is("cleared_at", null).order("check_in_at", { ascending: true }).limit(200);
-      if (error) throw error;
-      const base = (data ?? []) as Row[];
-      const tix = new Map<string, Row["tickets"] & { is_demo?: boolean }>();
-      const tids = base.map((r) => r.ticket_id).filter(Boolean);
-      if (tids.length) {
-        const { data: t } = await db.from("tickets").select("id, assigned_to, current_action_owner, record_owner, accountable_owner, is_demo, status").in("id", tids);
-        for (const x of (t ?? []) as Array<{ id: string; is_demo: boolean }>) tix.set(x.id, x as never);
-      }
-      const rows = base.map((r) => ({ ...r, tickets: tix.get(r.ticket_id) ?? null })).filter((r) => r.tickets && Boolean((r.tickets as { is_demo?: boolean }).is_demo) === demoMode);
-      const ids = rows.map((r) => r.ownerrez_booking_id);
-      const booked = new Map<string, string | null>();
-      if (ids.length) {
-        const { data: res } = await db.from("arrival_reservations").select("ownerrez_booking_id, booked_at").in("ownerrez_booking_id", ids);
-        for (const r of (res ?? []) as Array<{ ownerrez_booking_id: string; booked_at: string | null }>) booked.set(String(r.ownerrez_booking_id), r.booked_at);
-      }
-      return rows.map((r) => ({ ...r, booked_at: booked.get(String(r.ownerrez_booking_id)) ?? null }))
-        .sort((a, b) => Number(Boolean(b.recheck_flag)) - Number(Boolean(a.recheck_flag)));
+      const day = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
+      const {data, error} = await supabase.from('arrival_checks')
+        .select('id, ticket_id, home_label, arrival_on, check_in_at, steps, recheck_flag, status, ownerrez_booking_id, property_id')
+        .is('cleared_at', null)
+        .or(`status.eq.open,and(status.eq.complete,arrival_on.gte.${day})`)
+        .order('check_in_at', {ascending: true}).limit(500);
+      if (error) throw new Error(error.message);
+      const ticketIds = (data ?? []).flatMap(r => r.ticket_id ? [r.ticket_id] : []);
+      const ticketResult = ticketIds.length ? await supabase.from('tickets').select('id,is_demo,archived_at').in('id',ticketIds).eq('is_demo',demoMode).is('archived_at',null) : {data: [],error:null};
+      if (ticketResult.error) throw new Error(ticketResult.error.message);
+      const ticketSet = new Set((ticketResult.data ?? []).map(r => r.id));
+      const rows = (data ?? []).filter(r => r.ticket_id && ticketSet.has(r.ticket_id));
+      const ids = rows.map(r => r.ownerrez_booking_id);
+      const bookings = ids.length ? await supabase.from('arrival_reservations').select('ownerrez_booking_id, booked_at').in('ownerrez_booking_id', ids) : {data: [], error: null};
+      if (bookings.error) throw new Error(bookings.error.message);
+      const byBooking = new Map((bookings.data ?? []).map(r => [r.ownerrez_booking_id, r.booked_at]));
+      const homeIds = [...new Set(rows.flatMap(r => r.property_id ? [r.property_id] : []))];
+      const homes = homeIds.length ? await supabase.from('properties').select('id, name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id').in('id',homeIds) : {data: [], error: null};
+      if (homes.error) throw new Error(homes.error.message);
+      const byHome = new Map((homes.data ?? []).map(r => [r.id,r]));
+      return rows.map(r => ({...r, properties: r.property_id ? byHome.get(r.property_id) : null, booked_at: byBooking.get(r.ownerrez_booking_id) ?? null})).sort((a,b) => Number(Boolean(b.recheck_flag)) - Number(Boolean(a.recheck_flag)));
     },
   });
+}
 
-  async function take(r: Row) {
-    if (!userId || !r.tickets) return;
-    const db = supabase as unknown as Db;
-    const { data, error } = await db.from("tickets").update(takeTicketPatch(r.tickets, userId))
-      .eq("id", r.ticket_id).is("assigned_to", null).is("current_action_owner", null).select("id");
-    if (error || !data?.length) { toast.error("Someone already took it."); return; }
-    toast.success("It is yours.");
-    await qc.invalidateQueries({ queryKey: ["routine-arrival-checks"] });
-  }
-
-  const rows = q.data ?? [];
-  return (
-    <SectionCard title={`Arrival checks · ${rows.length}`}>
-      {rows.length === 0 ? <p className="text-sm text-muted-foreground">No arrival checks open.</p> : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-sm" data-testid="arrival-checks">
-            <thead className="text-left text-xs uppercase text-muted-foreground">
-              <tr><th className="py-2">Property</th><th>Check in</th><th>Booking</th><th>Progress</th><th /></tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => {
-                const owned = Boolean(r.tickets?.assigned_to || r.tickets?.current_action_owner);
-                return (
-                  <tr key={r.id} className="border-t border-border">
-                    <td className="py-2 font-medium">{r.home_label}{r.recheck_flag ? <Badge variant="outline" className="ml-2">Recheck</Badge> : null}</td>
-                    <td>{arrivalTime(r.check_in_at, r.time_zone)}</td>
-                    <td>{isSameDayBooking(r.booked_at, r.arrival_on) ? <Badge variant="secondary">Same-day</Badge> : "Booked ahead"}</td>
-                    <td>{arrivalProgress(r.steps).label}</td>
-                    <td className="space-x-2 whitespace-nowrap text-right">
-                      {!owned ? <Button size="sm" variant="outline" className="min-h-11" onClick={() => void take(r)}>Take it</Button> : null}
-                      <Button asChild size="sm" className="min-h-11"><Link to="/tickets/$ticketId" params={{ ticketId: r.ticket_id }}>Open</Link></Button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </SectionCard>
-  );
+export function ArrivalChecksSection({demoMode, demoReady = true}: {demoMode: boolean; demoReady?: boolean}) {
+  const q = useRoutineArrivals(demoMode, demoReady);
+  return <section className="rounded-lg border border-border bg-card" aria-labelledby="arrival-list-title">
+    <div className="space-y-1 border-b border-border p-4 sm:p-5">
+      <h2 id="arrival-list-title" className="text-base font-semibold">Arrival checks</h2>
+      <p className="max-w-3xl text-sm text-muted-foreground">One per check-in, next-day and same-day bookings alike. New bookings appear within 15 minutes of the OwnerRez sync. Due before check-in.</p>
+    </div>
+    {q.isPending ? <p className="p-5 text-sm text-muted-foreground">Loading arrival checks...</p> : q.error ? <div role="alert" className="p-5 text-sm text-destructive">Arrival checks could not load. <Button variant="link" onClick={() => void q.refetch()}>Try again</Button></div> : !q.data?.length ? <p className="p-5 text-sm text-muted-foreground">No arrival checks open.</p> : <div className="overflow-x-auto">
+      <table className="w-full min-w-[680px] text-left text-sm" data-testid="arrival-checks">
+        <thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-5 py-3 font-medium">Property</th><th className="px-4 py-3 font-medium">Check-in</th><th className="px-4 py-3 font-medium">Booking</th><th className="px-4 py-3 font-medium">Progress</th><th className="px-5 py-3"><span className="sr-only">Open</span></th></tr></thead>
+        <tbody>{q.data.map(r => <tr key={r.id} className="border-t border-border">
+          <td className="px-5 py-3 font-semibold">{r.properties?.address_line1 ? formatPropertyLabel(r.properties).primary : r.home_label}</td>
+          <td className="whitespace-nowrap px-4 py-3">{arrivalDateTime(r.check_in_at)}</td>
+          <td className="px-4 py-3"><div className="flex flex-wrap items-center gap-2">{isSameDayBooking(r.booked_at,r.arrival_on) && <Badge variant="outline" className="border-warning/30 text-warning">Same-day</Badge>}<span className="whitespace-nowrap text-xs text-muted-foreground">{arrivalBookedLine(r.booked_at)}</span></div></td>
+          <td className="px-4 py-3"><Badge variant="outline" className={r.status === 'complete' ? 'border-success/30 text-success' : r.recheck_flag ? 'border-warning/30 text-warning' : 'text-muted-foreground'}>{r.status === 'complete' ? 'Closed' : `${r.recheck_flag ? 'Recheck · ' : ''}${arrivalProgress(r.steps as Record<string, unknown>).label}`}</Badge></td>
+          <td className="px-5 py-3 text-right">{r.ticket_id && <Button asChild variant="outline" size="sm" className="min-h-11"><Link to="/routines/$ticketId" params={{ticketId: r.ticket_id}}>Open</Link></Button>}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>}
+  </section>;
 }

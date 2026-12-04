@@ -1,4 +1,4 @@
-# Operations rebuild, first implementation pass
+# Operations rebuild, Home/Team B and Routine Work passes
 
 ## Checked
 
@@ -49,9 +49,9 @@ Partly means not done. No item implies a live workflow change or publication.
 | 2 | Shift-end banner | Not built | Existing behavior retained |
 | 3 | Grouped menu and badges | Partly | Team A/B separate entry points only |
 | 4 | Every portal page guide and report | Not built | Read-only inventory researched; no guide implementation |
-| 5 | Routine Work four cards | Not built | Existing page retained |
-| 6 | Arrival list | Not built | Existing page retained |
-| 7 | Four-step arrival check | Not built | Live reader lacks saved steps; requires staged canonical change |
+| 5 | Routine Work four cards | Partly | Replacement four-card screen; arrivals selected, touchbase/survey open unchanged panel; Guest reviews still opens the old panel |
+| 6 | Arrival list | Partly | Four-step chips, Central dates, Same-day and closed check-in-day retention; Admin 80 real rows verified. Coordinator all-open visibility/booking read projection still pending |
+| 7 | Four-step arrival check | Partly | Four saved boxes/shared page and drawer; canonical close/history/recheck release staged and tested, not applied. Playbook and per-stay guidebook/lock facts missing |
 | 8 | Guest review two-step workflow | Not built | Existing workflow retained |
 | 9 | Linked review ticket creation | Not built | Existing workflow retained |
 | 10 | New email leads | Not built | Existing workflow retained |
@@ -72,7 +72,7 @@ Partly means not done. No item implies a live workflow change or publication.
 | 25 | Immediate one-tap shift handoff | Not built | Existing acceptance path retained |
 | 26 | Claims list | Not built | Existing workflow retained |
 | 27 | Oversight replacement | Not built | Existing page retained |
-| 28 | Accurate bulk on-time arrival closure | Not built | Requires canonical staged change |
+| 28 | Accurate bulk on-time arrival closure | Not built | Retained unchanged accurate late/missed capture; retrospective on-time correction needs explicit treatment, not relabeling |
 | 29 | Onboarding diagnostic | Not built | Existing page retained |
 | 30 | All open tickets and bulk actions | Not built | Existing page retained |
 | 31 | Team & coverage | Not built | Existing page retained |
@@ -85,4 +85,45 @@ Partly means not done. No item implies a live workflow change or publication.
 
 ## Remaining work
 
-Continue the remaining spec pages and shared frame. Stage all canonical database behavior changes with captured live definitions, exact ACL-preserving undo, preflight, isolated practice and checksums. Then verify real save/readback flows in authorized test records, the whole suite and every named desktop/phone page. No database approval package is ready from this pass; no publishing.
+Continue the remaining spec pages and shared frame. Stage all canonical database behavior changes with captured live definitions, exact ACL-preserving undo, preflight, isolated practice and checksums. Then verify real save/readback flows in authorized test records, the whole suite and every named desktop/phone page. `operations-arrival-four-steps` is staged with exact undo and 12 isolated checks, not applied. Coordinator list/read projection and missing per-stay facts remain separate work. No publishing.
+
+## Routine Work continuation checked
+
+Code, live function definitions/ACLs and arrival SELECT policies, and signed-in Admin preview were checked. Published version was not checked or changed. Desktop and 390 px phone show 80 real arrival rows, four boxes, working Back to Routine Work and the unchanged guest touchbase overlay. Close stays disabled until the staged marker is installed. No live checkbox, note, claim, close or external send was performed. Loaded-clean/maintenance screens were checked; no page errors or document overflow.
+
+61 focused tests pass. Twelve isolated tests practice the exact live function substitutions, four required answers, changed-answer history, real result timing, wrong-owner/anonymous refusal, latest-clean reminder release and exact definition/ACL undo retaining answers/history. The platform's latest check is build OK. Full-suite result is recorded below when finished.
+
+### Existing files modified in this continuation
+
+| File | Before | Now |
+| --- | --- | --- |
+| src/routes/_authenticated/routines.tsx | Stacked arrivals, blocks, extension, late/today/upcoming/history and maintenance sections | Four-card Team A page, selected arrival list, nested arrival page outlet. Existing extra routines retained at shell-linked search views |
+| src/components/routines/ArrivalChecksSection.tsx | Five-step progress, Take/Open full ticket | Four-step chips, booking/check-in context, dedicated Open; independent property/ticket lookups without nonexistent joins |
+| src/components/tickets/ArrivalCheckPanel.tsx | Local checkbox state, five sections and silent save failures | Four shared stored answers, visible failed saves, history-aware Guest informed, readiness-gated canonical close |
+| src/lib/arrival-check.ts | Five-step progress | Four canonical step keys; Central relative check-in and booking labels |
+| src/lib/__tests__/arrival-check.test.ts | Five-step rule assertion | Approved four-step rule, asserting legacy home never adds a fifth answer |
+| src/lib/__tests__/shell-nav.test.ts | Existing department trails | Adds arrival-to-Routine Work return context check |
+| src/lib/shell-nav.ts | Team A/B entries, no arrival page breadcrumb | Routine Work entry and shared arrival return trail; retained After-stay blocks and Extension check-ins links |
+| src/components/AppShell.tsx | Mockup tokens on Home/Team B | Same tokens on Routine Work and arrival pages, routine icon |
+| src/components/tickets/AGENTS.md | Existing checklist rules | Shared arrival read/closure rule added; root guide unchanged |
+| roadmap.md | Arrival implementation outstanding | Four-step page/list milestone and staged approval blocker recorded |
+| docs/operations-rebuild-status.md | First-pass report | This continuation, modified-file list and updated spec rows |
+
+New source: `arrival-workspace.ts`, `routines.$ticketId.tsx`, `arrival-four-steps-sql.test.ts`, its isolated fixture, and the staged `operations-arrival-four-steps` package. Generated route tree updated automatically.
+
+### Explicit deviations and unfinished items
+
+- The two retained extra routine links are not in the mockup menu; retained to keep the approved After-stay blocks and Extension check-ins reachable, without stacking their old sections on the new page. Final menu arrangement remains Partly.
+- Guest reviews is still the existing panel, not the two-step replacement. Guest touchbase and Guest surveys are unchanged as requested.
+- The arrival Playbook link is not delivered. No live code/battery value or per-stay guidebook was found in checked arrival records; unknown connection is reported, never fabricated. The home's existing Guidebook link is the fallback.
+- Coordinator SELECT access remains the existing own/completed-check rule and reservation SELECT is Admin-only; no silent policy widening. The Admin rendering check is not a coordinator visibility verification.
+- Closure, new history, and automatic reminder clearing require the staged package's exact approval. Until then the preview cannot close via the new four-step action.
+- Old arrival dates remain real open work; not silently hidden or closed.
+
+Retained After-stay blocks and Extension check-ins shell links and Guest reviews overlay were opened in the signed-in preview. Final live function fingerprints match the captured preflight; the new closer remains absent. No live rule applied.
+
+## Full-suite result, this continuation
+
+Full run finished: **5,204 passed, 5 skipped, 11 failed**, 561 files, 418 seconds. This run began before the final two additional arrival tests and navigation refinement. No tests were weakened. Failures: receipt/history timing (1), older Routine Work button assertion (1), older role-menu expectations (3), Admin menu expectations (2), older grouped-menu expectations (2), protected automation switch Admin expectation (1), priority-code source scan (1). The older menu/button expectations conflict with the approved replacement; unrelated prior failures were not silently changed. Full-suite acceptance remains **Not built**, not a clean regression claim. Final focused run: **61 passed, 0 failed**. Latest platform preview check: **build OK**.
+
+Remaining rebuild pages, coordinator-wide arrival access, exact Playbook/per-stay facts, live save/readback verification and full-suite reconciliation are still open. Staged arrival apply waits for `Approved: apply operations-arrival-four-steps`; nothing published.
