@@ -343,7 +343,8 @@ const OPERATIONS_MENU: MenuGroup[] = [
     label: "My day",
     items: [
       { key: "dashboard", label: "Home", to: "/dashboard" },
-      { key: "team-queue", label: "Team Queue", to: "/team-queue" },
+      { key: "team-queue", label: "Team A Queue", to: "/team-queue", search: { team: "a" } },
+      { key: "team-b-queue", label: "Team B Queue", to: "/team-queue", search: { team: "b" } },
       // Placeholder: where Direct Bookings opens is decided per person below.
       { key: "bookings-leads", label: "Direct Bookings", to: "/direct-bookings", alsoActive: DIRECT_BOOKINGS_MENU_PATHS },
       // Vendors is not in the left menu (register M1, Nov 9): the page opens

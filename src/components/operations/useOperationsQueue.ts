@@ -1,0 +1,36 @@
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useDemo } from '@/components/DemoProvider';
+import { useHomeTeams } from '@/hooks/useHomeTeam';
+import { useTeamBReviews } from './TeamBReviewRows';
+import { formatPropertyLabel } from '@/lib/property-label';
+import { liveOperationsTicket, operationsTicketTeam, operationsTicketRow, operationsReviewRow, type OperationsTicket } from '@/lib/operations-queue';
+
+export function useOperationsQueue() {
+  const { demoMode, demoReady } = useDemo();
+  const { homeTeamOf } = useHomeTeams();
+  const tickets = useQuery({ queryKey: ['operations-queue-tickets', demoMode], enabled: demoReady, refetchInterval: 60_000,
+    queryFn: async () => {
+      const rows: OperationsTicket[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const r = await supabase.from('tickets')
+          .select('*, properties(name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id, lifecycle_status), work_types(name, functional_role_code)')
+          .eq('is_demo', demoMode).is('archived_at', null).order('id').range(offset, offset + 499);
+        if (r.error) throw r.error;
+        rows.push(...r.data as unknown as OperationsTicket[]);
+        if (r.data.length < 500) break;
+      }
+      return rows.filter(liveOperationsTicket);
+    } });
+  const reviews = useTeamBReviews(demoMode, demoReady);
+  const rows = (tickets.data ?? []).filter(t => operationsTicketTeam(t, homeTeamOf(t.current_action_owner ?? t.assigned_to ?? t.record_owner ?? t.accountable_owner ?? null)) === 'property_operations')
+    .map(t => operationsTicketRow(t, formatPropertyLabel(t.properties).primary));
+  // A review linked to a ticket is represented by that ticket, never counted twice.
+  const reviewRows = (reviews.data?.items ?? []).filter(r => {
+    if (r.source === 'routine') return !reviews.data?.routines.get(r.id)?.ticket_id;
+    return !(tickets.data ?? []).some(t => 'departure_review_id' in t && t['departure_review_id'] === r.id);
+  }).map(operationsReviewRow);
+  return { rows: [...rows, ...reviewRows], allTickets: tickets.data ?? [], routines: reviews.data?.routines,
+    loading: tickets.isLoading || reviews.isLoading || !demoReady, error: tickets.error ?? reviews.error,
+    refetch: () => Promise.all([tickets.refetch(), reviews.refetch()]) };
+}

@@ -169,3 +169,13 @@ BN9 Weekly scorecard and report: one database; the Supervisor presses Submit and
 BN10 Arrival check queue: the spec in docs/specs/arrival-check.md. Status: switch `arrival_checks` is ON since Nov 16, 2026 6:09 AM Central (read live from feature_flags Nov 25).
 BN11 Bonus values and scoring rules come from the Notion Operations Bonus Guides as of Nov 10 and are saved in docs/specs/bonus-guide-values.md; this replaces any number in BN2 to BN4 that differs (Emily, Nov 10).
 BN12 No pay dates (Emily, Nov 10; Build 18): no screen, Verify page, Bonus payouts card or CSV shows a Pays on date or any computed pay date, and no text promises when anyone is paid; amounts, bars and tiers stay. This replaces the Pays on wording in BN1, BN5, BN11 and docs/specs/bonus-guide-values.md.
+
+## Operations rebuild authority, Dec 4, 2026 (Emily)
+The Nov 30 Resolve Operations Page Spec and its uploaded HTML mockup govern this rebuild. These corrections replace only the named behavior below; all unnamed rules stay unchanged. Database changes remain staged, requiring the exact approval phrase before application. Nothing is published or sent to Breezeway without separate authorization.
+- T1/T3/T4: simplify staff Home as well: compact greeting, My work, Take one and Hand off with clear property context; remove the large photo. This expressly supersedes the PDF instruction to preserve Home.
+- T6: shift handoff from the Operations Handoffs page transfers immediately to the next scheduled person, with an automatic note, optional note and Hand off all. Department/home acceptance is unchanged.
+- T15/T18: new Team B tickets, including bridge tickets, stay Unclaimed. Manually created tickets belong to their creator. Preserve existing owners and Team A rules not expressly changed by the spec.
+- C4: the Operations Send Breezeway Work Order action creates a real Breezeway order with the chosen eligible vendor, template and appointment; existing outbound gates and separate verification-send approval remain. Internal Resolve work orders stay off.
+- C6/T14: Team B Queue includes cleaning, inspection and lawn reviews as specified, reusing canonical review records; preserve history and no duplicate reviews.
+- BN10/arrival-check spec: four saved arrival steps replace the old checklist. Creation timing, locked due dates, alerts and accurate scorecard capture stay unchanged.
+- Operations ticket areas must be clearly organized, with important home, work, responsibility and history information easy to find.

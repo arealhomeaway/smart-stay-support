@@ -2,8 +2,8 @@
 
 ## Operations workflow rebuild (Emily, Dec 4)
 - [x] Read the complete uploaded Operations spec, render the mockup, inspect current Home/Queue code and live ownership/routing records, and reproduce the 102 versus 455 counts in signed-in preview.
-- [ ] Resolve spec conflicts with T6 (handoff acceptance), T15/T18 (assignment), C4 (Breezeway creation), C6/T14 (review sources), and BN10/arrival-check spec (checklist); clarify Home, which the uploaded spec explicitly preserves.
-- [ ] Replace the named Operations pages and shared frame in spec order; retain canonical records/actions and Team A access, not parallel workflows.
+- [x] Emily approved the uploaded spec over T6/T15/T18/C4/C6/T14/BN10 and approved simplifying Home (Dec 4). Live changes and verification sends remain approval-only.
+- [ ] Replace remaining named Operations pages and shared frame in spec order; retain canonical records/actions and Team A access, not parallel workflows. Home compact header and Team B single-table first pass completed; remaining scope listed in docs/operations-rebuild-status.md.
 - [ ] Stage required database changes with preflight, exact undo, isolated practice and checksums; no application or external sends without explicit approval.
 - [ ] Verify all 36 spec items, all-portal page guides, desktop/phone flows, regression suite and preview checks; provide element-by-element report. No publishing.
 

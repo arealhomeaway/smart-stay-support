@@ -87,7 +87,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 function greeting() {
-  const h = new Date().getHours();
+  const h = Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   if (h < 12) return "Good morning";
   if (h < 17) return "Good afternoon";
   return "Good evening";
@@ -109,7 +109,7 @@ type Row = HomeTicket & {
 const PROPERTY_FIELDS = "name, nickname, primary_photo_url, address_line1, unit, city, state, postal_code, ownerrez_property_id, time_zone, lifecycle_status";
 
 function Dashboard() {
-  const { demoMode } = useDemo();
+  const { demoMode, demoReady } = useDemo();
   const role = useRole();
   const userId = role.userId ?? null;
   const { homeTeamOf } = useHomeTeams();
@@ -119,9 +119,10 @@ function Dashboard() {
   // Work this person owns or has been handed, open and recently finished.
   const mine = useQuery({
     queryKey: ["home-my-work", demoMode, userId],
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && demoReady,
     queryFn: async () => {
-      const id = userId!;
+      const id = userId;
+      if (!id) return [];
       const { data, error } = await supabase
         .from("tickets")
         .select(`*, properties(${PROPERTY_FIELDS}), work_types(name), handoff_carryovers(ticket_id)`)
@@ -153,7 +154,7 @@ function Dashboard() {
         .is("assigned_to", null)
         .is("current_action_owner", null)
         .is("record_owner", null)
-        .is("accountable_owner, handoff_carryovers(ticket_id), properties(lifecycle_status)", null)
+        .is("accountable_owner", null)
         .limit(1000);
       if (error) throw error;
       return (data ?? []) as unknown as HomeTicket[];
@@ -202,18 +203,21 @@ function Dashboard() {
     openForOrigin.map((t) => ({ id: t.id, label: t.title, sub: formatPropertyLabel(t.properties).primary })),
   );
 
-  if (!userId || mine.isLoading) return <LoadingPage tiles={0} />;
+  if (!userId || !demoReady || mine.isLoading) return <LoadingPage tiles={0} />;
 
   return (
     <div className="space-y-8">
-      <PageHero
+      {simpleHome ? <header className="space-y-1">
+        <p className="text-sm text-muted-foreground">{new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric" }).format(new Date())}</p>
+        <h1 className="text-3xl font-bold">{greeting()}{firstName ? `, ${firstName}` : ""}.</h1>
+      </header> : <PageHero
         image={bannerHome?.photo ?? (bannerHomes.isLoading ? undefined : heroImage)}
         imageCaption={bannerHome ? bannerCaption(bannerHome) : undefined}
         onImageError={bannerHome ? () => setBannerFailed(true) : undefined}
         eyebrow={new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
         title={`${greeting()}${firstName ? `, ${firstName}` : ""}.`}
         description={HOME_COPY.heroLine}
-      />
+      />}
 
       {simpleHome ? <>
         {(role.isSupervisor || role.isOnboardingDirector || role.seats.opsDirector || role.seats.opsSupervisor) && (

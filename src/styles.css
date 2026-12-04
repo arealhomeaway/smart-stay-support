@@ -19,6 +19,27 @@
  */
 
 @theme inline {
+  --color-ops-background: var(--ops-background);
+  --color-ops-ink: var(--ops-ink);
+  --color-ops-muted: var(--ops-muted);
+  --color-ops-border: var(--ops-border);
+  --color-ops-primary: var(--ops-primary);
+  --color-ops-primary-foreground: var(--ops-primary-foreground);
+  --color-ops-primary-hover: var(--ops-primary-hover);
+  --color-ops-info: var(--ops-info);
+  --color-ops-info-foreground: var(--ops-info-foreground);
+  --color-ops-neutral: var(--ops-neutral);
+  --color-ops-neutral-foreground: var(--ops-neutral-foreground);
+  --color-ops-source: var(--ops-source);
+  --color-ops-source-foreground: var(--ops-source-foreground);
+  --color-ops-manual: var(--ops-manual);
+  --color-ops-manual-foreground: var(--ops-manual-foreground);
+  --color-ops-warning: var(--ops-warning);
+  --color-ops-warning-foreground: var(--ops-warning-foreground);
+  --color-ops-urgent: var(--ops-urgent);
+  --color-ops-urgent-foreground: var(--ops-urgent-foreground);
+  --color-ops-selected: var(--ops-selected);
+  --color-ops-table-header: var(--ops-table-header);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -699,4 +720,58 @@
 /* Onboarding Home: the striped photo placeholder for a home not under contract yet. */
 @utility stripe-placeholder {
   background-image: repeating-linear-gradient(135deg, var(--muted) 0 6px, var(--sunken) 6px 12px);
+}
+
+/* Approved Operations mockup tokens, scoped away from other portals. */
+:root {
+  --ops-background: oklch(0.975942 0.002867 264.542);
+  --ops-ink: oklch(0.239318 0.025646 251.286);
+  --ops-muted: oklch(0.490312 0.027642 250.333);
+  --ops-border: oklch(0.910704 0.009798 252.816);
+  --ops-primary: oklch(0.501605 0.164129 258.980);
+  --ops-primary-foreground: oklch(1.000000 0.000000 89.876);
+  --ops-primary-hover: oklch(0.420158 0.133260 258.480);
+  --ops-info: oklch(0.924781 0.025981 259.045);
+  --ops-info-foreground: oklch(0.377691 0.120211 258.442);
+  --ops-neutral: oklch(0.941943 0.006281 255.476);
+  --ops-neutral-foreground: oklch(0.390030 0.027854 254.589);
+  --ops-source: oklch(0.945469 0.018228 161.110);
+  --ops-source-foreground: oklch(0.430038 0.089723 155.686);
+  --ops-manual: oklch(0.945823 0.019330 80.118);
+  --ops-manual-foreground: oklch(0.435960 0.077266 73.058);
+  --ops-warning: oklch(0.971734 0.023076 75.863);
+  --ops-warning-foreground: oklch(0.424775 0.106169 51.958);
+  --ops-urgent: oklch(0.555314 0.145364 48.891);
+  --ops-urgent-foreground: oklch(1.000000 0.000000 89.876);
+  --ops-selected: oklch(0.940439 0.021259 259.191);
+  --ops-table-header: oklch(0.987609 0.001705 247.839);
+}
+.operations-shell {
+  --background: var(--ops-background);
+  --foreground: var(--ops-ink);
+  --card: var(--ops-primary-foreground);
+  --card-foreground: var(--ops-ink);
+  --primary: var(--ops-primary);
+  --primary-foreground: var(--ops-primary-foreground);
+  --ring: var(--ops-primary);
+  --muted-foreground: var(--ops-muted);
+  --border: var(--ops-border);
+  --input: var(--ops-border);
+  --sidebar: var(--ops-primary-foreground);
+  --sidebar-primary: var(--ops-selected);
+  --sidebar-primary-foreground: var(--ops-info-foreground);
+  --sidebar-foreground: var(--ops-ink);
+  --sidebar-border: var(--ops-border);
+  background: var(--ops-background);
+}
+.operations-shell .work-canvas, .operations-shell .warm-canvas { background: var(--ops-background); }
+.operations-shell [data-testid="team-b-table"] > [role="region"] > div > div:first-child { background: var(--ops-table-header); font-size: 12px; text-transform: none; letter-spacing: 0; }
+.dark .operations-shell {
+  --background: var(--sunken);
+  --foreground: var(--primary-foreground);
+  --card: var(--elevated);
+  --card-foreground: var(--primary-foreground);
+  --sidebar: var(--sunken);
+  --sidebar-foreground: var(--primary-foreground);
+  --muted-foreground: var(--cool-grey);
 }

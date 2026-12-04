@@ -164,6 +164,10 @@ export type ReviewSourceRow =
 
 export type TeamBReviewItem = {
   source: "departure" | "routine";
+  property_id?: string | null;
+  created_at?: string | null;
+  owner?: string | null;
+  due_at?: string | null;
   id: string;
   tab: TeamBTab;
   title: string;

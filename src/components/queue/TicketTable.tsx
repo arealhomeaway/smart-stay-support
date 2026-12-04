@@ -38,6 +38,7 @@ export function TicketTable<T>({
   onToggle,
   label,
   testId,
+  flat = false,
 }: {
   columns: TicketTableColumn<T>[];
   groups: TicketTableGroup<T>[];
@@ -52,6 +53,8 @@ export function TicketTable<T>({
   onToggle?: (key: string, next: boolean) => void;
   label: string;
   testId?: string;
+  /** Ungrouped Operations spec table: no extra collapse/header row. */
+  flat?: boolean;
 }) {
   const [local, setLocal] = useState<Record<string, boolean>>({});
   const isOpen = (key: string) => (open ? open[key] ?? true : local[key] ?? true);
@@ -86,7 +89,7 @@ export function TicketTable<T>({
             const expanded = isOpen(g.key);
             return (
               <div key={g.key} className="border-b border-border last:border-b-0">
-                <button
+                {!flat && <button
                   type="button"
                   aria-expanded={expanded}
                   aria-label={`${g.label}, ${expanded ? "hide" : "show"} rows`}
@@ -95,8 +98,8 @@ export function TicketTable<T>({
                 >
                   {expanded ? <ChevronDown className="size-4 shrink-0 text-muted-foreground" aria-hidden /> : <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />}
                   {g.header}
-                </button>
-                {expanded ? (
+                </button>}
+                {(flat || expanded) ? (
                   <div className="divide-y divide-border border-t border-border">
                     {g.rows.map((row) => (
                       <div key={rowKey(row, g.key)} className="flex items-stretch">

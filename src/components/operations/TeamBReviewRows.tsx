@@ -3,6 +3,7 @@
  * maintenance and lawn routine checks shown in their Team B tab with the same Due filters.
  * They stay what they are (not tickets); a click opens the existing review.
  */
+import { isOldBacklog } from "@/lib/ops-simplification";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +13,7 @@ import { inDueFilter, reviewItem, type TeamBDue, type TeamBReviewItem, type Team
 import { DepartureReviewSheet } from "@/components/departure/DepartureReviewQueue";
 import { RoutineDrawer, type RoutineRow } from "@/components/routines/RoutineDrawer";
 
-const ROUTINE_COLS = "*, properties(name, nickname, address_line1, unit, city, state, postal_code)";
+const ROUTINE_COLS = "*, properties(name, nickname, address_line1, unit, city, state, postal_code, lifecycle_status)";
 
 export function useTeamBReviews(demoMode: boolean, enabled: boolean) {
   return useQuery({
@@ -21,7 +22,7 @@ export function useTeamBReviews(demoMode: boolean, enabled: boolean) {
     queryFn: async () => {
       const [dr, rc] = await Promise.all([
         supabase.from("departure_reviews")
-          .select("id, status, clean_name, clean_completed_at, stay_departure, properties(name, nickname, address_line1, unit, city, state, postal_code)")
+          .select("id, property_id, status, clean_name, clean_completed_at, stay_departure, created_at, properties(name, nickname, address_line1, unit, city, state, postal_code, lifecycle_status)")
           .eq("team", "property_operations").eq("is_demo", demoMode).order("clean_completed_at", { ascending: false }).limit(500),
         supabase.from("routine_controls").select(ROUTINE_COLS)
           .eq("kind", "maintenance_review").eq("is_demo", demoMode).order("due_at", { ascending: true }).limit(1000),
@@ -31,14 +32,16 @@ export function useTeamBReviews(demoMode: boolean, enabled: boolean) {
       const label = (p: unknown): string => (p ? formatPropertyLabel(p as never).primary : "");
       const items: TeamBReviewItem[] = [];
       for (const r of dr.data ?? []) {
+        if (r.properties?.lifecycle_status === "onboarding" || isOldBacklog(r)) continue;
         const it = reviewItem({ source: "departure", id: r.id, status: r.status, clean_completed_at: r.clean_completed_at, stay_departure: r.stay_departure, title: r.clean_name ? `Cleaning review: ${r.clean_name}` : null, property: label(r.properties) });
-        if (it) items.push(it);
+        if (it) items.push({ ...it, property_id: r.property_id, created_at: r.created_at });
       }
       const routines = new Map<string, RoutineRow>();
       for (const r of rc.data ?? []) {
+        if (r.properties?.lifecycle_status === "onboarding" || isOldBacklog(r)) continue;
         routines.set(r.id, r as unknown as RoutineRow);
         const it = reviewItem({ source: "routine", id: r.id, status: r.status, due_at: r.due_at, ...("due_on" in r ? { due_on: (r as { due_on: string | null }).due_on } : {}), title: r.title, property: label(r.properties) });
-        if (it) items.push(it);
+        if (it) items.push({ ...it, property_id: r.property_id, created_at: r.created_at, owner: r.assigned_to, due_at: r.due_at });
       }
       return { items, routines };
     },

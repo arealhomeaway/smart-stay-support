@@ -100,10 +100,10 @@ export function CoordinatorHome({ rows, userId, team, walkRows, originSearch }: 
   const my: WorkLine[] = [];
   const take: WorkLine[] = [];
   const ticketLine = (t: HomeTicket): WorkLine => {
-    const title = t.title ?? 'Ticket'; const property = formatPropertyLabel(t.properties).primary;
+    const title = t.title || t.description || 'Ticket'; const property = formatPropertyLabel(t.properties).primary;
     const due = t.due_on ?? (t.due_at ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(t.due_at)) : null);
     return { id: `ticket:${t.id}`, title, property, due,
-      content: <Button asChild variant="ghost" className={ROW_CLASS}><Link to="/tickets/$ticketId" params={{ ticketId: t.id }} search={originSearch}><span>{lineContent(title, property, due, Boolean(t.due_locked))}</span></Link></Button> };
+      content: <Button asChild variant="ghost" className={ROW_CLASS}><Link to="/tickets/$ticketId" params={{ ticketId: t.id }} search={originSearch}><span>{lineContent(title, property, due, Boolean(t.due_locked))}{t.work_types?.name && <span className="mt-1 block text-xs text-muted-foreground">{t.work_types.name}</span>}{t.description && t.description !== title && <span className="mt-1 block line-clamp-2 text-sm text-muted-foreground">{t.description}</span>}</span></Link></Button> };
   };
   for (const t of coordinatorTicketWork(rows, userId).filter(t => !isEmailTestTicket(t as never))) my.push(ticketLine(t));
   const rank: Record<string, number> = { p1: 0, p2: 1, p3: 2 };

@@ -1,3 +1,4 @@
+import { TeamBQueue } from "@/components/operations/TeamBQueue";
 import { EmailTestChip } from "@/components/EmailTestChip";
 import { ticketHash } from "@/lib/ticket-number";
 import { ticketDueDay, ticketLate } from "@/lib/ticket-deadline";
@@ -104,12 +105,12 @@ export const Route = createFileRoute("/_authenticated/team-queue")({
       { title: "Team Queue | Resolve Operations" },
       {
         name: "description",
-        content: "Every open ticket the team is carrying, grouped by urgency, status or person. Pick up what needs picking up.",
+        content: "Resolve Operations queues for maintenance, reported issues, cleaning, inspections and lawn care.",
       },
       { property: "og:title", content: "Team Queue | Resolve Operations" },
       {
         property: "og:description",
-        content: "Pick up work waiting for an owner, and see everyone's work across Team A and Team B.",
+        content: "Find live Operations work by team, type and due date, with property context and updates.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -122,7 +123,8 @@ export const Route = createFileRoute("/_authenticated/team-queue")({
 type Db = { from: (t: string) => any };
 
 function TeamQueuePage() {
-  return <TeamQueueBoard />;
+  const search = Route.useSearch();
+  return search.team === "a" ? <TeamQueueBoard /> : <TeamBQueue />;
 }
 
 /**
