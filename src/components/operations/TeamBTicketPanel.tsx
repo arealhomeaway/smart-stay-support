@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { TablePill } from '@/components/queue/TicketTable';
 import { TicketDueDate } from '@/components/tickets/TicketDueDate';
+import { BreezewayTaskPanel } from '@/components/BreezewayTaskPanel';
 import { OperationsPriority, OperationsSource } from './TeamBQueue';
 import { formatPropertyLabel } from '@/lib/property-label';
 import { currentOwnerId } from '@/lib/matters';
@@ -36,7 +37,7 @@ const when = (iso: string) => new Intl.DateTimeFormat('en-US', { timeZone:'Ameri
 const day = (iso: string | null | undefined) => iso ? new Intl.DateTimeFormat('en-US', { timeZone:'America/Chicago', month:'short', day:'numeric' }).format(new Date(iso)) : 'Not set';
 
 /** Team B ticket panel (Operations spec, Ticket panel). Canonical writes only. */
-export function TeamBTicketPanel({ ticketId, rollup, onClose, onChanged }: { ticketId: string; rollup?: OperationsQueueRow[] | undefined; onClose: () => void; onChanged: () => void | Promise<unknown> }) {
+export function TeamBTicketPanel({ ticketId, rollup, initialWorkOrderOpen = false, onClose, onChanged }: { ticketId: string; rollup?: OperationsQueueRow[] | undefined; initialWorkOrderOpen?: boolean; onClose: () => void; onChanged: () => void | Promise<unknown> }) {
   const role = useRole();
   const qc = useQueryClient();
   const staff = useStaffDirectory();
@@ -44,20 +45,14 @@ export function TeamBTicketPanel({ ticketId, rollup, onClose, onChanged }: { tic
   const setStatus = useServerFn(setTicketStatusFn);
   const [update, setUpdate] = useState('');
   const [busy, setBusy] = useState(false);
-  const [woOpen, setWoOpen] = useState(false);
-  const [vendor, setVendor] = useState('');
   const key = ['team-b-ticket-panel', ticketId];
   const q = useQuery({ queryKey: key, queryFn: async () => {
     const [t, a] = await Promise.all([
-      supabase.from('tickets').select('*, properties(name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id), work_types(name, functional_role_code)').eq('id', ticketId).maybeSingle(),
+      supabase.from('tickets').select('*, properties(id, name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id), work_types(name, functional_role_code)').eq('id', ticketId).maybeSingle(),
       supabase.from('ticket_activity').select('id, author_id, body, created_at, kind, channel').eq('ticket_id', ticketId).order('created_at', { ascending: false }).limit(200),
     ]);
     if (t.error || !t.data) throw new Error('This ticket could not load.');
     return { ticket: t.data as unknown as PanelTicket, activity: a.data ?? [] };
-  } });
-  const vendors = useQuery({ queryKey: ['team-b-vendors'], enabled: woOpen, staleTime: 300_000, queryFn: async () => {
-    const r = await supabase.from('vendor_orgs').select('id, display_name').order('display_name').limit(1000);
-    if (r.error) throw r.error; return r.data ?? [];
   } });
   const people = new Map((staff.data ?? []).map(p => [p.id, p]));
   const first = (id: string | null | undefined) => id ? people.get(id)?.full_name?.trim().split(/\s+/)[0] || 'Team member' : 'Unclaimed';
@@ -128,17 +123,22 @@ export function TeamBTicketPanel({ ticketId, rollup, onClose, onChanged }: { tic
       <ul className="space-y-2">{rollup.map(i => <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><span className="flex min-w-0 items-center gap-2"><OperationsPriority priority={i.priority} /><span className="break-words text-sm">{i.title}</span></span><Button size="sm" variant="outline" className="min-h-11" disabled={busy || role.readOnly} onClick={() => void resolveIssue(i.recordId)}>Mark resolved</Button></li>)}</ul>
     </section>}
     <div className="flex flex-wrap gap-2">
-      {isMaint && !closed && <Button className="min-h-11" disabled={role.readOnly} onClick={() => setWoOpen(true)}>Send Breezeway Work Order</Button>}
       {owner === role.userId && !closed && <Button variant="outline" className="min-h-11" disabled={busy || role.readOnly} onClick={() => void handOff()}>Hand off</Button>}
       <Button variant="outline" className="min-h-11" disabled={busy || role.readOnly} onClick={() => void closeOrReopen()}>{closed ? 'Reopen ticket' : 'Close ticket'}</Button>
     </div>
-    {woOpen && <section className="space-y-3 rounded-lg border border-border p-3" aria-label="New Breezeway work order">
-      <div className="flex items-center justify-between gap-2"><h3 className="font-semibold">New Breezeway work order</h3><Button size="icon" variant="ghost" aria-label="Close work order box" className="min-h-11 min-w-11" onClick={() => setWoOpen(false)}><X className="size-4" /></Button></div>
-      <div className="space-y-1"><Label htmlFor="wo-vendor">Vendor</Label><select id="wo-vendor" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={vendor} onChange={e => setVendor(e.target.value)}><option value="">Choose a vendor</option>{(vendors.data ?? []).map(v => <option key={v.id} value={v.id}>{v.display_name}</option>)}</select></div>
-      <div className="space-y-1"><Label htmlFor="wo-template">Template</Label><select id="wo-template" disabled className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm"><option>Templates load from Breezeway once sending is on</option></select></div>
-      <Button className="min-h-11" onClick={() => { if (!vendor) { toast.error('Choose a vendor first'); return; } toast.error('Sending to Breezeway from here is off for now.'); }}>Send to Breezeway</Button>
-      <p className="text-xs text-muted-foreground">Sending to Breezeway from here is off for now.</p>
-    </section>}
+    {isMaint && !closed && <BreezewayTaskPanel
+      sourceType="ticket"
+      sourceId={ticketId}
+      defaultTitle={t.title || t.description || 'Maintenance'}
+      defaultDescription={t.description}
+      propertyId={t.properties && 'id' in t.properties ? String(t.properties.id) : null}
+      vendorMode
+      compact
+      initialOpen={initialWorkOrderOpen}
+      readOnly={role.readOnly}
+      triggerLabel="Send Breezeway Work Order"
+      onSent={() => { void refresh(); }}
+    />}
     <section className="space-y-2"><Label htmlFor="panel-update">Add an update</Label><Textarea id="panel-update" value={update} onChange={e => setUpdate(e.target.value)} placeholder="What happened, what's next" /><Button className="min-h-11" disabled={busy || role.readOnly} onClick={() => void addUpdate()}>Add update</Button></section>
     <section className="space-y-3"><h3 className="text-sm font-semibold">Updates · newest first</h3>
       {q.data.activity.length === 0 ? <p className="text-sm text-muted-foreground">No updates yet.</p> : <ul className="space-y-3">{q.data.activity.map(a => <li key={a.id} className="text-sm"><p><span className="font-semibold">{a.author_id ? full(a.author_id) : (a.channel === 'breezeway' || t.external_source === 'breezeway' ? 'Breezeway sync' : 'Resolve')}</span><span className="text-muted-foreground"> · {when(a.created_at)}</span></p><p className="whitespace-pre-wrap break-words text-muted-foreground">{a.body}</p></li>)}</ul>}

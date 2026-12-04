@@ -23,6 +23,8 @@ describe('Team B New ticket types', () => {
   it('requires a description and a vendor when sending a work order', () => {
     expect(newTicketProblem({ propertyId:'p', description:' ', sendWorkOrder:false, vendorId:'' })).toBe('Add a short description');
     expect(newTicketProblem({ propertyId:'p', description:'Leak', sendWorkOrder:true, vendorId:'' })).toBe('Choose a vendor for the work order');
+    expect(newTicketProblem({ propertyId:'p', description:'Leak', sendWorkOrder:true, vendorId:'v', scheduledDate:'' })).toBe('Choose the date for this work before sending it to Breezeway.');
+    expect(newTicketProblem({ propertyId:'p', description:'Leak', sendWorkOrder:true, vendorId:'v', scheduledDate:'2026-12-04' })).toBeNull();
     expect(newTicketProblem({ propertyId:'p', description:'Leak', sendWorkOrder:false, vendorId:'' })).toBeNull();
   });
 });

@@ -1,4 +1,3 @@
-import { BRIDGE_COPY } from "./breezeway-bridge";
 import { ONBOARDING_BREEZEWAY_SEND_FLAG } from "@/lib/onboarding-breezeway";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { MAINTENANCE_POLICY_VERSION } from "@/lib/maintenance-policy";
@@ -53,6 +52,8 @@ export type CreateOutboundInput = OutboundSource & {
   templateId?: number | null;
   /** Breezeway person ids to assign. Only ids from Breezeway's own directory. */
   assigneeIds?: number[];
+  /** Resolve vendor whose eligibility and Breezeway person mapping are rechecked on send. */
+  vendorOrgId?: string | null;
   /** Free-text note recording which Resolve evidence supports this Work Order. */
   resolveEvidenceNote?: string | null;
 };
@@ -127,10 +128,10 @@ async function outboundEnabled() {
     .from("feature_flags")
     .select("key, enabled")
     .in("key", [BREEZEWAY_OUTBOUND_FLAG, INTERNAL_WORK_ORDERS_FLAG]);
-  // Unknown flag defaults to OFF — an unfinished workflow is never assumed live.
-  // While Resolve work orders are switched off, nothing is sent to Breezeway (register C4).
+  // Unknown flag defaults to OFF. Operations ticket sends link straight to
+  // Breezeway while standalone internal Resolve work orders stay switched off.
   const on = new Set(((data ?? []) as { key: string; enabled: boolean }[]).filter((f) => f.enabled).map((f) => f.key));
-  return on.has(BREEZEWAY_OUTBOUND_FLAG) && on.has(INTERNAL_WORK_ORDERS_FLAG);
+  return on.has(BREEZEWAY_OUTBOUND_FLAG);
 }
 
 /** Onboarding Work order sends: their own switch, unknown or missing means OFF. */
@@ -282,7 +283,7 @@ function clean(value: string | null, max: number) {
 }
 
 export type CreateOutboundResult =
-  | { ok: true; link: BreezewayOutboundLink }
+  | { ok: true; link: BreezewayOutboundLink; historySaved?: boolean }
   | { ok: false; message: string; link?: BreezewayOutboundLink; retryable?: boolean };
 
 /**
@@ -351,9 +352,6 @@ export async function createOutboundTask(
       };
     }
   } else {
-    if (!(await internalWorkOrdersOn())) {
-      return { ok: false, message: BRIDGE_COPY.outboundOff };
-    }
     if (!(await outboundEnabled())) {
       return { ok: false, message: "Breezeway outbound task creation is switched off." };
     }
@@ -446,6 +444,23 @@ export async function createOutboundTask(
 
   const db = await admin();
 
+  let vendorName: string | null = null;
+  if (input.vendorOrgId) {
+    if (input.sourceType !== "ticket") return { ok: false, message: "A Resolve vendor can only be chosen for a ticket send." };
+    const [{ data: vendor, error: vendorError }, { data: eligible, error: eligibleError }] = await Promise.all([
+      db.from("vendor_orgs").select("id, display_name, legal_name, breezeway_person_id").eq("id", input.vendorOrgId).maybeSingle(),
+      db.rpc("vendor_dispatch_eligible", { _org: input.vendorOrgId }),
+    ]);
+    const personId = Number(vendor?.breezeway_person_id);
+    if (vendorError || eligibleError || !vendor || eligible !== true) {
+      return { ok: false, message: "That vendor is not eligible for new work. Choose another vendor.", retryable: true };
+    }
+    if (!Number.isSafeInteger(personId) || personId <= 0 || assigneeIds.length !== 1 || assigneeIds[0] !== personId) {
+      return { ok: false, message: "The vendor's Breezeway mapping changed. Refresh and choose the vendor again.", retryable: true };
+    }
+    vendorName = vendor.display_name ?? vendor.legal_name ?? "the selected vendor";
+  }
+
   if (input.workOrderId) {
     // No direct-write fallback while the staged transactional guards are pending.
     const rpc = db.rpc.bind(db) as unknown as (name: string) => Promise<{ data: unknown; error: unknown }>;
@@ -473,7 +488,7 @@ export async function createOutboundTask(
   // ticket-sourced repairs have a Work Order to link; onboarding-task
   // repairs are unaffected.
   let workOrderId: string | null = input.workOrderId ?? null;
-  if (input.sourceType === "ticket" && !input.workOrderId) {
+  if (input.sourceType === "ticket" && !input.workOrderId && (await internalWorkOrdersOn())) {
     const openWo = await db
       .from("work_orders")
       .select("id")
@@ -645,7 +660,22 @@ export async function createOutboundTask(
         console.error("[breezeway-outbound] instructions step failed after create; the work order stands.");
       }
     }
-    return { ok: true, link: toLink(update.data as unknown as Row) };
+    let historySaved = true;
+    if (input.sourceType === "ticket") {
+      const recipient = vendorName ?? (assigneeNames.length ? assigneeNames.join(", ") : "Breezeway");
+      const history = await db.from("ticket_activity").insert({
+        ticket_id: input.sourceId,
+        author_id: actorId,
+        kind: "breezeway",
+        event_type: "breezeway_work_order_sent",
+        body: `Breezeway work order sent to ${recipient}.`,
+      });
+      if (history.error) {
+        historySaved = false;
+        console.error(`[breezeway-outbound] created task but ticket history was not saved (${history.error.code})`);
+      }
+    }
+    return { ok: true, link: toLink(update.data as unknown as Row), historySaved };
   } catch (error) {
     const message = error instanceof BreezewayError ? error.message : "Breezeway did not respond.";
     // A 4xx is a definite refusal — nothing was created, so the row is closed

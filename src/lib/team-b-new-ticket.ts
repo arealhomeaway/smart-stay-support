@@ -31,9 +31,10 @@ export function teamBTicketDue(key: string, now: Date): { dueOn: string; dueAt: 
   return { dueOn, dueAt: t.dueHour === null ? null : centralWallTime(dueOn, t.dueHour).toISOString(), locked: t.locked };
 }
 /** Null when the form can be saved, otherwise the message to show. */
-export function newTicketProblem(f: { propertyId: string; description: string; sendWorkOrder: boolean; vendorId: string }): string | null {
+export function newTicketProblem(f: { propertyId: string; description: string; sendWorkOrder: boolean; vendorId: string; scheduledDate?: string }): string | null {
   if (!f.propertyId) return 'Choose a property';
   if (!f.description.trim()) return 'Add a short description';
   if (f.sendWorkOrder && !f.vendorId) return 'Choose a vendor for the work order';
+  if (f.sendWorkOrder && !f.scheduledDate) return 'Choose the date for this work before sending it to Breezeway.';
   return null;
 }

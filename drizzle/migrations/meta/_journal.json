@@ -2836,6 +2836,13 @@
       "when": 1796362571938,
       "tag": "0404_operations_arrival_team_a_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 405,
+      "version": "7",
+      "when": 1796393508927,
+      "tag": "0405_operations_team_b_creator_owner",
+      "breakpoints": true
     }
   ]
 }

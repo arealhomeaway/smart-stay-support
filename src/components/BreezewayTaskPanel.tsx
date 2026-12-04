@@ -56,6 +56,13 @@ type Props = {
   propertyId?: string | null;
   /** Spending / owner-approval result, computed by the policy engine upstream. */
   authorityNote?: string | null;
+  /** Operations Queue presentation: one eligible Resolve vendor and the template's own text. */
+  vendorMode?: boolean;
+  compact?: boolean;
+  triggerLabel?: string;
+  initialOpen?: boolean;
+  readOnly?: boolean;
+  onSent?: (link: import("@/lib/breezeway-outbound").BreezewayOutboundLink) => void;
 };
 
 const STATUS_LABEL: Record<string, string> = OUTBOUND_STATUS_LABEL;
@@ -90,13 +97,19 @@ export function BreezewayTaskPanel({
   defaultDescription,
   propertyId,
   authorityNote,
+  vendorMode = false,
+  compact = false,
+  triggerLabel,
+  initialOpen = false,
+  readOnly = false,
+  onSent,
 }: Props) {
   const qc = useQueryClient();
   const stateFn = useServerFn(breezewayOutboundState);
   const optionsFn = useServerFn(breezewayCreationOptions);
   const createFn = useServerFn(createBreezewayOutboundTask);
 
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(initialOpen);
   const [title, setTitle] = useState(defaultTitle);
   const [ticketDescription, setTicketDescription] = useState(defaultDescription ?? "");
   const [department, setDepartment] = useState<string>("maintenance");
@@ -104,10 +117,13 @@ export function BreezewayTaskPanel({
   // Onboarding Tasks: the instructions follow the chosen template's own text until edited, and the
   // Task's step guidance is never sent. Tickets keep their own description as before.
   const onboarding = sourceType === "onboarding_task";
-  const instructions = useTemplateInstructions(templateId === "none" ? null : Number(templateId), onboarding);
-  const description = onboarding ? instructions.text : ticketDescription;
-  const setDescription = onboarding ? instructions.setText : setTicketDescription;
+  const followsTemplate = onboarding || vendorMode;
+  const instructions = useTemplateInstructions(templateId === "none" ? null : Number(templateId), followsTemplate);
+  const usesTemplateText = followsTemplate && templateId !== "none";
+  const description = onboarding ? instructions.text : usesTemplateText ? instructions.text : ticketDescription;
+  const setDescription = onboarding || usesTemplateText ? instructions.setText : setTicketDescription;
   const [assigneeIds, setAssigneeIds] = useState<number[]>([]);
+  const [vendorOrgId, setVendorOrgId] = useState("");
   const [assigneeSearch, setAssigneeSearch] = useState("");
   const [evidenceNote, setEvidenceNote] = useState("");
   const [priority, setPriority] = useState<string>("normal");
@@ -142,6 +158,7 @@ export function BreezewayTaskPanel({
   });
   const templates = options.data?.templates ?? [];
   const assignees = options.data?.assignees ?? [];
+  const vendors = options.data?.vendors ?? [];
   const visibleTemplates = useMemo(
     () => templates.filter((t) => !t.department || !department || t.department === department),
     [templates, department],
@@ -169,6 +186,7 @@ export function BreezewayTaskPanel({
           scheduledTime: scheduledTime || null,
           templateId: templateId === "none" ? null : Number(templateId),
           assigneeIds,
+          vendorOrgId: vendorMode ? vendorOrgId || null : null,
           resolveEvidenceNote: evidenceNote || null,
         },
       }),
@@ -178,9 +196,13 @@ export function BreezewayTaskPanel({
         toast.error(result.message);
         if ("retryable" in result && result.retryable) setRequestKey(crypto.randomUUID());
       } else {
-        toast.success("Dispatched to Breezeway.");
+        toast.success(result.historySaved === false
+          ? "Work order created in Breezeway. The ticket history could not be saved."
+          : vendorMode ? "Work order created in Breezeway" : "Dispatched to Breezeway.");
+        onSent?.(result.link);
         setRequestKey(crypto.randomUUID());
         setAssigneeIds([]);
+        setVendorOrgId("");
         setEvidenceNote("");
         setScheduledDate("");
         setScheduledTime("");
@@ -198,11 +220,11 @@ export function BreezewayTaskPanel({
   if (!eligibility.enabled && links.length === 0) return null;
 
   const latest = links[0] ?? null;
-  const canSend = eligibility.eligible && !unresolved;
+  const canSend = eligibility.eligible && !unresolved && !readOnly;
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <Card className={compact ? "border-0 shadow-none" : undefined}>
+      {!compact && <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Send className="size-4" /> External dispatch
         </CardTitle>
@@ -213,8 +235,8 @@ export function BreezewayTaskPanel({
               ? "Optional: sends this ticket's Work Order to Breezeway for field-team scheduling."
               : `Dispatch to Breezeway is unavailable for this property. ${eligibility.reason ?? ""}`}
         </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4 text-sm">
+      </CardHeader>}
+      <CardContent className={compact ? "space-y-4 p-0 text-sm" : "space-y-4 text-sm"}>
         {/* After creation the inputs are gone: a short summary replaces them. */}
         {latest && (
           <div className="space-y-2 rounded-lg border border-border bg-secondary/30 p-3">
@@ -271,7 +293,7 @@ export function BreezewayTaskPanel({
         {canSend && (
           <Button variant="outline" className="w-full" onClick={() => setOpen(true)}>
             <Send className="size-4" />{" "}
-            {latest ? "Dispatch to Breezeway again" : "Dispatch to Breezeway"}
+            {triggerLabel ?? (latest ? "Dispatch to Breezeway again" : "Dispatch to Breezeway")}
           </Button>
         )}
 
@@ -306,10 +328,10 @@ export function BreezewayTaskPanel({
               rows={3}
               placeholder="Scope: what is wrong, what you already checked, what done looks like"
               value={description}
-              disabled={onboarding && instructions.loading}
+              disabled={(followsTemplate && instructions.loading) || (vendorMode && usesTemplateText)}
               onChange={(e) => setDescription(e.target.value)}
             />
-            {onboarding && instructions.hint ? <p className="text-xs text-muted-foreground">{instructions.hint}</p> : null}
+            {followsTemplate && instructions.hint ? <p className="text-xs text-muted-foreground">{instructions.hint}</p> : null}
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -380,55 +402,49 @@ export function BreezewayTaskPanel({
             </div>
           </div>
 
-          <div className="grid gap-1.5">
-            <Label>Who is doing the work</Label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
-              <Input
-                className="pl-8"
-                placeholder="Search Breezeway people and vendors"
-                value={assigneeSearch}
-                onChange={(e) => setAssigneeSearch(e.target.value)}
-              />
+          {vendorMode ? (
+            <div className="grid gap-1.5">
+              <Label>Vendor</Label>
+              <Select value={vendorOrgId} onValueChange={(id) => {
+                setVendorOrgId(id);
+                const vendor = vendors.find((row) => row.id === id);
+                setAssigneeIds(vendor ? [vendor.personId] : []);
+              }}>
+                <SelectTrigger><SelectValue placeholder="Choose a vendor" /></SelectTrigger>
+                <SelectContent>
+                  {vendors.map((vendor) => <SelectItem key={vendor.id} value={vendor.id}>{vendor.name}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {!options.isLoading && vendors.length === 0 ? <p className="text-xs text-muted-foreground">No eligible Breezeway vendors are available.</p> : null}
             </div>
-            <div className="max-h-48 space-y-0.5 overflow-y-auto rounded-lg border border-border p-1">
-              {options.isLoading && (
-                <p className="p-2 text-xs text-muted-foreground">Loading people…</p>
-              )}
-              {!options.isLoading && matchingAssignees.length === 0 && (
-                <p className="p-2 text-xs text-muted-foreground">
-                  No match. Choose at least one person before sending.
-                </p>
-              )}
-              {matchingAssignees.map((person) => {
-                const checked = assigneeIds.includes(person.id);
-                return (
-                  <label
-                    key={person.id}
-                    className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-secondary ${
-                      checked ? "bg-secondary" : ""
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() =>
-                        setAssigneeIds((prev) =>
-                          checked ? prev.filter((id) => id !== person.id) : [...prev, person.id],
-                        )
-                      }
-                    />
-                    <span>{person.name}</span>
-                    {person.email ? (
-                      <span className="ml-auto truncate text-xs text-muted-foreground">
-                        {person.email}
-                      </span>
-                    ) : null}
-                  </label>
-                );
-              })}
+          ) : (
+            <div className="grid gap-1.5">
+              <Label>Who is doing the work</Label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+                <Input
+                  className="pl-8"
+                  placeholder="Search Breezeway people and vendors"
+                  value={assigneeSearch}
+                  onChange={(e) => setAssigneeSearch(e.target.value)}
+                />
+              </div>
+              <div className="max-h-48 space-y-0.5 overflow-y-auto rounded-lg border border-border p-1">
+                {options.isLoading && <p className="p-2 text-xs text-muted-foreground">Loading people…</p>}
+                {!options.isLoading && matchingAssignees.length === 0 && <p className="p-2 text-xs text-muted-foreground">No match. Choose at least one person before sending.</p>}
+                {matchingAssignees.map((person) => {
+                  const checked = assigneeIds.includes(person.id);
+                  return (
+                    <label key={person.id} className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-secondary ${checked ? "bg-secondary" : ""}`}>
+                      <input type="checkbox" checked={checked} onChange={() => setAssigneeIds((prev) => checked ? prev.filter((id) => id !== person.id) : [...prev, person.id])} />
+                      <span>{person.name}</span>
+                      {person.email ? <span className="ml-auto truncate text-xs text-muted-foreground">{person.email}</span> : null}
+                    </label>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Evidence is attached once, here, in the same flow. Breezeway-native
                 task photos continue to mirror back onto this record. */}
@@ -449,7 +465,7 @@ export function BreezewayTaskPanel({
           <Button
             className="w-full"
             size="lg"
-            disabled={send.isPending || !title.trim() || (onboarding && instructions.loading) || Boolean(dispatchBasicsProblem({ scheduledDate, assigneeIds, sourceType }))}
+            disabled={send.isPending || !title.trim() || (followsTemplate && instructions.loading) || Boolean(dispatchBasicsProblem({ scheduledDate, assigneeIds, sourceType }))}
             onClick={() => setConfirmOpen(true)}
           >
             <Send className="size-4" />
@@ -476,7 +492,7 @@ export function BreezewayTaskPanel({
             <Button variant="outline" onClick={() => setConfirmOpen(false)}>
               Cancel
             </Button>
-            <Button disabled={send.isPending || (onboarding && instructions.loading) || Boolean(dispatchBasicsProblem({ scheduledDate, assigneeIds, sourceType }))} onClick={() => send.mutate()}>
+            <Button disabled={send.isPending || (followsTemplate && instructions.loading) || Boolean(dispatchBasicsProblem({ scheduledDate, assigneeIds, sourceType }))} onClick={() => send.mutate()}>
               {send.isPending ? "Sending…" : "Send it"}
             </Button>
           </>
@@ -491,12 +507,11 @@ export function BreezewayTaskPanel({
           <dd>{priority}</dd>
           <dt className="text-muted-foreground">Assigned to</dt>
           <dd>
-            {assigneeIds.length
-              ? assignees
-                  .filter((p) => assigneeIds.includes(p.id))
-                  .map((p) => p.name)
-                  .join(", ")
-              : "Not assigned yet: sent unassigned"}
+            {vendorMode
+              ? vendors.find((vendor) => vendor.id === vendorOrgId)?.name ?? "Choose a vendor"
+              : assigneeIds.length
+                ? assignees.filter((p) => assigneeIds.includes(p.id)).map((p) => p.name).join(", ")
+                : "Not assigned yet: sent unassigned"}
           </dd>
           {scheduledDate ? (
             <>

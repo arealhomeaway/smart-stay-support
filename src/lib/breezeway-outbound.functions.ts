@@ -56,6 +56,7 @@ export const createBreezewayOutboundTask = createServerFn({ method: "POST" })
         scheduledTime?: string | null;
         templateId?: number | string | null;
         assigneeIds?: (number | string)[];
+        vendorOrgId?: string | null;
         resolveEvidenceNote?: string | null;
       },
     ) => {
@@ -73,6 +74,8 @@ export const createBreezewayOutboundTask = createServerFn({ method: "POST" })
       const assigneeList = (input?.assigneeIds ?? []).map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
       const basics = dispatchBasicsProblem({ scheduledDate: date, assigneeIds: assigneeList, sourceType: source.sourceType });
       if (basics) throw new Error(basics);
+      const vendorOrgId = input?.vendorOrgId == null || input.vendorOrgId === "" ? null : String(input.vendorOrgId);
+      if (vendorOrgId && !/^[0-9a-f-]{36}$/i.test(vendorOrgId)) throw new Error("Invalid vendor reference.");
       return {
         ...source,
         requestKey,
@@ -90,6 +93,7 @@ export const createBreezewayOutboundTask = createServerFn({ method: "POST" })
               .filter((id) => Number.isInteger(id) && id > 0),
           ),
         ).slice(0, 10),
+        vendorOrgId,
         resolveEvidenceNote: input?.resolveEvidenceNote
           ? String(input.resolveEvidenceNote).slice(0, 1000)
           : null,
@@ -157,9 +161,28 @@ export const breezewayCreationOptions = createServerFn({ method: "POST" })
     await assertStaff(context.supabase, context.userId);
     const { listBreezewayTemplates, listAssignableBreezewayPeople } =
       await import("@/lib/breezeway-directory.server");
-    const [templates, assignees] = await Promise.all([
+    const [templates, assignees, vendorRows] = await Promise.all([
       listBreezewayTemplates().catch(() => []),
       listAssignableBreezewayPeople().catch(() => []),
+      context.supabase
+        .from("vendor_orgs")
+        .select("id, display_name, legal_name, breezeway_person_id")
+        .eq("is_active", true)
+        .neq("status", "suspended")
+        .not("breezeway_person_id", "is", null)
+        .order("display_name"),
     ]);
-    return { templates, assignees };
+    const eligibleVendors = await Promise.all(
+      (vendorRows.data ?? []).map(async (vendor) => {
+        const { data: eligible, error } = await context.supabase.rpc("vendor_dispatch_eligible", { _org: vendor.id });
+        const personId = Number(vendor.breezeway_person_id);
+        if (error || eligible !== true || !Number.isSafeInteger(personId) || personId <= 0) return null;
+        return {
+          id: vendor.id,
+          name: vendor.display_name ?? vendor.legal_name ?? "Vendor",
+          personId,
+        };
+      }),
+    );
+    return { templates, assignees, vendors: eligibleVendors.filter((vendor) => vendor !== null) };
   });

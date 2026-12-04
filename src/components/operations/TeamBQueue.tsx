@@ -59,6 +59,7 @@ export function TeamBQueue() {
   const people = new Map((staff.data ?? []).map(p => [p.id,p]));
   const ownerName = (id: string | null) => id ? people.get(id)?.full_name?.trim().split(/\s+/)[0] || 'Team member' : 'Unclaimed';
   const openTicket = typeof params['ticket'] === 'string' ? params['ticket'] : null;
+  const openWorkOrder = params['send'] === 'work-order';
   const setFilter = (patch: Record<string,string>) => void navigate({ to: '/team-queue', search: { team:'b', bTab:tab, bDue:due, ...(openTicket ? { ticket:openTicket } : {}), ...patch } });
   const setPanel = (id: string | null) => void navigate({ to: '/team-queue', search: { team:'b', bTab:tab, bDue:due, ...(id ? { ticket:id } : {}) } });
   async function claim(row: OperationsQueueRow) {
@@ -117,7 +118,7 @@ export function TeamBQueue() {
     {noteFor && <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-label="Quick note"><div className="flex items-start justify-between gap-2"><h2 className="font-semibold">Quick note on {noteFor.title} · {noteFor.property}</h2><Button variant="ghost" size="icon" aria-label="Close quick note" onClick={() => setNoteFor(null)}><X className="size-4" /></Button></div><Textarea value={note} onChange={e => setNote(e.target.value)} aria-label="Quick note" placeholder="Called vendor, ETA 3 PM" /><div className="flex gap-2"><Button className="min-h-11" disabled={busy !== null} onClick={() => void saveNote()}>Save note</Button><Button variant="outline" className="min-h-11" onClick={() => setNoteFor(null)}>Cancel</Button></div></section>}
     <div className={openTicket ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]' : ''}><div className="min-w-0">
     {queue.error ? <div role="alert" className="space-y-2 border border-border p-4"><p>The queue could not be loaded.</p><Button variant="outline" onClick={() => void queue.refetch()}>Try again</Button></div> : queue.loading ? <p role="status" className="py-8 text-muted-foreground">Loading work...</p> : <TicketTable flat label="Team B Queue" testId="team-b-table" minWidth={1190} columns={columns} groups={[{ key:'work',header:null,label:'Work',rows:view.rows,empty:'Nothing here for this filter.' }]} rowKey={r=>r.id} renderRow={(r,props,children)=><div {...props} className={`${props.className} ${active === r.id || (openTicket && r.recordId === openTicket) ? 'bg-ops-selected' : ''}`}>{children}</div>} />}
-    </div>{openTicket && <TeamBTicketPanel key={openTicket} ticketId={openTicket} rollup={view.rows.find(r => r.recordId === openTicket)?.rollup} onClose={() => { setActive(null); setPanel(null); }} onChanged={() => queue.refetch()} />}</div>
+    </div>{openTicket && <TeamBTicketPanel key={openTicket} ticketId={openTicket} rollup={view.rows.find(r => r.recordId === openTicket)?.rollup} initialWorkOrderOpen={openWorkOrder} onClose={() => { setActive(null); setPanel(null); }} onChanged={() => queue.refetch()} />}</div>
     <DepartureReviewSheet reviewId={departure} onClose={() => { setDeparture(null);void queue.refetch(); }} />
     <RoutineDrawer row={routine} open={Boolean(routine)} onOpenChange={open => { if(!open){setRoutine(null);void queue.refetch();} }} />
   </div>;

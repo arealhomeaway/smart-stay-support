@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Operations workflow rebuild (Emily, Dec 4)
+- [x] Applied `operations-team-b-creator-owner` as 0405 after checksum/live-definition preflight; read back the creator rule and wrote the audit entry.
+- [ ] Turn on the existing Breezeway send flow in the Team B ticket panel and New ticket form; stage the ticket-only guard with undo/practice, then make one approved test send at the verified Fitzgerald practice home and delete that test work order immediately after readback.
 - [x] Stage `operations-arrival-team-a-visibility`: Team A arrival/booking list and guarded shared reader, exact undo/preflight/checksums/isolated permission tests. Live reader/policy unchanged and new functions absent verified.
 - [x] Applied `operations-arrival-team-a-visibility` as 0404 after exact approval; live records, owners and switches unchanged, 69 focused tests passed, signed-in Admin list/detail checked. Real Team A/Team B sign-ins and phone visual verification remain unclaimed; isolated role tests passed.
 - [x] Guest reviews first pass: shared list/count, newest first, seven-day closed retention, real review Open into exact existing routine form, shell Back and desktop/phone checked.

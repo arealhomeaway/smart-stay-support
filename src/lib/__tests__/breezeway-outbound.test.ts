@@ -234,17 +234,15 @@ describe("stale request keys after a terminal outcome", () => {
   });
 });
 
-describe("Resolve work orders switched off (register C4, Nov 10)", () => {
-  it("refuses with the plain line and never calls Breezeway, even with the outbound switch on", async () => {
+describe("Operations ticket sends with internal Resolve work orders switched off (Dec 4 rebuild)", () => {
+  it("sends directly to Breezeway without creating an internal Work Order", async () => {
     store.setInternalWorkOrders(false);
     const result = await createOutboundTask(input("key-internal-off-0001"), "actor");
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.message).toBe("Nothing is sent to Breezeway from Resolve for now. Make the task in Breezeway.");
-    }
-    expect(calls.length).toBe(0);
-    expect(store.outbound().length).toBe(0);
-    expect(store.workOrders().length).toBe(0);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.link.workOrderId).toBeNull();
+    expect(calls.filter((call) => call.method === "POST")).toHaveLength(1);
+    expect(store.outbound()).toHaveLength(1);
+    expect(store.workOrders()).toHaveLength(0);
   });
 });
 
