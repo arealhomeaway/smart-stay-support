@@ -1,9 +1,8 @@
 /** Team A's four routine areas; arrival checks are selected on entry. */
 import { useState } from 'react';
-import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router';
+import { createFileRoute, Outlet, useRouterState, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarCheck, MessagesSquare, Star, ClipboardCheck } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
 import { RequireCapability } from '@/components/RequireCapability';
 import { Button } from '@/components/ui/button';
 import { ArrivalChecksSection, useRoutineArrivals } from '@/components/routines/ArrivalChecksSection';
@@ -12,7 +11,8 @@ import { ExtensionCheckInsSection } from '@/components/routines/ExtensionCheckIn
 import { openRecordRoutine } from '@/components/routines/RecordRoutinePanel';
 import { useDemo } from '@/components/DemoProvider';
 import { useFeatureFlags } from '@/lib/feature-flags';
-import { SURVEY_CHECK_FLAG, REVIEW_LOOKBACK_DAYS, reviewNeedsCheck } from '@/lib/record-routine';
+import { SURVEY_CHECK_FLAG } from '@/lib/record-routine';
+import { operationsGuestReviewsOptions } from '@/lib/operations-guest-reviews';
 
 export const Route = createFileRoute('/_authenticated/routines')({
   validateSearch: (s: Record<string, unknown>): {view?: 'after-stay-blocks' | 'extension-check-ins'} => s['view'] === 'after-stay-blocks' || s['view'] === 'extension-check-ins' ? {view: s['view']} : {},
@@ -31,30 +31,20 @@ function RoutinesPage() {
   const {demoMode, demoReady} = useDemo();
   const {view} = Route.useSearch();
   const flags = useFeatureFlags();
+  const navigate=useNavigate();
   const arrivals = useRoutineArrivals(demoMode, demoReady);
   const [area, setArea] = useState<'arrivals'>('arrivals');
   const reviews = useQuery({
-    queryKey: ['routine-review-count', demoMode], enabled: demoReady,
-    queryFn: async () => {
-      const since = new Date(Date.now() - REVIEW_LOOKBACK_DAYS * 86_400_000).toISOString();
-      const [feedback, saved] = await Promise.all([
-        supabase.from('guest_feedback').select('id, rating, feedback_type, submitted_at, published_date_known').eq('is_demo', demoMode).eq('feedback_type', 'external_review').gte('submitted_at', since).limit(500),
-        supabase.from('routine_controls').select('event_key').eq('is_demo', demoMode).eq('kind','guest_review').in('status',['completed','cancelled']).limit(2000),
-      ]);
-      if (feedback.error) throw new Error(feedback.error.message);
-      if (saved.error) throw new Error(saved.error.message);
-      const done = new Set((saved.data ?? []).flatMap(r => r.event_key ? [r.event_key] : []));
-      return (feedback.data ?? []).filter(r => reviewNeedsCheck(r, done)).length;
-    },
+    ...operationsGuestReviewsOptions(demoMode), enabled: demoReady,
   });
   // Existing additional routine pages keep their records and direct context; not layered on the four-card screen.
   if (view === 'after-stay-blocks') return <AfterStayBlocksSection/>;
   if (view === 'extension-check-ins') return <ExtensionCheckInsSection/>;
   const openCount = arrivals.data?.filter(r => r.status === 'open').length;
   const cards = [
-    {id: 'arrivals', title: 'Arrival checks', line: openCount === undefined ? 'Loading...' : `${openCount} open`, icon: CalendarCheck, selected: area === 'arrivals', click: () => setArea('arrivals'), disabled: false},
+    {id: 'arrivals', title: 'Arrival checks', line: arrivals.error ? 'Unavailable' : openCount === undefined ? 'Loading...' : `${openCount} open`, icon: CalendarCheck, selected: area === 'arrivals', click: () => setArea('arrivals'), disabled: false},
     {id: 'touchbase', title: 'Guest touchbase', line: 'Guest touchbase', icon: MessagesSquare, selected: false, click: () => openRecordRoutine({kind: 'guest_touch_base'}), disabled: false},
-    {id: 'reviews', title: 'Guest reviews', line: reviews.data === undefined ? 'Loading...' : `${reviews.data} open`, icon: Star, selected: false, click: () => openRecordRoutine({kind: 'guest_review'}), disabled: false},
+    {id: 'reviews', title: 'Guest reviews', line: reviews.error?'Unavailable':reviews.data === undefined ? 'Loading...' : `${reviews.data.filter(r=>!r.closed).length} open`, icon: Star, selected: false, click: () => void navigate({to:'/routines/guest-reviews'}), disabled: false},
     {id: 'surveys', title: 'Guest surveys', line: flags.enabled(SURVEY_CHECK_FLAG) ? 'Guest surveys' : 'Not running', icon: ClipboardCheck, selected: false, click: () => openRecordRoutine({kind: 'survey_review'}), disabled: !flags.enabled(SURVEY_CHECK_FLAG)},
   ];
   return <div className="space-y-5">

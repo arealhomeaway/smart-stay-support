@@ -1,38 +1,15 @@
 /** One arrival list: four saved answers, sorted by check-in with flagged checks first. */
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { arrivalProgress, arrivalDateTime, arrivalBookedLine, isSameDayBooking } from '@/lib/arrival-check';
 import { formatPropertyLabel } from '@/lib/property-label';
+import { arrivalListOptions } from '@/lib/arrival-workspace';
 
 export function useRoutineArrivals(demoMode: boolean, demoReady = true) {
   return useQuery({
-    queryKey: ['routine-arrival-checks', demoMode], enabled: demoReady, refetchInterval: 60_000,
-    queryFn: async () => {
-      const day = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
-      const {data, error} = await supabase.from('arrival_checks')
-        .select('id, ticket_id, home_label, arrival_on, check_in_at, steps, recheck_flag, status, ownerrez_booking_id, property_id')
-        .is('cleared_at', null)
-        .or(`status.eq.open,and(status.eq.complete,arrival_on.gte.${day})`)
-        .order('check_in_at', {ascending: true}).limit(500);
-      if (error) throw new Error(error.message);
-      const ticketIds = (data ?? []).flatMap(r => r.ticket_id ? [r.ticket_id] : []);
-      const ticketResult = ticketIds.length ? await supabase.from('tickets').select('id,is_demo,archived_at').in('id',ticketIds).eq('is_demo',demoMode).is('archived_at',null) : {data: [],error:null};
-      if (ticketResult.error) throw new Error(ticketResult.error.message);
-      const ticketSet = new Set((ticketResult.data ?? []).map(r => r.id));
-      const rows = (data ?? []).filter(r => r.ticket_id && ticketSet.has(r.ticket_id));
-      const ids = rows.map(r => r.ownerrez_booking_id);
-      const bookings = ids.length ? await supabase.from('arrival_reservations').select('ownerrez_booking_id, booked_at').in('ownerrez_booking_id', ids) : {data: [], error: null};
-      if (bookings.error) throw new Error(bookings.error.message);
-      const byBooking = new Map((bookings.data ?? []).map(r => [r.ownerrez_booking_id, r.booked_at]));
-      const homeIds = [...new Set(rows.flatMap(r => r.property_id ? [r.property_id] : []))];
-      const homes = homeIds.length ? await supabase.from('properties').select('id, name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id').in('id',homeIds) : {data: [], error: null};
-      if (homes.error) throw new Error(homes.error.message);
-      const byHome = new Map((homes.data ?? []).map(r => [r.id,r]));
-      return rows.map(r => ({...r, properties: r.property_id ? byHome.get(r.property_id) : null, booked_at: byBooking.get(r.ownerrez_booking_id) ?? null})).sort((a,b) => Number(Boolean(b.recheck_flag)) - Number(Boolean(a.recheck_flag)));
-    },
+    ...arrivalListOptions(demoMode), enabled: demoReady,
   });
 }
 

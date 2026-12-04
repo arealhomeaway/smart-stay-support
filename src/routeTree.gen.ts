@@ -111,6 +111,7 @@ import { Route as AuthenticatedRecoveryIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedRecoveryManagerRouteImport } from './routes/_authenticated/recovery.manager'
 import { Route as AuthenticatedRecoveryMyRecoveriesRouteImport } from './routes/_authenticated/recovery.my-recoveries'
 import { Route as AuthenticatedRoutinesTicketIdRouteImport } from './routes/_authenticated/routines.$ticketId'
+import { Route as AuthenticatedRoutinesGuestReviewsRouteImport } from './routes/_authenticated/routines.guest-reviews'
 import { Route as AuthenticatedTicketsIndexRouteImport } from './routes/_authenticated/tickets.index'
 import { Route as AuthenticatedTicketsTicketIdRouteImport } from './routes/_authenticated/tickets.$ticketId'
 import { Route as AuthenticatedTicketsNewRouteImport } from './routes/_authenticated/tickets.new'
@@ -713,6 +714,12 @@ const AuthenticatedRoutinesTicketIdRoute =
     path: '/$ticketId',
     getParentRoute: () => AuthenticatedRoutinesRoute,
   } as any)
+const AuthenticatedRoutinesGuestReviewsRoute =
+  AuthenticatedRoutinesGuestReviewsRouteImport.update({
+    id: '/guest-reviews',
+    path: '/guest-reviews',
+    getParentRoute: () => AuthenticatedRoutinesRoute,
+  } as any)
 const AuthenticatedTicketsIndexRoute =
   AuthenticatedTicketsIndexRouteImport.update({
     id: '/tickets/',
@@ -967,6 +974,7 @@ export interface FileRoutesByFullPath {
   '/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
   '/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
+  '/routines/guest-reviews': typeof AuthenticatedRoutinesGuestReviewsRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1091,6 +1099,7 @@ export interface FileRoutesByTo {
   '/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
   '/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
+  '/routines/guest-reviews': typeof AuthenticatedRoutinesGuestReviewsRoute
   '/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1223,6 +1232,7 @@ export interface FileRoutesById {
   '/_authenticated/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/_authenticated/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
   '/_authenticated/routines/$ticketId': typeof AuthenticatedRoutinesTicketIdRoute
+  '/_authenticated/routines/guest-reviews': typeof AuthenticatedRoutinesGuestReviewsRoute
   '/_authenticated/tickets/$ticketId': typeof AuthenticatedTicketsTicketIdRoute
   '/_authenticated/tickets/new': typeof AuthenticatedTicketsNewRoute
   '/_authenticated/vendor/$ticketId': typeof AuthenticatedVendorTicketIdRoute
@@ -1355,6 +1365,7 @@ export interface FileRouteTypes {
     | '/recovery/manager'
     | '/recovery/my-recoveries'
     | '/routines/$ticketId'
+    | '/routines/guest-reviews'
     | '/tickets/$ticketId'
     | '/tickets/new'
     | '/vendor/$ticketId'
@@ -1479,6 +1490,7 @@ export interface FileRouteTypes {
     | '/recovery/manager'
     | '/recovery/my-recoveries'
     | '/routines/$ticketId'
+    | '/routines/guest-reviews'
     | '/tickets/$ticketId'
     | '/tickets/new'
     | '/vendor/$ticketId'
@@ -1610,6 +1622,7 @@ export interface FileRouteTypes {
     | '/_authenticated/recovery/manager'
     | '/_authenticated/recovery/my-recoveries'
     | '/_authenticated/routines/$ticketId'
+    | '/_authenticated/routines/guest-reviews'
     | '/_authenticated/tickets/$ticketId'
     | '/_authenticated/tickets/new'
     | '/_authenticated/vendor/$ticketId'
@@ -2385,6 +2398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRoutinesTicketIdRouteImport
       parentRoute: typeof AuthenticatedRoutinesRoute
     }
+    '/_authenticated/routines/guest-reviews': {
+      id: '/_authenticated/routines/guest-reviews'
+      path: '/guest-reviews'
+      fullPath: '/routines/guest-reviews'
+      preLoaderRoute: typeof AuthenticatedRoutinesGuestReviewsRouteImport
+      parentRoute: typeof AuthenticatedRoutinesRoute
+    }
     '/_authenticated/tickets/': {
       id: '/_authenticated/tickets/'
       path: '/tickets'
@@ -2702,10 +2722,13 @@ const AuthenticatedRecoveryRouteWithChildren =
 
 interface AuthenticatedRoutinesRouteChildren {
   AuthenticatedRoutinesTicketIdRoute: typeof AuthenticatedRoutinesTicketIdRoute
+  AuthenticatedRoutinesGuestReviewsRoute: typeof AuthenticatedRoutinesGuestReviewsRoute
 }
 
 const AuthenticatedRoutinesRouteChildren: AuthenticatedRoutinesRouteChildren = {
   AuthenticatedRoutinesTicketIdRoute: AuthenticatedRoutinesTicketIdRoute,
+  AuthenticatedRoutinesGuestReviewsRoute:
+    AuthenticatedRoutinesGuestReviewsRoute,
 }
 
 const AuthenticatedRoutinesRouteWithChildren =

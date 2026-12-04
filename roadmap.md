@@ -1,14 +1,17 @@
 # Roadmap
 
 ## Operations workflow rebuild (Emily, Dec 4)
-- [ ] New answer (Dec 4): arrival checks and booking details visible to Team A; stage canonical Team A read projection with unchanged leadership access, no Team B widening. Apply only after its own exact approval.
+- [x] Stage `operations-arrival-team-a-visibility`: Team A arrival/booking list and guarded shared reader, exact undo/preflight/checksums/isolated permission tests. Live reader/policy unchanged and new functions absent verified.
+- [ ] Apply `operations-arrival-team-a-visibility` and verify live Team A/Team B reads only after exact approval; preview list intentionally unavailable until applied.
+- [x] Guest reviews first pass: shared list/count, newest first, seven-day closed retention, real review Open into exact existing routine form, shell Back and desktop/phone checked.
+- [ ] Guest reviews remaining: two independently saved steps, explicit No maintenance item and guarded close, canonical review-to-ticket prefill/link/history and round-trip. Existing write action lacks these semantics; stage the canonical extension before enabling writes.
 - [x] Read the complete uploaded Operations spec, render the mockup, inspect current Home/Queue code and live ownership/routing records, and reproduce the 102 versus 455 counts in signed-in preview.
 - [x] Emily approved the uploaded spec over T6/T15/T18/C4/C6/T14/BN10 and approved simplifying Home (Dec 4). Live changes and verification sends remain approval-only.
 - [ ] Replace remaining named Operations pages and shared frame in spec order; retain canonical records/actions and Team A access, not parallel workflows. Home compact header and Team B single-table first pass completed; remaining scope listed in docs/operations-rebuild-status.md.
 - [x] Routine Work/arrival continuation: four cards, four saved-answer page and list, Admin desktop/phone rendering; 61 focused checks including 12 isolated apply/undo tests.
 - [x] Applied `operations-arrival-four-steps` after exact approval as 0403; canonical closure, answer history and newest-clean reminder release installed. Exact SQL body parity, ACL/readiness and unchanged prior records/owners/switches verified; 28 focused tests pass. Real guest completion not performed. Team A read projection, per-stay guidebook/lock facts and Playbook remain unfinished.
 - [ ] Stage the other required database changes with preflight, exact undo, isolated practice and checksums; no application or external sends without explicit approval.
-- [ ] Reconcile full-suite failures without weakening checks: 5,204 pass / 5 skip / 11 fail on this continuation; older menu/button assertions and unrelated existing failures.
+- [ ] Reconcile full-suite failures without weakening checks: prior 5,204 pass / 5 skip / 11 fail; this pass's full run stopped before completion at pilot-dispatch with nine older failures already visible. Final 82 focused checks pass; no clean full-suite claim.
 - [ ] Verify all 36 spec items, all-portal page guides, desktop/phone flows, regression suite and preview checks; provide element-by-element report. No publishing.
 
 ## Group 4 finish: template checklist, after-stay blocks and extension check-ins (Emily, Dec 3)

@@ -62,7 +62,7 @@ import {
 export const RECORD_ROUTINE_EVENT = "resolve:record-routine";
 
 /** Opens the panel from anywhere inside the app frame, optionally at one check. */
-export function openRecordRoutine(detail?: { kind?: LiveCheck }) {
+export function openRecordRoutine(detail?: { kind?: LiveCheck; eventKey?: string }) {
   if (typeof window !== "undefined")
     window.dispatchEvent(new CustomEvent(RECORD_ROUTINE_EVENT, { detail: detail ?? {} }));
 }
@@ -71,15 +71,18 @@ export function openRecordRoutine(detail?: { kind?: LiveCheck }) {
 export function RecordRoutineHost() {
   const [open, setOpen] = useState(false);
   const [startAt, setStartAt] = useState<LiveCheck | null>(null);
+  const [eventKey, setEventKey] = useState<string | null>(null);
   useEffect(() => {
     const on = (e: Event) => {
-      setStartAt((e as CustomEvent<{ kind?: LiveCheck }>).detail?.kind ?? null);
+      const detail=(e as CustomEvent<{ kind?: LiveCheck; eventKey?: string }>).detail;
+      setStartAt(detail?.kind ?? null);
+      setEventKey(detail?.eventKey ?? null);
       setOpen(true);
     };
     window.addEventListener(RECORD_ROUTINE_EVENT, on);
     return () => window.removeEventListener(RECORD_ROUTINE_EVENT, on);
   }, []);
-  return <RecordRoutinePanel open={open} onOpenChange={setOpen} startAt={startAt} />;
+  return <RecordRoutinePanel open={open} onOpenChange={setOpen} startAt={startAt} eventKey={eventKey} />;
 }
 
 const PROP_FIELDS = "name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id";
@@ -119,16 +122,23 @@ export function RecordRoutinePanel({
   open,
   onOpenChange,
   startAt = null,
+  eventKey = null,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   startAt?: LiveCheck | null;
+  eventKey?: string | null;
 }) {
   const [view, setView] = useState<View>({ name: "list" });
   useEffect(() => {
     if (open) setView(startAt ? { name: "check", kind: startAt } : { name: "list" });
   }, [open, startAt]);
   const data = usePanelData(open);
+  useEffect(()=>{
+    if(!open||!startAt||!eventKey||data.loading) return;
+    const item=data.items[startAt].find(item=>item.key===eventKey);
+    if(item) setView(current=>current.name==='check'&&current.kind===startAt ? {name:'item',item,from:startAt} : current);
+  },[open,startAt,eventKey,data.loading,data.items]);
   const role = useRole();
   const { homeTeamOf } = useHomeTeams();
   const team = homeTeamOf(role.userId ?? null);
@@ -619,6 +629,7 @@ function CheckForm({
       }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: ["record-routine"] });
+      void qc.invalidateQueries({ queryKey: ["operations-guest-reviews"] });
       void qc.invalidateQueries({ queryKey: ["routine-controls"] });
       void qc.invalidateQueries({ queryKey: ["routine-due"] });
       if (r.openTicketForm && drawer) {

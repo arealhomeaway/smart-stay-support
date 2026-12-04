@@ -1,0 +1,2 @@
+# Routine Work rules
+- Guest reviews list and its Routine Work count share operationsGuestReviewsOptions over existing guest_feedback and routine_controls; Open selects the exact review in the canonical routine panel, and saves invalidate both views. Why: matching counts and no parallel review writes while the two-step workflow is staged.

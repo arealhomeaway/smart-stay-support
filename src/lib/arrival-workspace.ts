@@ -2,6 +2,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { ArrivalResult } from './arrival-check';
+import type { PropertyLabelFields } from './property-label';
 
 export type ArrivalWorkspace = {
   id: string; ticket_id: string; home: string; property_id: string | null;
@@ -16,10 +17,31 @@ export type ArrivalWorkspace = {
   steps: Record<string, unknown>; recheck_flag: boolean; four_steps_enabled?: boolean;
   guest_informed: string[]; booked_at?: string | null;
   guidebook_url?: string | null;
+  team_a_visibility_enabled?: boolean;
 };
 
 type Rpc = { rpc: (name: string, args: Record<string, unknown>) => Promise<{data: unknown; error: { message: string } | null}> };
 export const arrivalRpc = supabase as unknown as Rpc;
+
+export type ArrivalListRow = {
+  id: string; ticket_id: string; home_label: string; property_id: string | null;
+  arrival_on: string; check_in_at: string; steps: Record<string, unknown>;
+  recheck_flag: boolean; status: 'open' | 'complete'; booked_at: string | null;
+  properties: PropertyLabelFields | null;
+};
+
+export function arrivalListOptions(demoMode: boolean) {
+  return queryOptions({
+    queryKey: ['routine-arrival-checks', demoMode],
+    queryFn: async (): Promise<ArrivalListRow[]> => {
+      const {data, error} = await arrivalRpc.rpc('operations_arrival_list', {_demo: demoMode});
+      if (error) throw new Error('Arrival checks could not load.');
+      if (!Array.isArray(data)) throw new Error('Arrival checks could not load.');
+      return data as ArrivalListRow[];
+    },
+    refetchInterval: 60_000,
+  });
+}
 
 export function arrivalWorkspaceOptions(ticketId: string) {
   return queryOptions({
@@ -29,16 +51,14 @@ export function arrivalWorkspaceOptions(ticketId: string) {
       if (error) throw new Error(error.message);
       if (!data) return null;
       const check = data as ArrivalWorkspace;
-      const [progress, notes] = await Promise.all([
-        supabase.from('arrival_checks').select('steps, recheck_flag, property_id, ownerrez_booking_id').eq('id', check.id).single(),
-        supabase.from('ticket_activity').select('external_id').eq('ticket_id', ticketId).eq('event_type', 'arrival_guest_informed'),
-      ]);
-      if (progress.error) throw new Error(progress.error.message);
+      // The guarded reader carries progress and references together. Never add an own-ticket
+      // identity gate after it: Team A must see unclaimed and other coordinators' arrivals.
+      if (check.team_a_visibility_enabled) return check;
+      // Retain existing note reads before the staged reader is applied; no table-access widening.
+      const notes = await supabase.from('ticket_activity').select('external_id').eq('ticket_id', ticketId).eq('event_type', 'arrival_guest_informed');
       if (notes.error) throw new Error(notes.error.message);
       return {
-        ...check, property_id: progress.data.property_id,
-        steps: (progress.data.steps ?? {}) as Record<string, unknown>,
-        recheck_flag: Boolean(progress.data.recheck_flag), booked_at: check.booked_at ?? null,
+        ...check, booked_at: check.booked_at ?? null,
         guest_informed: (notes.data ?? []).flatMap(n => n.external_id ? [n.external_id] : []),
       };
     },

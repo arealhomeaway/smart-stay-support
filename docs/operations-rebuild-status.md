@@ -49,10 +49,10 @@ Partly means not done. No item implies a live workflow change or publication.
 | 2 | Shift-end banner | Not built | Existing behavior retained |
 | 3 | Grouped menu and badges | Partly | Team A/B separate entry points only |
 | 4 | Every portal page guide and report | Not built | Read-only inventory researched; no guide implementation |
-| 5 | Routine Work four cards | Partly | Replacement four-card screen; arrivals selected, touchbase/survey open unchanged panel; Guest reviews still opens the old panel |
+| 5 | Routine Work four cards | Partly | Replacement four-card screen; arrivals selected, touchbase/survey unchanged; Guest reviews opens new list. Arrival list waits for Team A read package |
 | 6 | Arrival list | Partly | Four-step chips, Central dates, Same-day and closed check-in-day retention; Admin 80 real rows verified. Team A all-open visibility/booking read projection still pending per Emily's Dec 4 answer |
 | 7 | Four-step arrival check | Partly | Four saved boxes/shared page and drawer; canonical close/history/recheck release applied as 0403 after exact approval. Real guest closure not performed; Playbook and per-stay guidebook/lock facts missing |
-| 8 | Guest review two-step workflow | Not built | Existing workflow retained |
+| 8 | Guest review two-step workflow | Partly | New newest-first list/count and seven-day closed retention; exact review opens existing routine form. Two-step save/close and review-detail replacement pending |
 | 9 | Linked review ticket creation | Not built | Existing workflow retained |
 | 10 | New email leads | Not built | Existing workflow retained |
 | 11 | Options sent and two-day follow-up | Not built | Existing workflow retained |
@@ -135,3 +135,33 @@ Checked code, live functions/ACLs and signed-in Admin desktop/390 px preview. Pu
 Signed-in arrival Open link shows four boxes and the authenticated reader returns `four_steps_enabled=true`; unchecked real arrival correctly keeps Close disabled. Phone has no document overflow or runtime errors. No real arrival answers were changed, no guest completion was performed, and no outbound send occurred. Latest preview check is build OK. Team A visibility answer recorded for the next separate staged access package; existing read policies remain unchanged.
 
 Existing files modified in this approval turn: `roadmap.md` records applied milestone and Team A task; this report replaces pending-apply claims with verified results; generated migration journal/snapshot and generated client types were updated by the migration tool only. New files: migration 0403 and the applied-package receipt. No presentation or business logic outside the approved SQL was changed.
+
+## Team A visibility package and Guest reviews continuation, Dec 4
+
+Checked code, live arrival reader/policies/ACLs and functional-role membership definitions, and signed-in Admin desktop/390 px preview. Published version not checked or changed. No migration applied, no assignments changed, no guest response/save/close made and no external sends.
+
+Staged `operations-arrival-team-a-visibility`: exact captured reader/ACL/policy undo, helper-definition/ACL/policy preflight, one caller-bound read rule for active Team A roles and existing arrival leadership, narrow booking list, shared reader with exact Guest informed references, unchanged Admin-only reservation-table policy, existing test-only table exception retained, transactional approval audit and checksums. New read functions remain absent live and reader hash/policy remain captured-exact. Team B's former own/completed arrival table visibility is removed by the proposed policy, as explicitly requested; saved owners/history are not changed. Undo restores that previous policy exactly.
+
+The frontend now uses the staged list instead of direct reservation/own-ticket reads; until apply it visibly reports unavailable and does not invent a zero count. A separately approved live Team A/Team B sign-in and read test remains required after applying the package.
+
+Guest reviews continuation: 55 real review rows, 28 open in the shared Routine Work count; newest first and existing completed/cancelled reviews retained for fewer than seven days after close. Real review Open selects the exact review in the canonical routine response form; cancelling/Close returns to the list. Existing writes are retained, not a new fake two-step workflow. The spec's two independently persisted milestones, close gate, explicit No maintenance item and review-to-ticket transaction remain unfinished. Open on closed rows is also not delivered in this first pass. Existing 14-day/known-publish-date eligibility is retained for open work; no retroactive review automation introduced.
+
+Signed-in desktop and phone list/screenshots verified, shell Back visible after closing the panel; fresh phone form spans 390 px with no internal overflow, and Back returns to Routine Work. Existing Home and Team B filters remain reachable with no runtime errors. No guest write verification performed. Final focused checks: **82 passed, 0 failed**, including **22 isolated Team A apply/undo checks**. Platform preview check is build OK; no manual typecheck/build run. Full-suite reconciliation remains open until its results are recorded.
+
+### Existing files modified
+
+| File | Before | Now |
+| --- | --- | --- |
+| src/lib/arrival-workspace.ts | Separate progress/own-ticket notes after reader | Progress from canonical reader; staged caller-authenticated list; staged reference projection removes second own-ticket gate |
+| src/components/routines/ArrivalChecksSection.tsx | Direct check/ticket/property/reservation lookups | One staged Team A list read with explicit failure state |
+| src/components/tickets/AGENTS.md | Shared four-step rule | Documents one canonical read path without second own-ticket gate |
+| src/components/routines/RecordRoutinePanel.tsx | Opens category only | Optional exact review selection; existing saves invalidate shared review list/count |
+| src/routes/_authenticated/routines.tsx | Independent review count and category overlay | Shared review list/count and dedicated Guest reviews entry; failed arrival read says Unavailable |
+| src/lib/shell-nav.ts | Arrival default under Routine Work | Guest reviews named in the same shell trail |
+| src/lib/__tests__/shell-nav.test.ts | Arrival return test | Guest reviews return test added |
+| roadmap.md | Visibility and next page outstanding | Staged package and first review-list milestone; exact remaining blockers |
+| docs/operations-rebuild-status.md | Previous pass | Current acceptance rows, verification and explicit deviations |
+
+New source: `operations-guest-reviews.ts`, its pure tests, `routines.guest-reviews.tsx`, `arrival-team-a-visibility-sql.test.ts`, directory rule and staged visibility package. Generated route tree updated automatically. Package checksum verification passed. No unrelated business logic changed.
+
+Full-suite attempt in this pass did not finish and was stopped while entering `pilot-dispatch-sql.test.ts`; no final totals or clean full-suite claim. Nine failures were already visible in older Admin/role/grouped-menu, protected-Admin-switch and priority-source assertions, consistent with the previously recorded unresolved suite categories. No tests weakened. Full-suite acceptance remains Not built. All 82 focused checks completed successfully separately.
