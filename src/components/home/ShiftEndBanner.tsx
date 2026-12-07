@@ -1,6 +1,6 @@
 /** Change 5 of 5, item 1: shown on every page in the last 30 minutes of a shift. */
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { bannerText, dueToday, laterKey, shiftEndSoon } from "@/lib/shift-end-re
 import { currentOwnerId } from "@/lib/matters";
 
 export const MY_DUE_TICKET_FIELDS =
-  "id, ref, title, priority, status, functional_role_code, import_hold, external_source, external_status, handoff_status, next_action, response_due_at, action_due_at, due_on, assigned_to, current_action_owner, record_owner, accountable_owner, pending_handoff_to";
+  "id, ref, title, properties(name, nickname, address_line1, unit, city, state, postal_code), priority, status, functional_role_code, import_hold, external_source, external_status, handoff_status, next_action, response_due_at, action_due_at, due_on, assigned_to, current_action_owner, record_owner, accountable_owner, pending_handoff_to";
 
 /** My open tickets with a same-day due date (due_on is read only once it exists). */
 export function useMyDueToday(userId: string | null, enabled: boolean) {
@@ -35,6 +35,7 @@ export function useMyDueToday(userId: string | null, enabled: boolean) {
 }
 
 export function ShiftEndBanner() {
+  const pathname = useRouterState({select:s=>s.location.pathname});
   const userId = useCurrentUserId();
   const role = useRole();
   const { demoMode } = useDemo();
@@ -53,9 +54,9 @@ export function ShiftEndBanner() {
     // Staged (shift-end-reminder): until approved the function is missing and this quietly does nothing.
     void supabase.rpc("notify_my_shift_end" as never, { _ends_at: endIso, _open_due: n, _demo: demoMode } as never);
   }, [endIso, due.data, n, demoMode]);
-  if (!endIso || !userId || hidden || role.readOnly) return null;
+  if (pathname === "/prepare-handoffs" || n === 0 || !endIso || !userId || hidden || role.readOnly) return null;
   return (
-    <div role="status" data-tour="shift-end-banner" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+    <div role="status" data-tour="shift-end-banner" className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-ops-warning text-ops-warning-foreground p-3 text-sm">
       <p className="flex-1 font-medium">{bannerText(endIso, n)}</p>
       <Button asChild className="min-h-11"><Link to="/prepare-handoffs">Prepare handoffs</Link></Button>
       <Button variant="ghost" className="min-h-11" onClick={() => { sessionStorage.setItem(laterKey(userId, endIso), "1"); setHidden("1"); }}>Later</Button>

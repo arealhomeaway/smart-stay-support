@@ -225,7 +225,8 @@ export function sweepBridgeCandidate(raw: BridgeRawTask, startLine: string | nul
   const created = Date.parse(breezewayUtc(raw.created_at ?? null) ?? "");
   if (raw.reported_issue === true && Number.isFinite(created) && created >= line) return true;
   const finished = Date.parse(breezewayUtc(raw.finished_at ?? null) ?? "");
-  return rawIsFinishedMaintenance(raw) && Number.isFinite(finished) && finished >= line;
+  const inspection = (raw.type_department ?? "").toLowerCase() === "inspection" && stageIsFinished(raw);
+  return (rawIsFinishedMaintenance(raw) || inspection) && Number.isFinite(finished) && finished >= line;
 }
 
 /** One Breezeway work order as the ticket's Repair card shows it (mirror only). */

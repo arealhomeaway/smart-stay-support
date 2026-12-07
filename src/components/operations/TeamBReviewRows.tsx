@@ -20,15 +20,18 @@ export function useTeamBReviews(demoMode: boolean, enabled: boolean) {
     queryKey: ["team-b-reviews", demoMode],
     enabled,
     queryFn: async () => {
-      const [dr, rc] = await Promise.all([
+      const [dr, rc, wo] = await Promise.all([
         supabase.from("departure_reviews")
           .select("id, property_id, status, clean_name, clean_completed_at, stay_departure, created_at, properties(name, nickname, address_line1, unit, city, state, postal_code, lifecycle_status)")
           .eq("team", "property_operations").eq("is_demo", demoMode).order("clean_completed_at", { ascending: false }).limit(500),
         supabase.from("routine_controls").select(ROUTINE_COLS)
           .eq("kind", "maintenance_review").eq("is_demo", demoMode).order("due_at", { ascending: true }).limit(1000),
+        supabase.from("breezeway_work_orders").select("id, department").eq("department", "inspection"),
       ]);
       if (dr.error) throw dr.error;
       if (rc.error) throw rc.error;
+      if (wo.error) throw wo.error;
+      const departments = new Map((wo.data ?? []).map(w=>[w.id,w.department]));
       const label = (p: unknown): string => (p ? formatPropertyLabel(p as never).primary : "");
       const items: TeamBReviewItem[] = [];
       for (const r of dr.data ?? []) {
@@ -40,7 +43,7 @@ export function useTeamBReviews(demoMode: boolean, enabled: boolean) {
       for (const r of rc.data ?? []) {
         if (r.properties?.lifecycle_status === "onboarding" || isOldBacklog(r)) continue;
         routines.set(r.id, r as unknown as RoutineRow);
-        const it = reviewItem({ source: "routine", id: r.id, status: r.status, due_at: r.due_at, ...("due_on" in r ? { due_on: (r as { due_on: string | null }).due_on } : {}), title: r.title, property: label(r.properties) });
+        const it = reviewItem({ source: "routine", id: r.id, status: r.status, department: departments.get(r.event_key?.replace(/^bz_maint:/, "") ?? "") ?? null, due_at: r.due_at, ...("due_on" in r ? { due_on: (r as { due_on: string | null }).due_on } : {}), title: r.title, property: label(r.properties) });
         if (it) items.push({ ...it, property_id: r.property_id, created_at: r.created_at, owner: r.assigned_to, due_at: r.due_at });
       }
       return { items, routines };

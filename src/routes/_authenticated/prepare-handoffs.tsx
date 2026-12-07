@@ -1,134 +1,80 @@
-import { ticketHash } from "@/lib/ticket-number";
-/**
- * Prepare handoffs (change 5 of 5, items 1 and 2): my open tickets due today, each with
- * "Hand off to [next person]" and a Hand off all. Uses the existing End my shift handoff
- * (end_my_shift), so the receiver sees it in Handoffs waiting for you and can Accept or
- * Decline, and each handoff adds an update on the ticket. The next person comes from
- * shift_handoff_defaults (coverage schedule, time off skipped).
- */
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { SectionCard } from "@/components/ui/page";
-import { Skeleton } from "@/components/ui/skeleton";
-import { useDemo } from "@/components/DemoProvider";
-import { useRole } from "@/hooks/useRole";
-import { displayName, useCurrentUserId, useStaffDirectory } from "@/hooks/useTeam";
-import { useMyShift } from "@/components/home/MyShift";
-import { useMyDueToday } from "@/components/home/ShiftEndBanner";
-import { defaultDue, defaultReceiver, handoffAt, myTeamToday, type HandoffDefault, type HandoffTicket } from "@/lib/my-shift";
-import { priorityMeta } from "@/lib/tickets";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useDemo } from '@/components/DemoProvider';
+import { useRole } from '@/hooks/useRole';
+import { displayName, useCurrentUserId, useStaffDirectory } from '@/hooks/useTeam';
+import { useMyShift } from '@/components/home/MyShift';
+import { useMyDueToday } from '@/components/home/ShiftEndBanner';
+import { defaultReceiver, handoffAt, myTeamToday, type HandoffDefault, type HandoffTicket } from '@/lib/my-shift';
+import { immediateHandoffItem } from '@/lib/operations-handoff';
+import { formatPropertyLabel } from '@/lib/property-label';
+import { OperationsPriority } from '@/components/operations/TeamBQueue';
+import { dueDateLabel } from '@/lib/ticket-due-date';
 
-export const Route = createFileRoute("/_authenticated/prepare-handoffs")({
-  head: () => ({
-    meta: [
-      { title: "Prepare handoffs: Resolve" },
-      { name: "description", content: "Hand off your open tickets due today before your shift ends." },
-      { property: "og:title", content: "Prepare handoffs: Resolve" },
-      { property: "og:description", content: "Hand off today's open tickets to the next person on shift." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
-  component: PrepareHandoffs,
+export const Route = createFileRoute('/_authenticated/prepare-handoffs')({
+  head: () => ({ meta: [
+    { title:'Prepare your handoffs · Resolve Operations' },
+    { name:'description',content:'Pass same-day tickets to the next scheduled teammate in one tap.' },
+    { property:'og:title',content:'Prepare your handoffs · Resolve Operations' },
+    { property:'og:description',content:'Same-day tickets, optional notes and scheduled handoffs.' },
+    { property:'og:type',content:'website' },{ name:'twitter:card',content:'summary' },
+  ] }), component: PrepareHandoffs,
 });
-
-type Draft = { done: string; next: string };
-
+type Row = HandoffTicket & { due_on?: string|null; properties?: Parameters<typeof formatPropertyLabel>[0] };
 function PrepareHandoffs() {
-  const userId = useCurrentUserId();
-  const role = useRole();
-  const { demoMode } = useDemo();
-  const qc = useQueryClient();
-  const { data: staff } = useStaffDirectory();
-  const shift = useMyShift(userId, role.roles.includes("tech"));
-  const at = useMemo(() => (shift.data?.shift ? handoffAt("end_of_shift", shift.data.shift) : new Date().toISOString()), [shift.data]);
-  const myTeam = shift.data?.shift ? myTeamToday(shift.data.shift) : null;
-  const due = useMyDueToday(userId, true);
-  const defaults = useQuery({
-    queryKey: ["shift-handoff-defaults", at],
-    queryFn: async (): Promise<HandoffDefault[]> => {
-      const { data, error } = await supabase.rpc("shift_handoff_defaults", { _at: at });
-      if (error) throw error;
-      return (data ?? []) as HandoffDefault[];
-    },
-  });
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({});
-  const [busy, setBusy] = useState<string | null>(null);
-  const rows = (due.data ?? []) as unknown as HandoffTicket[];
-  useEffect(() => {
-    setDrafts((p) => {
-      const n = { ...p };
-      for (const t of rows) n[t.id] ??= { done: "", next: t.next_action ?? "" };
-      return n;
-    });
-  }, [due.data]);
-
-  const nameOf = (id: string | null | undefined) => displayName((staff ?? []).find((p) => p.id === id) ?? null);
-  const receiverOf = (t: HandoffTicket) => defaultReceiver(t, defaults.data ?? [], myTeam);
-  const ok = (t: HandoffTicket) => Boolean(receiverOf(t)?.user_id && drafts[t.id]?.done.trim() && drafts[t.id]?.next.trim());
-
-  const send = async (list: HandoffTicket[], key: string) => {
+  const userId=useCurrentUserId(),role=useRole(),qc=useQueryClient();
+  const { demoMode,demoReady }=useDemo();
+  const staff=useStaffDirectory(),shift=useMyShift(userId,role.roles.includes('tech'));
+  const at=useMemo(()=>shift.data?.shift ? handoffAt('end_of_shift',shift.data.shift) : new Date().toISOString(),[shift.data]);
+  const myTeam=shift.data?.shift ? myTeamToday(shift.data.shift) : null;
+  const due=useMyDueToday(userId,demoReady);
+  const defaults=useQuery({ queryKey:['shift-handoff-defaults',at],enabled:demoReady,queryFn:async()=>{
+    const r=await supabase.rpc('shift_handoff_defaults',{_at:at});if(r.error)throw r.error;return (r.data??[]) as HandoffDefault[];
+  }});
+  const ready=useQuery({queryKey:['operations-shift-handoff-ready'],enabled:demoReady,retry:false,queryFn:async()=>{
+    const r=await supabase.rpc('operations_shift_handoff_ready' as never);return !r.error && r.data===true;
+  }});
+  const [notes,setNotes]=useState<Record<string,string>>({}),[busy,setBusy]=useState<string|null>(null);
+  const [sent,setSent]=useState<Record<string,{row:Row;name:string}>>({});
+  const rows=(due.data??[]) as unknown as Row[];
+  const nameOf=(id:string|null|undefined)=>displayName((staff.data??[]).find(p=>p.id===id)??null);
+  const receiver=(t:Row)=>defaultReceiver(t,defaults.data??[],myTeam);
+  async function send(list:Row[],key:string) {
+    if(role.readOnly || !ready.data || busy)return;
     setBusy(key);
     try {
-      const items = list.map((t) => ({
-        ticket_id: t.id,
-        to_user: receiverOf(t)!.user_id,
-        to_role: null,
-        done: drafts[t.id]!.done.trim(),
-        next_step: drafts[t.id]!.next.trim(),
-        due_at: defaultDue(t) || new Date(Date.parse(at) + 3600_000).toISOString(),
-      }));
-      const { data, error } = await supabase.rpc("end_my_shift", { _kind: "end_of_shift", _at: at, _items: items as never, _nothing: false, _demo: demoMode });
-      if (error) throw new Error(error.message);
-      const n = Number((data as { handoffs?: number } | null)?.handoffs ?? 0);
-      toast.success(`${n} handoff${n === 1 ? "" : "s"} sent`);
-      await qc.invalidateQueries({ queryKey: ["my-due-today"] });
-      await qc.invalidateQueries({ queryKey: ["home-my-work"] });
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "The handoff could not be sent.");
-    } finally { setBusy(null); }
-  };
-
-  if (due.isPending || defaults.isPending) return <Skeleton className="h-64 w-full" />;
-  const ready = rows.filter(ok);
-  return (
-    <div className="space-y-4" data-tour="prepare-handoffs">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-semibold">Prepare handoffs</h1>
-          <p className="text-sm text-muted-foreground">Your open tickets due today.</p>
-        </div>
-        <Button className="min-h-11" data-tour="hand-off-all" disabled={!rows.length || ready.length !== rows.length || busy !== null} onClick={() => void send(rows, "all")}>Hand off all</Button>
-      </header>
-      <SectionCard title={`Due today (${rows.length})`}>
-        {rows.length === 0 ? <p className="text-sm text-muted-foreground">Nothing due today. You can still use End my shift on Home.</p> : (
-          <ul className="divide-y divide-border">
-            {rows.map((t) => {
-              const r = receiverOf(t);
-              return (
-                <li key={t.id} className="space-y-2 py-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-muted px-2 py-0.5 text-xs">{priorityMeta(t.priority).short}</span>
-                    <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="font-medium hover:underline">{t.ref ? `${ticketHash(t)} ` : ""}{t.title ?? "Ticket"}</Link>
-                  </div>
-                  <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
-                    <Input aria-label="Done so far" placeholder="Done so far" value={drafts[t.id]?.done ?? ""} onChange={(e) => setDrafts((d) => ({ ...d, [t.id]: { ...d[t.id]!, done: e.target.value } }))} />
-                    <Input aria-label="Next step" placeholder="Next step" value={drafts[t.id]?.next ?? ""} onChange={(e) => setDrafts((d) => ({ ...d, [t.id]: { ...d[t.id]!, next: e.target.value } }))} />
-                    <Button variant="outline" className="min-h-11" disabled={!ok(t) || busy !== null} onClick={() => void send([t], t.id)}>
-                      {r?.user_id ? `Hand off to ${nameOf(r.user_id)}` : "Nobody else on shift"}
-                    </Button>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </SectionCard>
-    </div>
-  );
+      const items=list.map(t=>immediateHandoffItem(t.id,receiver(t)?.user_id??null,notes[t.id]??''));
+      const r=await supabase.rpc('end_my_shift',{_kind:'end_of_shift',_at:at,_items:items,_nothing:false,_demo:demoMode});
+      if(r.error)throw new Error(r.error.message);
+      setSent(prev=>({...prev,...Object.fromEntries(list.map(t=>[t.id,{row:t,name:nameOf(receiver(t)?.user_id)}]))}));
+      toast.success(key==='all'?'All same-day tickets handed off':`Handed off to ${nameOf(receiver(list[0]??{} as Row)?.user_id)}`,{duration:3000});
+      await Promise.all(['my-due-today','home-my-work','team-queue','team-queue-handoffs','shift-handoffs'].map(k=>qc.invalidateQueries({queryKey:[k]})));
+    } catch(e){toast.error(e instanceof Error?e.message:'Not handed off. Try again.');} finally{setBusy(null);}
+  }
+  if(!demoReady || due.isPending || defaults.isPending)return <Skeleton className="h-64 w-full"/>;
+  const available=rows.filter(t=>!sent[t.id]);
+  const displayed=[...available,...Object.values(sent).map(s=>s.row)];
+  return <div className="space-y-5" data-tour="prepare-handoffs">
+    <header className="flex flex-wrap items-start justify-between gap-3"><div>
+      <p className="text-xs font-semibold text-muted-foreground">Replaces the Telegram handoff chat</p>
+      <h1 className="mt-1 text-3xl font-bold">Prepare your handoffs</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Your open tickets with a same-day SLA. Each goes to the next person on your team's schedule.</p>
+    </div><Button className="min-h-11" data-tour="hand-off-all" disabled={!ready.data||role.readOnly||!available.length||available.some(t=>!receiver(t)?.user_id)||busy!==null} onClick={()=>void send(available,'all')}>Hand off all</Button></header>
+    {(due.isError||defaults.isError)&&<p role="alert">Handoffs could not be loaded. Try again.</p>}
+    {!ready.data && <p role="status" className="text-sm text-muted-foreground">Immediate handoffs are not ready yet.</p>}
+    <section className="overflow-hidden rounded-xl border border-border bg-card" aria-label="Same-day tickets">
+      {!displayed.length?<p className="p-5 text-sm text-muted-foreground">No open same-day tickets. You're clear to log off.</p>:<ul className="divide-y divide-border">{displayed.map(t=><li key={t.id} className="space-y-3 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><OperationsPriority priority={t.priority}/><Button asChild variant="link" className="h-auto min-h-11 whitespace-normal px-0 text-left"><Link to="/tickets/$ticketId" params={{ticketId:t.id}}>{t.title??'Ticket'}</Link></Button></div>
+          <p className="text-sm text-muted-foreground">{formatPropertyLabel(t.properties).primary} · due {t.due_on?dueDateLabel(t.due_on):'today'} · {t.status.replace(/_/g,' ')}</p></div>
+          {sent[t.id]?<span className="rounded-full bg-ops-source px-3 py-2 text-sm text-ops-source-foreground">Handed to {sent[t.id]?.name}</span>:<Button variant="outline" className="min-h-11" disabled={!ready.data||role.readOnly||!receiver(t)?.user_id||busy!==null} onClick={()=>void send([t],t.id)}>{receiver(t)?.user_id?`Hand off to ${nameOf(receiver(t)?.user_id)}`:'Nobody else on the schedule'}</Button>}
+        </div>{!sent[t.id]&&<label className="block space-y-1 text-sm">Handoff note<Input aria-label={`Handoff note: ${t.title??'Ticket'}`} placeholder="What's done, what's next" maxLength={2000} value={notes[t.id]??''} onChange={e=>setNotes(n=>({...n,[t.id]:e.target.value}))}/></label>}
+      </li>)}</ul>}
+    </section>
+  </div>;
 }

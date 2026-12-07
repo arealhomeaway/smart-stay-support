@@ -160,7 +160,7 @@ export function rollUpReported<T extends TeamBTicket>(rows: T[]): Array<T & { ro
 
 export type ReviewSourceRow =
   | { source: "departure"; id: string; status: string; clean_completed_at: string | null; stay_departure: string | null; title: string | null; property: string }
-  | { source: "routine"; id: string; status: string; due_at: string | null; due_on?: string | null; title: string | null; property: string };
+  | { source: "routine"; id: string; status: string; due_at: string | null; due_on?: string | null; department?: string | null; title: string | null; property: string };
 
 export type TeamBReviewItem = {
   source: "departure" | "routine";
@@ -192,7 +192,7 @@ export function reviewItem(r: ReviewSourceRow): TeamBReviewItem | null {
     return { source: "departure", id: r.id, tab: "cleaning", title: r.title || "Cleaning review", property: r.property,
       status: closed ? "closed" : "open", due_on: at ? centralDate(new Date(at)) : null };
   }
-  return { source: "routine", id: r.id, tab: isLawnReview(r.title) ? "lawn" : "maintenance",
+  return { source: "routine", id: r.id, tab: r.department?.toLowerCase() === "inspection" ? "inspection" : isLawnReview(r.title) ? "lawn" : "maintenance",
     title: r.title || "Maintenance review", property: r.property, status: closed ? "closed" : "open",
     due_on: r.due_on ?? (r.due_at ? centralDate(new Date(r.due_at)) : null) };
 }

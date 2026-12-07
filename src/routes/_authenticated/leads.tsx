@@ -1,7 +1,5 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { RequireCapability } from "@/components/RequireCapability";
-import { useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_authenticated/leads")({
   head: () => ({
@@ -30,30 +28,4 @@ export const Route = createFileRoute("/_authenticated/leads")({
   errorComponent: () => <p className="text-muted-foreground">Leads could not be loaded.</p>,
 });
 
-function LeadsLayout() {
-  const { isSupervisor } = useRole();
-  return (
-    <div className="space-y-5">
-      <nav className="flex flex-wrap items-center gap-1" aria-label="Lead views">
-        <SubLink to="/leads">Leads</SubLink>
-        <SubLink to="/leads/my-leads">My leads</SubLink>
-        {isSupervisor ? <SubLink to="/leads/manager">Manager</SubLink> : null}
-      </nav>
-      <Outlet />
-    </div>
-  );
-}
-
-function SubLink({ to, children }: { to: string; children: ReactNode }) {
-  return (
-    <Link
-      to={to}
-      activeOptions={{ exact: true }}
-      activeProps={{ className: "bg-card text-foreground shadow-card" }}
-      inactiveProps={{ className: "text-muted-foreground hover:text-foreground" }}
-      className="rounded-md border border-transparent px-3 py-1.5 text-sm font-medium"
-    >
-      {children}
-    </Link>
-  );
-}
+function LeadsLayout() { return <Outlet />; }

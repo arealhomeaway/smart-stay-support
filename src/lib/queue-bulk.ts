@@ -129,8 +129,6 @@ export function planBulkUpdate(request: BulkRequest): BulkPlan {
     const dueOn = String(request.dueOn ?? "");
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dueOn)) return { ok: false, error: "Pick a date." };
     const reason = String(request.reason ?? "").trim();
-    if (request.anyLocked && reason.length < DUE_REASON_MIN)
-      return { ok: false, error: "Write a short reason. Some of these due dates are locked." };
     return { ok: true, ticketIds: ids, action: "due", patch: { due_on: dueOn }, reason: reason || null };
   }
 

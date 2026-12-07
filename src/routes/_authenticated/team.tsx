@@ -5,6 +5,7 @@ import { RequireCapability } from "@/components/RequireCapability";
 import { ScheduleTab } from "@/components/team/ScheduleTab";
 import { UsersTab } from "@/components/team/UsersTab";
 import { TeamInvitePanel } from "@/components/TeamInvitePanel";
+import { OperationsCoverage } from "@/components/operations/OperationsCoverage";
 import { useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_authenticated/team")({
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/_authenticated/team")({
 
 function TeamPage() {
   const { isAdmin, can, readOnly } = useRole();
+  if (can("oversight")) return <OperationsCoverage />;
   // Admin manages everyone. The Operations Supervisor and the Director of
   // Operations add Operations users (Coordinator and Supervisor) only.
   const opsInvite = !isAdmin && !readOnly && can("ops_user_invite");

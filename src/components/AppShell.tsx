@@ -316,7 +316,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     // Guided tours (Admin, Nov 16): one tour per team, started from the header or Help.
     <GuidedTourProvider disabled={rolesLoading || vendorMode || ownerMode}>
-    <SidebarProvider className={!ownerMode && !vendorMode && !onboardingOnly && (pathname === "/dashboard" || pathname.startsWith("/routines") || (pathname === "/team-queue" && recordSearch["team"] !== "a")) ? "operations-shell" : undefined}>
+    <SidebarProvider className={!ownerMode && !vendorMode && !onboardingOnly && (["/dashboard", "/oversight", "/prepare-handoffs", "/team", "/guest-ready-standards"].includes(pathname) || pathname.startsWith("/leads") || pathname.startsWith("/claims") || pathname.startsWith("/routines") || (pathname === "/team-queue" && recordSearch["team"] !== "a")) ? "operations-shell" : undefined}>
       <CloseMenuOnPageChange />
       <Sidebar collapsible="icon">
         <SidebarHeader>
@@ -439,7 +439,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                   </div>
                 )}
-                {!vendorMode && !ownerMode ? <TakeTourButton /> : null}
+                {showLogTicket && <Button asChild className="min-h-11"><Link to="/team-b/new-ticket"><Plus className="size-4" aria-hidden="true" /> New ticket</Link></Button>}
                 {!vendorMode && !ownerMode && can("oversight") && (
                   <IconAction to="/oversight" label="Alerts and escalations">
                     <ShieldAlert className="size-4" aria-hidden="true" />

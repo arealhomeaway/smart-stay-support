@@ -94,6 +94,7 @@ import { Route as AuthenticatedLeadsIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedLeadsManagerRouteImport } from './routes/_authenticated/leads.manager'
 import { Route as AuthenticatedLeadsMyLeadsRouteImport } from './routes/_authenticated/leads.my-leads'
 import { Route as AuthenticatedLeadsNewRouteImport } from './routes/_authenticated/leads.new'
+import { Route as AuthenticatedLeadsOptionsSentRouteImport } from './routes/_authenticated/leads.options-sent'
 import { Route as AuthenticatedLeadsPipelineRouteImport } from './routes/_authenticated/leads.pipeline'
 import { Route as AuthenticatedOnboardingIndexRouteImport } from './routes/_authenticated/onboarding.index'
 import { Route as AuthenticatedOnboardingPropertyIdRouteImport } from './routes/_authenticated/onboarding.$propertyId'
@@ -614,6 +615,12 @@ const AuthenticatedLeadsNewRoute = AuthenticatedLeadsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AuthenticatedLeadsRoute,
 } as any)
+const AuthenticatedLeadsOptionsSentRoute =
+  AuthenticatedLeadsOptionsSentRouteImport.update({
+    id: '/options-sent',
+    path: '/options-sent',
+    getParentRoute: () => AuthenticatedLeadsRoute,
+  } as any)
 const AuthenticatedLeadsPipelineRoute =
   AuthenticatedLeadsPipelineRouteImport.update({
     id: '/pipeline',
@@ -973,6 +980,7 @@ export interface FileRoutesByFullPath {
   '/leads/manager': typeof AuthenticatedLeadsManagerRoute
   '/leads/my-leads': typeof AuthenticatedLeadsMyLeadsRoute
   '/leads/new': typeof AuthenticatedLeadsNewRoute
+  '/leads/options-sent': typeof AuthenticatedLeadsOptionsSentRoute
   '/leads/pipeline': typeof AuthenticatedLeadsPipelineRoute
   '/onboarding/$propertyId': typeof AuthenticatedOnboardingPropertyIdRoute
   '/onboarding/handoff-standard': typeof AuthenticatedOnboardingHandoffStandardRoute
@@ -1100,6 +1108,7 @@ export interface FileRoutesByTo {
   '/leads/manager': typeof AuthenticatedLeadsManagerRoute
   '/leads/my-leads': typeof AuthenticatedLeadsMyLeadsRoute
   '/leads/new': typeof AuthenticatedLeadsNewRoute
+  '/leads/options-sent': typeof AuthenticatedLeadsOptionsSentRoute
   '/leads/pipeline': typeof AuthenticatedLeadsPipelineRoute
   '/onboarding/$propertyId': typeof AuthenticatedOnboardingPropertyIdRoute
   '/onboarding/handoff-standard': typeof AuthenticatedOnboardingHandoffStandardRoute
@@ -1235,6 +1244,7 @@ export interface FileRoutesById {
   '/_authenticated/leads/manager': typeof AuthenticatedLeadsManagerRoute
   '/_authenticated/leads/my-leads': typeof AuthenticatedLeadsMyLeadsRoute
   '/_authenticated/leads/new': typeof AuthenticatedLeadsNewRoute
+  '/_authenticated/leads/options-sent': typeof AuthenticatedLeadsOptionsSentRoute
   '/_authenticated/leads/pipeline': typeof AuthenticatedLeadsPipelineRoute
   '/_authenticated/onboarding/$propertyId': typeof AuthenticatedOnboardingPropertyIdRoute
   '/_authenticated/onboarding/handoff-standard': typeof AuthenticatedOnboardingHandoffStandardRoute
@@ -1370,6 +1380,7 @@ export interface FileRouteTypes {
     | '/leads/manager'
     | '/leads/my-leads'
     | '/leads/new'
+    | '/leads/options-sent'
     | '/leads/pipeline'
     | '/onboarding/$propertyId'
     | '/onboarding/handoff-standard'
@@ -1497,6 +1508,7 @@ export interface FileRouteTypes {
     | '/leads/manager'
     | '/leads/my-leads'
     | '/leads/new'
+    | '/leads/options-sent'
     | '/leads/pipeline'
     | '/onboarding/$propertyId'
     | '/onboarding/handoff-standard'
@@ -1631,6 +1643,7 @@ export interface FileRouteTypes {
     | '/_authenticated/leads/manager'
     | '/_authenticated/leads/my-leads'
     | '/_authenticated/leads/new'
+    | '/_authenticated/leads/options-sent'
     | '/_authenticated/leads/pipeline'
     | '/_authenticated/onboarding/$propertyId'
     | '/_authenticated/onboarding/handoff-standard'
@@ -2305,6 +2318,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLeadsNewRouteImport
       parentRoute: typeof AuthenticatedLeadsRoute
     }
+    '/_authenticated/leads/options-sent': {
+      id: '/_authenticated/leads/options-sent'
+      path: '/options-sent'
+      fullPath: '/leads/options-sent'
+      preLoaderRoute: typeof AuthenticatedLeadsOptionsSentRouteImport
+      parentRoute: typeof AuthenticatedLeadsRoute
+    }
     '/_authenticated/leads/pipeline': {
       id: '/_authenticated/leads/pipeline'
       path: '/pipeline'
@@ -2658,6 +2678,7 @@ interface AuthenticatedLeadsRouteChildren {
   AuthenticatedLeadsManagerRoute: typeof AuthenticatedLeadsManagerRoute
   AuthenticatedLeadsMyLeadsRoute: typeof AuthenticatedLeadsMyLeadsRoute
   AuthenticatedLeadsNewRoute: typeof AuthenticatedLeadsNewRoute
+  AuthenticatedLeadsOptionsSentRoute: typeof AuthenticatedLeadsOptionsSentRoute
   AuthenticatedLeadsPipelineRoute: typeof AuthenticatedLeadsPipelineRoute
   AuthenticatedLeadsIndexRoute: typeof AuthenticatedLeadsIndexRoute
 }
@@ -2666,6 +2687,7 @@ const AuthenticatedLeadsRouteChildren: AuthenticatedLeadsRouteChildren = {
   AuthenticatedLeadsManagerRoute: AuthenticatedLeadsManagerRoute,
   AuthenticatedLeadsMyLeadsRoute: AuthenticatedLeadsMyLeadsRoute,
   AuthenticatedLeadsNewRoute: AuthenticatedLeadsNewRoute,
+  AuthenticatedLeadsOptionsSentRoute: AuthenticatedLeadsOptionsSentRoute,
   AuthenticatedLeadsPipelineRoute: AuthenticatedLeadsPipelineRoute,
   AuthenticatedLeadsIndexRoute: AuthenticatedLeadsIndexRoute,
 }

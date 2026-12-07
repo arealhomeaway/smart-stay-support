@@ -30,6 +30,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { submitHelpTicket } from "@/lib/help-feedback.functions";
+import { pageGuideFor } from "@/lib/page-guides";
 import { helpSideFor } from "@/lib/help-position";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -91,6 +92,10 @@ export function HelpFeedbackButton() {
   const submit = useServerFn(submitHelpTicket);
   const { can } = useRole();
   const [open, setOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [step, setStep] = useState(0);
+  const guide = pageGuideFor(loc.pathname);
+  useEffect(() => { setStep(0); setHelpOpen(false); }, [loc.pathname]);
   const [kind, setKind] = useState<"issue" | "suggestion" | null>(null);
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -144,7 +149,7 @@ export function HelpFeedbackButton() {
   return (
     <>
       <TooltipProvider delayDuration={200}>
-        <DropdownMenu>
+        <DropdownMenu open={helpOpen} onOpenChange={(o) => { setHelpOpen(o); if(o) setStep(0); }}>
           <Tooltip>
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
@@ -164,7 +169,7 @@ export function HelpFeedbackButton() {
             </TooltipTrigger>
             <TooltipContent side="left">Help & Feedback</TooltipContent>
           </Tooltip>
-          <DropdownMenuContent side="top" align={helpSide === "left" ? "start" : "end"} className="z-[70] mb-2 w-56" data-help-feedback="">
+          <DropdownMenuContent side="top" align={helpSide === "left" ? "start" : "end"} className="z-[70] mb-2 w-80 max-w-[calc(100vw-2rem)]" data-help-feedback="">
             {can("coaching") && (
               <DropdownMenuItem asChild>
                 <Link to="/coach">
@@ -172,11 +177,11 @@ export function HelpFeedbackButton() {
                 </Link>
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem asChild>
-              <Link to="/welcome">
-                <CircleHelp className="size-4" aria-hidden="true" /> Help & guides
-              </Link>
-            </DropdownMenuItem>
+            <div className="space-y-3 p-3" aria-label={`${guide.name} guide`}>
+              <div className="flex items-start justify-between gap-2"><p className="text-sm font-semibold">{guide.name} guide · Step {step + 1} of {guide.steps.length}</p><Button variant="ghost" size="icon" aria-label="Close page guide" onClick={() => setHelpOpen(false)}><X className="size-4" /></Button></div>
+              <p className="text-sm leading-relaxed">{guide.steps[step]}</p>
+              <div className="flex justify-between gap-2"><Button variant="outline" className="min-h-11" disabled={step===0} onClick={() => setStep(s=>Math.max(0,s-1))}>Back</Button><Button className="min-h-11" onClick={() => step===guide.steps.length-1 ? setHelpOpen(false) : setStep(s=>s+1)}>{step===guide.steps.length-1?'Done':'Next'}</Button></div>
+            </div>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => setOpen(true)}>
               <Paperclip className="size-4" aria-hidden="true" /> Report a problem or suggestion

@@ -51,9 +51,12 @@ describe("automations-list package", () => {
     expect((await db.query(`SELECT enabled FROM public.feature_flags WHERE key='work_map'`)).rows[0].enabled).toBe(false);
     expect((await db.query(`SELECT count(*)::int n FROM public.audit_log WHERE action='automation_switch'`)).rows[0].n).toBe(1);
   });
-  it("protected switches are refused, even for Admin", async () => {
-    await as(ADMIN);
+  it("Admin can edit every switch while Directors retain the protected-switch limit", async () => {
+    await as(DIR);
     expect(await fails(`SELECT public.set_automation_switch('email_intake', true)`)).toBe(true);
+    await as(ADMIN);
+    await db.exec(`SELECT public.set_automation_switch('email_intake', true)`);
+    expect((await db.query(`SELECT enabled FROM public.feature_flags WHERE key='email_intake'`)).rows[0].enabled).toBe(true);
   });
   it("undo removes only the new functions", async () => {
     await db.exec(read("99-undo.sql"));

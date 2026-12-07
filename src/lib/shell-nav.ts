@@ -146,7 +146,7 @@ export const PAGE_TAB_GROUPS: PageTabGroup[] = [
   {
     key: "bookings-leads",
     match: (p) =>
-      ["/direct-bookings", "/leads", "/inquiry-sources"].some((r) => p === r || p.startsWith(r + "/")) ||
+      ["/direct-bookings", "/inquiry-sources"].some((r) => p === r || p.startsWith(r + "/")) ||
       p === "/availability-finder",
     tabs: [
       { label: "Requests", to: "/direct-bookings", capability: "direct_bookings_work" },
@@ -339,50 +339,39 @@ const tabPaths = (key: string) =>
  * see what they can open.
  */
 const OPERATIONS_MENU: MenuGroup[] = [
-  {
-    label: "My day",
-    items: [
-      { key: "dashboard", label: "Home", to: "/dashboard" },
-      { key: "routines", label: "Routine Work", to: "/routines", capability: "routines", alsoActive: ["/routines"] },
-      { key: "after-stay-blocks", label: "After-stay blocks", to: "/routines", search: {view: "after-stay-blocks"}, capability: "routines" },
-      { key: "extension-check-ins", label: "Extension check-ins", to: "/routines", search: {view: "extension-check-ins"}, capability: "routines" },
-      { key: "team-queue", label: "Team A Queue", to: "/team-queue", search: { team: "a" } },
-      { key: "team-b-queue", label: "Team B Queue", to: "/team-queue", search: { team: "b" } },
-      // Placeholder: where Direct Bookings opens is decided per person below.
-      { key: "bookings-leads", label: "Direct Bookings", to: "/direct-bookings", alsoActive: DIRECT_BOOKINGS_MENU_PATHS },
-      // Vendors is not in the left menu (register M1, Nov 9): the page opens
-      // from the Vendors card in Databases and by address.
-      // Returns with the vendor portal. Work Orders stay reachable from the ticket.
-      { key: "work-orders", label: "Work Orders", to: "/work-orders", capability: "work_orders_internal", flag: "work_orders_page" },
-      // The Vendors page opens from the Databases Vendors card, so Databases is lit there.
-      { key: "databases", label: "Databases", to: "/databases", capability: "databases", alsoActive: ["/vendors"] },
-      { key: "oversight", label: "Oversight", to: "/oversight", capability: "oversight", alsoActive: ["/supervisor-check", "/shift-handoffs"] },
-      // Change 5 of 5, item 5: back in My day after Oversight for everyone with claims_work.
-      // The claims_menu switch no longer gates it; the Databases claims card stays.
-      { key: "claims", label: "Guest Claims & Refunds", to: "/claims", capability: "claims_work", alsoActive: ["/recovery"] },
-    ],
-  },
-  {
-    label: "Team",
-    items: [
-      { key: "team", label: "Team and Coverage", to: "/team", capability: "team_schedule_view" },
-      { key: "playbooks", label: "Playbooks", to: "/playbooks", capability: "playbooks_view", alsoActive: ["/ticket-checklists"] },
-      // Change 1 (Nov 24): Guest-ready standards sits after Playbooks under Team.
-      { key: "guest-ready-standards", label: "Guest-ready standards", to: "/guest-ready-standards", capability: "playbooks_view" },
-    ],
-  },
-  {
-    label: "Homes and owners",
-    items: [
-      { key: "properties", label: "Properties", to: "/properties", capability: "properties", alsoActive: ["/property"] },
-      { key: "onboarding", label: "Onboarding", to: "/onboarding", capability: "onboarding_workspace" },
-      // The Operations Supervisor sees Onboarding only here, read only (Emily, Nov 9).
-      // People who work in Onboarding (Director of Operations, Admin) keep their handoffs there.
-      { key: "handoffs", label: "Handoffs", to: "/handoffs", capability: "handoffs_view", hiddenWith: "onboarding_workspace" },
-      { key: "owner-programs", label: "Active Owner", to: "/owner-programs", capability: "owner_programs" },
-      { key: "quarterly", label: "Quarterly Reviews", to: "/quarterly", capability: "vendor_admin", flag: "quarterly_reviews" },
-    ],
-  },
+ {label:"My day",items:[
+  {key:"dashboard",label:"Home",to:"/dashboard"},
+  {key:"bookings-leads",label:"Direct Bookings",to:"/direct-bookings",alsoActive:DIRECT_BOOKINGS_MENU_PATHS},
+  {key:"databases",label:"Databases",to:"/databases",capability:"databases",alsoActive:["/vendors"]},
+ ]},
+ {label:"Team A",items:[
+  {key:"routines",label:"Routine Work",to:"/routines",capability:"routines",alsoActive:["/routines"]},
+  {key:"leads-new",label:"Leads · New from email",to:"/leads",capability:"leads_work"},
+  {key:"leads-sent",label:"Leads · Options sent",to:"/leads/options-sent",capability:"leads_work"},
+  {key:"team-queue",label:"Team A Queue",to:"/team-queue",search:{team:"a"},capability:"team_queue"},
+ ]},
+ {label:"Team B",items:[{key:"team-b-queue",label:"Queue",to:"/team-queue",search:{team:"b"},capability:"team_queue"}]},
+ {label:"Both teams",items:[
+  {key:"claims",label:"Claims",to:"/claims",capability:"claims_work",alsoActive:["/recovery"]},
+  {key:"prepare-handoffs",label:"Handoffs",to:"/prepare-handoffs",capability:"team_queue"},
+ ]},
+ {label:"Supervisors",items:[
+  {key:"oversight",label:"Oversight",to:"/oversight",capability:"oversight",alsoActive:["/supervisor-check","/shift-handoffs"]},
+  {key:"team",label:"Team & coverage",to:"/team",capability:"oversight"},
+  {key:"guest-ready-standards",label:"Guest-ready standards",to:"/guest-ready-standards",capability:"oversight"},
+ ]},
+ {label:"Team",items:[
+  {key:"team-read",label:"Team and Coverage",to:"/team",capability:"team_schedule_view",hiddenWith:"oversight"},
+  {key:"playbooks",label:"Playbooks",to:"/playbooks",capability:"playbooks_view",alsoActive:["/ticket-checklists"]},
+ ]},
+ {label:"Homes and owners",items:[
+  {key:"properties",label:"Properties",to:"/properties",capability:"properties",alsoActive:["/property"]},
+  {key:"onboarding",label:"Onboarding",to:"/onboarding",capability:"onboarding_workspace"},
+  {key:"handoffs",label:"Home handoffs",to:"/handoffs",capability:"handoffs_view",hiddenWith:"onboarding_workspace"},
+  {key:"owner-programs",label:"Active Owner",to:"/owner-programs",capability:"owner_programs"},
+  {key:"quarterly",label:"Quarterly Reviews",to:"/quarterly",capability:"vendor_admin",flag:"quarterly_reviews"},
+  {key:"work-orders",label:"Work Orders",to:"/work-orders",capability:"work_orders_internal",flag:"work_orders_page"},
+ ]},
 ];
 
 /** The left menu for Operations staff. Pure, so who sees what is testable. */
@@ -558,6 +547,9 @@ export function buildTrail(input: {
     trail.push({ label: "Routine Work", to: "/routines" });
     if (pathname.startsWith("/routines/guest-review/")) trail.push({ label: "Guest reviews", to: "/routines/guest-reviews" });
     trail.push({ label: input.pageLabel || (pathname === '/routines/guest-reviews' ? 'Guest reviews' : 'Arrival check'), to: pathname });
+  } else if (pathname.startsWith("/leads/")) {
+    trail.push({label:"Leads · New from email",to:"/leads"});
+    trail.push({label:pathname === "/leads/options-sent" ? "Options sent" : "Lead",to:pathname});
   } else if (pathname.startsWith("/property/")) {
     trail.push({ label: "Properties", to: "/properties" });
     trail.push({ label: name, to: pathname });

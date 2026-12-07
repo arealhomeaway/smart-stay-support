@@ -90,9 +90,10 @@ function GuestReadyStandardsPage() {
 
   const rows = q.data?.rows ?? [];
   return (
-    <div className="mx-auto max-w-4xl space-y-5 pb-24 sm:pb-0">
+    <div className="mx-auto w-full min-w-0 max-w-4xl space-y-5 pb-24 sm:pb-0">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
+          <p className="text-xs font-semibold text-muted-foreground">Resolve sets due dates from this list</p>
           <h1 className="text-3xl font-semibold">Guest-ready standards</h1>
           <p className="text-sm text-muted-foreground">When each ticket type must be done.</p>
         </div>
@@ -104,8 +105,8 @@ function GuestReadyStandardsPage() {
       </div>
 
       {q.isLoading ? <p className="text-muted-foreground">Loading</p> : null}
-      <div className="overflow-hidden rounded-lg border border-border">
-        <table className="w-full text-sm">
+      <div className="w-full max-w-full overflow-x-auto rounded-xl border border-border bg-card [contain:paint]">
+        <table className="w-full min-w-[650px] text-sm">
           <thead className="bg-muted/50 text-left">
             <tr>
               <th className="px-3 py-2 font-medium">Ticket type</th>

@@ -1,5 +1,13 @@
 # Roadmap
 
+## Operations finish (Emily, Dec 7)
+- [ ] Clear November imported-ticket backlog (674 untouched captured, package practised; two restarted excluded): capture exact IDs, stage archive-only change with drift preflight, undo, practice and checksums; application waits for exact approval.
+- [ ] One-tap shift handoffs (preview and isolated transaction tests done; apply approval required): immediate scheduled ownership, optional note and atomic Hand off all; preserve department acceptance; stage live function changes.
+- [ ] Complete inspection/lawn/cleaning review coverage using canonical review records: inspection branch packaged/practised; automatic creation waits for approval; cleaning schedule coverage remains unfinished.
+- [ ] Replace Leads, Claims and Oversight: replacement pages checked signed-in desktop/phone; lead save package waits approval; Oversight on-time arrival correction remains blocked by accurate-capture rule.
+- [ ] Complete Coverage and contextual guides: compact page and contextual help checked; guide inventory documented; exact frame, every-portal review and time-off save walkthrough remain unfinished.
+- [ ] Reconcile outdated tests against approved rules; desktop/phone verification and real-PC walkthrough readiness, no publishing.
+
 ## Operations workflow rebuild (Emily, Dec 4)
 - [x] Applied `operations-team-b-creator-owner` as 0405 after checksum/live-definition preflight; read back the creator rule and wrote the audit entry.
 - [ ] Turn on the existing Breezeway send flow in the Team B ticket panel and New ticket form; stage the ticket-only guard with undo/practice, then make one approved test send at the verified Fitzgerald practice home and delete that test work order immediately after readback.

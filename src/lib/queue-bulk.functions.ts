@@ -42,11 +42,11 @@ export const bulkUpdateTicketsFn = createServerFn({ method: "POST" })
 
     const { data: before, error: readError } = await context.supabase
       .from("tickets")
-      .select(plan.action === "due" ? "id, ref, status, priority, assigned_to, due_on" : "id, ref, status, priority, assigned_to")
+      .select(plan.action === "due" ? "id, ref, status, priority, assigned_to, due_on, due_locked" : "id, ref, status, priority, assigned_to")
       .in("id", plan.ticketIds);
     if (readError) throw new Error(readError.message);
 
-    const rows = (before ?? []) as unknown as { id: string; ref: number | null; status: string; priority: string | null; assigned_to: string | null; due_on?: string | null }[];
+    const rows = (before ?? []) as unknown as { id: string; ref: number | null; status: string; priority: string | null; assigned_to: string | null; due_on?: string | null; due_locked?: boolean | null }[];
     const updated: string[] = [];
     const skipped: { ref: string | number | null; why: string }[] = [];
 
@@ -60,11 +60,12 @@ export const bulkUpdateTicketsFn = createServerFn({ method: "POST" })
       )
         continue;
 
-      if (plan.action === "due" && (row as { due_on?: string | null }).due_on === plan.patch["due_on"]) continue;
+      if (plan.action === "due" && (row as { due_on?: string | null; due_locked?: boolean | null }).due_on === plan.patch["due_on"]) continue;
       if (plan.action === "close" && ["closed", "resolved"].includes(String(row.status))) continue;
 
       if (plan.action === "due") {
-        // Same database door as one ticket: locked dates need a Supervisor and the reason.
+        // Bulk skips locked dates; the single-ticket exception remains unchanged.
+        if (row.due_locked) { skipped.push({ ref: row.ref, why: "SLA-locked ticket skipped." }); continue; }
         const args = plan.reason
           ? { _ticket_id: row.id, _due_on: plan.patch["due_on"], _reason: plan.reason }
           : { _ticket_id: row.id, _due_on: plan.patch["due_on"] };
