@@ -4,8 +4,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { can } from "../src/lib/permissions";
 
-mock.module("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+// Load both framework barrels before mocking hooks; their internal imports still need real exports.
+const routerExports = await import("@tanstack/react-router");
+const startExports = await import("@tanstack/react-start");
+mock.module("@tanstack/react-start", () => ({ ...startExports, useServerFn: (fn: unknown) => fn }));
 mock.module("@tanstack/react-router", () => ({
+  ...routerExports,
   Link: ({ children }: { children: unknown }) => children,
   // useRole reads the current page (Finance view only pages, Build 5).
   useRouterState: (o?: { select?: (s: { location: { pathname: string } }) => unknown }) =>

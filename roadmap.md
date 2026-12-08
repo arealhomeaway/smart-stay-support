@@ -1,5 +1,10 @@
 # Roadmap
 
+## Active Owner walkthrough and publishing (Emily, Dec 8)
+- [ ] Walk Rachel Ramsey's real homeowner view on desktop and phone: Work at your home, Stay records, repeat cards and work-year logging. Preserve her records and verify saves only in isolation or a test home.
+- [ ] Complete the full regression suite in memory-safe batches; resolve relevant failures without weakening tests.
+- [ ] Check current security results, preview build, applied prerequisites and in-flight email jobs, then request the explicitly approved publish and report its actual status.
+
 ## Active Owner year-round build (Emily, Dec 8)
 - [x] Emily approved `active-owner-year-round`. Rechecked live function hashes and absence of package objects. Corrected stay-reader projection, pricing-backfill membership/schema references, variable ambiguity, preflight hashing and release-notice suppression; no live application or publishing.
 - [x] Applied approved package as 0410 after synthetic preflight/apply/repeat-save/correction/evidence/guarded-undo rehearsal. Live readback: three open essentials Tasks each link two cards, three pending appliance verifications, nine N10/six A14/eight A66 unlocked cards, two new readers, audit row and zero package notices. No publishing.

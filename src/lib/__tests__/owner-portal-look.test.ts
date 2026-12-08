@@ -28,8 +28,8 @@ describe("portal groups by card code", () => {
   it("Home care is exactly N01 N02 N03 N04 N11 N13 P05", () => {
     expect(PORTAL_GROUPS.find((g) => g.id === "home_care")!.codes).toEqual(["N01", "N02", "N03", "N04", "N11", "N13", "P05"]);
   });
-  it("Guest experience is exactly N14 A33 N10 A52 N15 N17 P11", () => {
-    expect(PORTAL_GROUPS.find((g) => g.id === "guest")!.codes).toEqual(["N14", "A33", "N10", "A52", "N15", "N17", "P11"]);
+  it("Guest experience retains its existing cards and the six approved meeting types", () => {
+    expect(PORTAL_GROUPS.find((g) => g.id === "guest")?.codes).toEqual(["N14", "A33", "N10", "A52", "N15", "N17", "P11", "A60", "A61", "A62", "A63", "A64", "A65"]);
   });
   it("P09 and N16 sit in Research and relationships; N15, N17 and P11 in Guest experience (Admin, Nov 16)", () => {
     expect(["P09", "N16"].map((c) => portalGroupFor(c))).toEqual(["research", "research"]);
@@ -101,13 +101,15 @@ describe("Chat with ARHA unread count", () => {
 
 describe("card photos", () => {
   const dir = join(process.cwd(), "src/assets/cards");
-  const files = readdirSync(dir).filter((f) => f.endsWith(".jpg"));
+  const files = readdirSync(dir).filter((f) => f.endsWith(".jpg") || f.endsWith(".jpg.asset.json"));
   it("every grouped card code has its own photo", () => {
     const codes = new Set(files.map((f) => f.slice(0, 3).toUpperCase()));
     for (const g of PORTAL_GROUPS) for (const c of g.codes) expect(codes.has(c)).toBe(true);
   });
   it("no two cards share a photo", () => {
-    const hashes = files.map((f) => createHash("sha256").update(readFileSync(join(dir, f))).digest("hex"));
+    const hashes = files.map((f) => f.endsWith(".asset.json")
+      ? `asset:${(JSON.parse(readFileSync(join(dir, f), "utf8")) as { asset_id: string }).asset_id}`
+      : createHash("sha256").update(readFileSync(join(dir, f))).digest("hex"));
     expect(new Set(hashes).size).toBe(files.length);
   });
 });
