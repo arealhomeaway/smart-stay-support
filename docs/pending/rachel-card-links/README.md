@@ -5,3 +5,4 @@ Approval: `Approved: apply rachel-card-links`
 - Guest instructions (A59) opens now through the canonical unlock (no deadline; homeowner sees it in Opportunities).
 - Rachel's home only. Library cards, other homes, switches and schedules unchanged. Duplicate steps on her home left as is.
 - Undo restores all four rows; refuses if she has already worked on guest instructions.
+Applied Dec 8 for Rachel, then extended to library + all homes per Emily.
