@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, Building2, CircleAlert, HeartHandshake, RefreshCw, Users } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useDemo } from "@/components/DemoProvider";
@@ -21,6 +21,10 @@ import {
 import { formatPropertyLabel } from "@/lib/property-label";
 import { centralToday } from "@/lib/central-today";
 import { OPEN_STATUSES } from "@/lib/tickets";
+import { useHomeBannerPhotos } from "@/hooks/useHomeBannerPhotos";
+import { bannerCaption, dailyHomePhoto } from "@/lib/daily-home-photo";
+import heroImage from "@/assets/hero-arha-property.jpg";
+import { Progress } from "@/components/ui/progress";
 
 const dateLabel = (value: string | null) =>
   value
@@ -45,17 +49,17 @@ function Metric({
   alert?: boolean;
 }) {
   return (
-    <div>
+    <div className="min-w-0">
       <p
         className={
           alert && value
-            ? "text-2xl font-semibold tabular-nums text-state-blocked"
-            : value === undefined ? "text-sm font-medium text-muted-foreground" : "text-2xl font-semibold tabular-nums"
+            ? "text-3xl font-semibold tabular-nums text-state-blocked"
+            : value === undefined ? "text-sm font-medium text-muted-foreground" : "text-3xl font-semibold tabular-nums text-foreground"
         }
       >
         {value ?? "Unavailable"}
       </p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{label}</p>
     </div>
   );
 }
@@ -94,6 +98,9 @@ function SourceState({
 /** Read-only leadership lens. Existing work pages own every action and business rule. */
 export function LeadershipHome() {
   const role = useRole();
+  const photos = useHomeBannerPhotos();
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const banner = photoFailed ? null : dailyHomePhoto(photos.data ?? [], new Date());
   const { demoMode, demoReady } = useDemo();
   const loadOnboarding = useServerFn(getOnboardingHomeFn);
   const loadOwners = useServerFn(ownerPrograms);
@@ -205,10 +212,13 @@ export function LeadershipHome() {
   const approvals = pending.isError ? [] : (pending.data ?? []);
 
   return (
-    <div data-page-guide="leadership-home" className="min-w-0 space-y-8 pb-6">
-      <header className="flex items-end justify-between gap-3 border-b border-border pb-5">
-        <div className="min-w-0">
-          <p className="text-sm text-muted-foreground">
+    <div data-page-guide="leadership-home" className="min-w-0 space-y-6 pb-8">
+      <header className="relative isolate min-h-[160px] overflow-hidden rounded-2xl bg-plate sm:min-h-[156px]">
+        <img src={banner?.photo ?? heroImage} alt="" aria-hidden="true" className="absolute inset-0 size-full object-cover" onError={() => setPhotoFailed(true)} />
+        <div className="absolute inset-0 bg-gradient-to-r from-plate/90 via-plate/65 to-plate/5" />
+        <div className="relative grid min-h-[160px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-5 py-6 sm:min-h-[156px] sm:px-7">
+        <div className="min-w-0 text-primary-foreground">
+          <p className="text-xs font-medium opacity-80">
             {new Intl.DateTimeFormat("en-US", {
               weekday: "long",
               month: "long",
@@ -217,12 +227,14 @@ export function LeadershipHome() {
             }).format(new Date())}
             {demoMode ? " · Practice" : ""}
           </p>
-          <h1 className="mt-1 text-3xl font-bold">Leadership Home</h1>
+          <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Leadership Home</h1>
+          <p className="mt-1 text-sm opacity-90">Team health. Homes moving forward.</p>
         </div>
+        <div className="flex shrink-0 flex-col items-end gap-2">
         <Button
           variant="outline"
           size="icon"
-          className="size-11 shrink-0"
+          className="size-11 shrink-0 border-card/50 bg-card text-foreground hover:bg-card/90"
           aria-label="Refresh leadership information"
           title="Refresh information"
           disabled={refreshing || !ready}
@@ -232,6 +244,9 @@ export function LeadershipHome() {
             className={refreshing ? "size-4 animate-spin motion-reduce:animate-none" : "size-4"}
           />
         </Button>
+        </div>
+        {banner && <p className="col-span-2 text-right text-xs text-primary-foreground/80 sm:absolute sm:bottom-3 sm:right-7">{bannerCaption(banner)}</p>}
+        </div>
       </header>
 
       <section aria-label="Team health" className="space-y-4">
@@ -239,12 +254,13 @@ export function LeadershipHome() {
           <Users className="size-5 text-primary" />
           Team health
         </h2>
-        <div className="grid gap-6 divide-border lg:grid-cols-3 lg:divide-x">
+        <div className="grid gap-4 lg:grid-cols-3">
           {operationsAllowed && (
-            <div className="space-y-3 lg:pr-5">
-              <Button asChild variant="link" className="min-h-11 px-0 text-base font-semibold">
+            <div className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-5">
+              <Button asChild variant="link" className="min-h-11 w-full justify-start px-0 text-base font-semibold text-primary">
                 <Link to="/oversight">
-                  Operations <ArrowRight className="ml-2 size-4" />
+                  <span className="mr-3 grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10"><CircleAlert className="size-5" /></span>
+                  Operations <ArrowRight className="ml-auto size-4" />
                 </Link>
               </Button>
               <div className="grid grid-cols-3 gap-2">
@@ -252,7 +268,7 @@ export function LeadershipHome() {
                 <Metric label="Right now" value={ops?.urgent} alert />
                 <Metric label="Past due" value={ops?.overdue} alert />
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="border-t border-border pt-3 text-xs text-muted-foreground">
                 {ops
                   ? `${ops.unclaimed} unclaimed · ${ops.escalated} escalated`
                   : operations.isError
@@ -262,10 +278,11 @@ export function LeadershipHome() {
             </div>
           )}
           {onboardingAllowed && (
-            <div className="space-y-3 lg:px-5">
-              <Button asChild variant="link" className="min-h-11 px-0 text-base font-semibold">
+            <div className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-5">
+              <Button asChild variant="link" className="min-h-11 w-full justify-start px-0 text-base font-semibold text-module-onboarding">
                 <Link to="/onboarding">
-                  Onboarding <ArrowRight className="ml-2 size-4" />
+                  <span className="mr-3 grid size-10 shrink-0 place-items-center rounded-lg bg-module-onboarding/10"><Building2 className="size-5" /></span>
+                  Onboarding <ArrowRight className="ml-auto size-4" />
                 </Link>
               </Button>
               <div className="grid grid-cols-3 gap-2">
@@ -273,7 +290,7 @@ export function LeadershipHome() {
                 <Metric label="Behind schedule" value={ob?.behind} alert />
                 <Metric label="Handoffs in 14 days" value={ob?.handoffs.length} />
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="border-t border-border pt-3 text-xs text-muted-foreground">
                 {ob
                   ? `${ob.missing} homes missing setup`
                   : onboarding.isError
@@ -283,10 +300,11 @@ export function LeadershipHome() {
             </div>
           )}
           {ownersAllowed && (
-            <div className="space-y-3 lg:pl-5">
-              <Button asChild variant="link" className="min-h-11 px-0 text-base font-semibold">
+            <div className="min-w-0 space-y-4 rounded-lg border border-border bg-card p-5">
+              <Button asChild variant="link" className="min-h-11 w-full justify-start px-0 text-base font-semibold text-module-owner">
                 <Link to="/owner-programs">
-                  Active Owner <ArrowRight className="ml-2 size-4" />
+                  <span className="mr-3 grid size-10 shrink-0 place-items-center rounded-lg bg-module-owner/10"><HeartHandshake className="size-5" /></span>
+                  Active Owner <ArrowRight className="ml-auto size-4" />
                 </Link>
               </Button>
               <div className="grid grid-cols-3 gap-2">
@@ -308,7 +326,7 @@ export function LeadershipHome() {
                   }
                 />
               </div>
-              <p className="text-sm text-muted-foreground">
+              <p className="border-t border-border pt-3 text-xs text-muted-foreground">
                 {owners.data && !owners.isError
                   ? `${ownerRows.length - activeOwners.length} programs in setup or paused`
                   : owners.isError
@@ -321,7 +339,7 @@ export function LeadershipHome() {
       </section>
 
       {role.canOpen("/oversight") && (pending.isError || approvals.length > 0) && (
-        <section aria-label="Your approvals" className="border-l-2 border-state-blocked pl-4">
+        <section aria-label="Your approvals" className="border-l-2 border-state-blocked bg-sunken px-5 py-4">
           <h2 className="text-lg font-semibold">
             Your approvals{approvals.length ? ` (${approvals.length})` : ""}
           </h2>
@@ -349,12 +367,12 @@ export function LeadershipHome() {
 
       {operationsAllowed && (
         <section aria-label="Operations detail" className="space-y-4 border-t border-border pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <CircleAlert className="size-5 text-state-blocked" />
               Important Operations issues
             </h2>
-            <span className="text-xs text-muted-foreground">
+            <span className="shrink-0 text-right text-xs text-muted-foreground">
               {updated(operations.dataUpdatedAt)}
             </span>
           </div>
@@ -371,7 +389,7 @@ export function LeadershipHome() {
                       asChild
                       key={t.id}
                       variant="ghost"
-                      className="h-auto min-h-11 w-full justify-start whitespace-normal rounded-none px-0 py-3 text-left"
+                      className="h-auto min-h-11 w-full justify-start whitespace-normal rounded-none px-2 py-4 text-left"
                     >
                       <Link
                         to="/tickets/$ticketId"
@@ -415,13 +433,13 @@ export function LeadershipHome() {
                   </Link>
                 </Button>
               </div>
-              <div className="min-w-0 space-y-2">
+              <div className="min-w-0 space-y-2 border-l-2 border-primary bg-sunken px-5 py-4">
                 <h3 className="text-sm font-semibold">By team</h3>
                 {ops?.teams
                   .filter((t) => t.team !== null || t.open > 0)
                   .map((t) => (
                     <div key={t.team ?? "other"} className="border-b border-border py-3">
-                      <div className="flex justify-between gap-3">
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                         <span className="text-sm font-medium">
                           {t.team === "guest_experience"
                             ? "Team A"
@@ -454,9 +472,10 @@ export function LeadershipHome() {
         </section>
       )}
 
+      <div className="grid min-w-0 gap-8 xl:grid-cols-2">
       {onboardingAllowed && (
-        <section aria-label="Onboarding detail" className="space-y-4 border-t border-border pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section aria-label="Onboarding detail" className="min-w-0 space-y-4 border-t border-border pt-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <Building2 className="size-5 text-module-onboarding" />
               Onboarding homes
@@ -484,7 +503,7 @@ export function LeadershipHome() {
                       asChild
                       key={h.propertyId}
                       variant="ghost"
-                      className="h-auto min-h-11 w-full justify-start whitespace-normal rounded-none px-0 py-3 text-left"
+                      className="h-auto min-h-11 w-full justify-start whitespace-normal rounded-none px-2 py-4 text-left"
                     >
                       <Link
                         to="/onboarding/$propertyId"
@@ -510,6 +529,7 @@ export function LeadershipHome() {
                               {ob.reason(h)}
                             </span>
                           )}
+                          {h.percentComplete != null && <Progress value={h.percentComplete} aria-label={`${h.name} completion`} className="mt-3 h-1.5 max-w-56" />}
                         </span>
                         <ArrowRight className="ml-3 size-4 shrink-0" />
                       </Link>
@@ -530,8 +550,8 @@ export function LeadershipHome() {
       )}
 
       {ownersAllowed && (
-        <section aria-label="Active Owner detail" className="space-y-4 border-t border-border pt-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <section aria-label="Active Owner detail" className="min-w-0 space-y-4 border-t border-border pt-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <h2 className="flex items-center gap-2 text-lg font-semibold">
               <HeartHandshake className="size-5 text-module-owner" />
               Active Owner details
@@ -543,12 +563,12 @@ export function LeadershipHome() {
             loading={!owners.data}
             retry={() => void owners.refetch()}
           >
-            <div className="grid gap-x-6 md:grid-cols-2">
+            <div className="divide-y divide-border">
               {ownerSorted.slice(0, 6).map((r) => (
                 <div key={r.id} className="min-w-0 space-y-2 border-b border-border py-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold">{r.ownerName || "Homeowner"}</h3>
-                    <Badge variant="outline">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <h3 className="min-w-0 text-sm font-semibold">{r.ownerName || "Homeowner"}</h3>
+                    <Badge variant="outline" className="shrink-0">
                       {PROGRAM_STATUS_META[r.status]?.label ?? r.status}
                     </Badge>
                   </div>
@@ -599,6 +619,7 @@ export function LeadershipHome() {
           </SourceState>
         </section>
       )}
+      </div>
     </div>
   );
 }

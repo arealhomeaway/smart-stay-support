@@ -1,5 +1,9 @@
 # Roadmap
 
+## Leadership Home visual refresh (Emily, Dec 8)
+- [x] Matched Onboarding Home's daily real-home photo and slim banner; three distinct health summaries, clearer Operations/team split, side-by-side Onboarding and Active Owner detail, and existing completion progress. All information, access and calculations preserved.
+- [x] Real signed-in Home checked at desktop and 390px phone: real counts, loaded photo, refresh, Onboarding and return navigation, no overflow or runtime errors. Full suite 5,353 pass, zero fail, five skipped; six leadership tests pass; automatic build OK. Unpublished, no database changes.
+
 ## Active Owner walkthrough and publishing (Emily, Dec 8)
 - [x] Walked Rachel's real-data read-only homeowner preview on desktop and phone: 19 maintenance records, no real stays/feedback, three repeat cards present, pricing/meeting panels open, 2026 total 87 submitted hours, back navigation and no overflow/runtime errors. Browser saving as Rachel was deliberately not performed; canonical saves/year correction checked in isolation.
 - [x] Full regression completed: 585 files, 5,353 passed, zero failed, five skipped. Fixed three first-run failures without weakening permission or photo-uniqueness checks; added three reader regressions.
