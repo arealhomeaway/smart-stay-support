@@ -119,7 +119,7 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
           </> : <>
             <p className="text-warning">No cleaning work order on record.</p>
             {noCleanOnRecord && <label className="flex min-h-11 cursor-pointer items-center gap-3">
-              <Checkbox checked={c.steps.clean === true} disabled={blocked} onCheckedChange={v => void noCleanChecked(v === true)} aria-label="No clean on record. Checked."/>
+              <Checkbox checked={c.steps['clean'] === true} disabled={blocked} onCheckedChange={v => void noCleanChecked(v === true)} aria-label="No clean on record. Checked."/>
               No clean on record. Checked.
             </label>}
           </>}
