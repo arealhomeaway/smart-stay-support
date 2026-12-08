@@ -5,7 +5,7 @@ export type OwnerWorkSave = {
  saveKey: string; programId: string; source: string; cardId: string | null; propertyIds: string[];
  activity: string; minutes: number; entryDate: string; values: Record<string, string | number | boolean | null>;
  files: { document_id: string; name: string }[]; paths: string[]; phase: string;
- editSaveId?: string; editEntryId?: string; decision?: string; approvalId?:string; publicationId?: string; mode?: string;
+ editSaveId?: string; editEntryId?: string; decision?: string; approvalId?:string; publicationId?: string; mode?: string; closeSeries?: boolean;
 };
 export const readOwnerWorkHistory = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
  .inputValidator((data: { programId: string }) => data)

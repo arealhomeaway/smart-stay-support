@@ -8,7 +8,7 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { loadHomePlan, previewHomeAutomation, setHomeAutomation, unlockNow } from "@/lib/ao-data";
+import { closeMeetingSeries, loadHomePlan, previewHomeAutomation, setHomeAutomation, unlockNow } from "@/lib/ao-data";
 import { useRole } from "@/hooks/useRole";
 import { NOT_SET_UP, canToggleHomeAutomation, OUTCOME_LABEL, previewSummary } from "@/lib/ao-ui";
 import { usDate } from "@/lib/ao-format";
@@ -22,6 +22,7 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
   const key = ["ao-home-plan", propertyId];
   const q = useQuery({ queryKey: key, queryFn: () => loadHomePlan(propertyId), retry: false });
   const [confirm, setConfirm] = useState<boolean | null>(null);
+  const [closeId, setCloseId] = useState<string | null>(null);
   const preview = useQuery({
     queryKey: ["ao-home-preview", propertyId],
     queryFn: () => previewHomeAutomation(propertyId),
@@ -37,6 +38,11 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
   const unlock = useMutation({
     mutationFn: (id: string) => unlockNow(id),
     onSuccess: () => { toast.success("Card unlocked"); refresh(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const close = useMutation({
+    mutationFn: (id: string) => closeMeetingSeries(id),
+    onSuccess: () => { toast.success("Weekly check-in series closed"); setCloseId(null); refresh(); },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -87,9 +93,14 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
                   <td className="pr-2">{usDate(p.expired_at)}</td>
                   <td className="pr-2">{usDate(p.owner_completed_at)}</td>
                   <td>
-                    {canToggle && p.join_outcome === "locked" && !p.unlocked_at ? (
-                      <Button size="sm" variant="outline" disabled={unlock.isPending} onClick={() => unlock.mutate(p.id)}>Unlock now</Button>
-                    ) : null}
+                    <div className="flex flex-wrap gap-2">
+                      {canToggle && p.join_outcome === "locked" && !p.unlocked_at ? (
+                        <Button size="sm" variant="outline" disabled={unlock.isPending} onClick={() => unlock.mutate(p.id)}>Unlock now</Button>
+                      ) : null}
+                      {canToggle && p.card?.code === "A64" && p.join_outcome === "open" && !p.owner_completed_at && !p.expired_at ? (
+                        <Button size="sm" variant="outline" className="min-h-11" disabled={close.isPending} onClick={() => setCloseId(p.id)}>Close series</Button>
+                      ) : null}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -142,6 +153,21 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
               onClick={(e) => { e.preventDefault(); if (confirm !== null) toggle.mutate(confirm); }}
             >
               Confirm
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={closeId !== null} onOpenChange={(open) => { if (!open && !close.isPending) setCloseId(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Close the weekly check-in series?</AlertDialogTitle>
+            <AlertDialogDescription>The card will move to the homeowner's My History. Existing check-ins and time stay saved.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={close.isPending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={close.isPending} onClick={(event) => { event.preventDefault(); if (closeId) close.mutate(closeId); }}>
+              {close.isPending ? "Closing..." : "Close series"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

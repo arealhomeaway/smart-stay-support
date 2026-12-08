@@ -1,0 +1,29 @@
+# Checksums
+
+Generated after the final isolated practice run.
+
+```text
+f9b89289a7f21cc02f721583c8d1b9b3f27f6e1edbebc03e900fc7a978e1940d  up.sql
+f71feefdac98653e69457a2f095b1176b6380511fc8f3776f41f9b488173cb65  undo.sql
+4b6a0e497edc3f6bfbb7c25bf69d43b2acd568dbd6375d5505398144e7b31158  practice.sql
+bd83f568da788a4f495f4348b756ee687d927d2d01ec15cb86741d43aa23ce20  README.md
+a5b84591000e2e2b966f2aa1197d942262e15efe2d22e87fedf3bc263f89d8b7  preflight.sql
+bd99505db789821200549df79884d5d4a48d44379a78c81816f03e199976792c  audit.sql
+```
+
+## Captured live definitions
+
+These files are exact `pg_get_functiondef` captures. The preflight checks the functions that are replaced or relied upon and verifies that the clock function and file-aware save overload remain unchanged.
+
+```text
+e6db2dd6d85bfc647c433788d3d7caee962a0a4c471e0c2080affb5a3bbc5de4  live-capture/private.ao_add_plan_card.sql
+3c6b2b15b297199fb245ec0e32d73b3142f892b20051d6c9a10126520fb2d68f  live-capture/private.ao_plan_outcomes.sql
+11c366373ab04137fb0b060944ffe64d7cf7e871d055ff3e854ae76e9cc77153  live-capture/private.ao_unlock.sql
+8f892f8e8fe78850c61d1885dff48db2d3c7d9b5e56e367b0b267a23c47d9246  live-capture/public.ao_card_save.sql
+d10d2853a127c9d04fe4d360be5996e778468300cee0edf950ccc87550c1ad3f  live-capture/public.ao_edit_card_answer.sql
+b575c6ee33cbb79c1ff1acda2baa3aeb6059dd920336ab9069e36173a3828f25  live-capture/public.ao_owner_portal_plan.sql
+16952ae2e1c65dbe9eb9a54a4f4792dad2c063316ff5a3b013f541823222926e  live-capture/public.ao_process_clocks.sql
+a23516d11ee3f26e7717aa335c6ebc176928aa51d401cb2fc386459f6adb5ec5  live-capture/public.ao_submit_card.sql
+6cc4ec30de4fc8a866aefae657427ee2aa3ecaaa76611161ad504625af504812  live-capture/public.ao_submit_card_with_files.sql
+61d43a37822db81c1861dcff344729b2d698f17116c1de590643a98608548df0  live-capture/public.save_owner_card_work.sql
+```

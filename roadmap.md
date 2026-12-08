@@ -1,5 +1,13 @@
 # Roadmap
 
+## Active Owner meetings and opportunity hours (Emily, Dec 8)
+- [x] Audit Rachel Ramsey's 54-card portal view: all 57 released cards are on her plan; two are already covered and one internal setup card is hidden. Reconciled 35 completed cards, 86 actual hours, the 100-hour target and the 201-289 estimated library range.
+- [ ] Six optional day-one meeting cards and the two predecessor replacements are built and staged; live replacement waits for `Approved: apply active-owner-meetings`.
+- [ ] Weekly repeat history, running count, total time, owner last-check-in choice and staff close are built and staged; live use waits for the same approval. No calendar end date.
+- [x] Standard, Local and Acquisition meeting cards deferred at Emily's direction because those owner portals are not built.
+- [x] Stage `active-owner-meetings` with preflight, exact undo, isolated practice, post-apply audit and checksums; no live cards, hours, messages, schedules or publishing changed.
+- [x] Emily chose existing and future homes; include current programs without rewriting completed history.
+
 ## Leadership Home (Emily, Dec 8)
 - [x] Replace Admin/Director personal-work Home with read-only team health, important Operations issues, Onboarding schedule/setup and Active Owner details using existing sources and authority. PCs keep their simple work Home.
 - [x] Verify real signed-in desktop/phone data, shared ticket drawer, Team A/B links, detail return to Home, refresh and unavailable states; 41 focused regressions pass. No live edits, sending or publishing.

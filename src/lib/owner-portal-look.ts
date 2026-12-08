@@ -13,7 +13,7 @@ export const PORTAL_GROUPS: readonly { id: PortalGroupId; label: string; codes: 
   { id: "research", label: "Research and relationships", codes: ["N05", "N06", "N07", "N08", "N09", "N12", "P10", "P16", "P17", "P18", "P09", "N16"] },
   { id: "home_care", label: "Home care", codes: ["N01", "N02", "N03", "N04", "N11", "N13", "P05"] },
   // N15, N17 and P11 added by the Admin, Nov 16.
-  { id: "guest", label: "Guest experience", codes: ["N14", "A33", "N10", "A52", "N15", "N17", "P11"] },
+  { id: "guest", label: "Guest experience", codes: ["N14", "A33", "N10", "A52", "N15", "N17", "P11", "A60", "A61", "A62", "A63", "A64", "A65"] },
 ];
 
 /** Type label colors, from the mockup. */

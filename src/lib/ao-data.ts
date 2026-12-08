@@ -22,6 +22,7 @@ export type LibraryCardRow = {
   est_hours_min: number | null; est_hours_max: number | null; team_needs_this: boolean; lock_rule: string;
   event_triggered: boolean; deadline_business_days: number | null; deadline_calendar_days: number | null;
   output_fields: unknown; updated_at: string;
+  meeting_type: string | null; repeat_rule: string;
 };
 
 export async function loadLibrary(): Promise<Available<LibraryCardRow[]>> {
@@ -72,6 +73,11 @@ export async function unlockNow(planCardId: string) {
   const r = unwrap(await db.rpc("ao_unlock_now", { _plan_card: planCardId }));
   if (!r.available) throw new Error("The automated plan is not set up yet");
   return r.data;
+}
+export async function closeMeetingSeries(planCardId: string) {
+  const r = await db.rpc("ao_close_meeting_series", { _plan_card: planCardId });
+  if (r.error) throw new Error((r.error as { message?: string }).message ?? "The series could not be closed.");
+  return Boolean(r.data);
 }
 
 export async function loadTaskPlanCard(taskId: string) {
@@ -261,6 +267,7 @@ export async function loadMyOwnerItemNeeds(): Promise<OwnerItemNeed[]> {
 export type OwnerPortalPlanRow = import("@/lib/ao-ui").PortalPlanCard & {
   code?: string | null; lane?: string | null; stage_window?: string | null; deadline_at?: string | null;
   owner_review_id?: string | null; once_per_owner?: boolean | null;
+  meeting_type?: string | null; repeat_rule?: string | null;
 };
 
 /**

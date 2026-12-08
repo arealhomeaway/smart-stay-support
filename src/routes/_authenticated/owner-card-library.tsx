@@ -21,6 +21,7 @@ import {
 } from "@/lib/ao-ui";
 import { usDate } from "@/lib/ao-format";
 import { ExistingItemMatches, SuggestedStepLinks } from "@/components/ao/DedupeReview";
+import { MEETING_TYPE_OPTIONS } from "@/lib/active-owner-meetings";
 
 export const Route = createFileRoute("/_authenticated/owner-card-library")({
   head: () => ({
@@ -141,7 +142,7 @@ function CardEditor({ card, canEdit, onDone }: { card: LibraryCardRow; canEdit: 
   const refresh = () => { void qc.invalidateQueries({ queryKey: ["ao-library"] }); void qc.invalidateQueries({ queryKey: ["ao-card-history", card.id] }); };
   const save = useMutation({
     mutationFn: () => {
-      const patch: Record<string, unknown> = { output_fields: fields, lane: d.lane, stage_window: d.stage_window, team_needs_this: d.team_needs_this, lock_rule: d.lock_rule };
+      const patch: Record<string, unknown> = { output_fields: fields, lane: d.lane, stage_window: d.stage_window, team_needs_this: d.team_needs_this, lock_rule: d.lock_rule, meeting_type: d.meeting_type || null, repeat_rule: d.repeat_rule || "once" };
       for (const t of TEXT_FIELDS) patch[t.key] = d[t.key];
       for (const n of NUM_FIELDS) patch[n.key] = d[n.key] === null || (d[n.key] as unknown) === "" ? null : Number(d[n.key]);
       return saveCard(card.id, patch);
@@ -188,6 +189,26 @@ function CardEditor({ card, canEdit, onDone }: { card: LibraryCardRow; canEdit: 
             </Select>
           </div>
         ))}
+        <div className="space-y-1">
+          <Label>Meeting type</Label>
+          <Select value={d.meeting_type ?? "not_meeting"} onValueChange={(v) => { const meetingType = v === "not_meeting" ? null : v; setD({ ...d, meeting_type: meetingType, ...(meetingType === "weekly" ? {} : { repeat_rule: "once" }) }); }} disabled={!canEdit}>
+            <SelectTrigger aria-label="Meeting type"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="not_meeting">Not a meeting</SelectItem>
+              {MEETING_TYPE_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-1">
+          <Label>Meeting series</Label>
+          <Select value={d.repeat_rule ?? "once"} onValueChange={(v) => set("repeat_rule", v)} disabled={!canEdit || d.meeting_type !== "weekly"}>
+            <SelectTrigger aria-label="Meeting series"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="once">One meeting</SelectItem>
+              <SelectItem value="weekly_manual_close">Repeating until closed</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex items-center gap-2 pt-6">
           <Switch id="f-team" checked={d.team_needs_this} disabled={!canEdit} onCheckedChange={(v) => set("team_needs_this", v)} />
           <Label htmlFor="f-team">Team needs this</Label>

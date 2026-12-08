@@ -30,6 +30,7 @@ import { LibraryVideoIndexError, LibraryVideoPlayer, useLibraryVideoIndex } from
 import { loadOwnerItemLastSpeakers, loadOwnerPortalPlan, loadOwnerOutsideLines, type OwnerPortalPlanRow } from "@/lib/ao-data";
 import { OwnerWorkForm, SavedWorkFile } from "@/components/owner/OwnerWorkForm";
 import { parseOutputFields, portalCardView } from "@/lib/ao-ui";
+import { isMeetingCard, isWeeklyCheckIn, meetingCardStatus } from "@/lib/active-owner-meetings";
 import { inQueue } from "@/lib/owner-opportunity-filters";
 import { ownerApprovals } from "@/lib/owner-portal.functions";
 import { ownerOnboardingActions } from "@/lib/owner-onboarding.functions";
@@ -97,6 +98,8 @@ type Item = BoardItem & {
   /** A plan card's owner item (its conversation and anchored hours). */
   reviewId?: string | null;
   outputFields?: unknown;
+  meeting_type?: string | null;
+  repeat_rule?: string | null;
   publicationId?: string | null;
   question?: string | null;
   sharedFiles?: { document_id: string; name: string }[];
@@ -219,6 +222,8 @@ export function OwnerOpportunityBoard({
         completedAt: c.owner_completed_at ?? null,
         reviewId: c.owner_review_id ?? null,
         outputFields: c.output_fields,
+        meeting_type: c.meeting_type ?? null,
+        repeat_rule: c.repeat_rule ?? null,
         sharedFiles: (c.owner_review_id ? onboarding.data?.cardFiles?.[c.owner_review_id] ?? [] : []).map((f) => ({ document_id: f.id, name: f.title })),
       });
     }
@@ -677,6 +682,9 @@ function OppCard({
               {chip.text}
             </span>
           ) : null}
+          {isMeetingCard(item) ? (
+            <span className="rounded-md bg-portal-homecare px-2 py-0.5 text-[11px] font-semibold text-portal-homecare-ink">Optional</span>
+          ) : null}
           {homeLine ? <span className="text-xs text-portal-muted">{homeLine}</span> : null}
         </div>
         <p className="text-[15px] font-bold leading-snug text-portal-ink">{item.title}</p>
@@ -798,7 +806,7 @@ function PlanCardPanel({
       open
       onOpenChange={onOpenChange}
       cover={item.cover}
-      status={item.allHomes ? "All your homes" : view.kind === "done" ? "Completed" : view.kind === "closed" ? "Closed" : !item.optional && row.deadline_at ? `Due ${shortDate(row.deadline_at)}` : "Open"}
+      status={item.allHomes ? "All your homes" : view.kind === "done" ? "Completed" : view.kind === "closed" ? "Closed" : !item.optional && row.deadline_at ? `Due ${shortDate(row.deadline_at)}` : meetingCardStatus(row, "Open")}
       title={row.title}
       home={[home, "Your homeowner plan"].filter(Boolean).join(" · ")}
       sentAt={row.unlocked_at}
@@ -814,7 +822,8 @@ function PlanCardPanel({
           <ul className="space-y-1">{item.sharedFiles.map((f) => <li key={f.document_id}><SharedFileRow file={f} /></li>)}</ul>
         </PanelSection>
       ) : null}
-      {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} onSaved={() => onOpenChange(false)} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
+      {view.kind !== "locked" && isWeeklyCheckIn(row) ? <p className="text-sm text-muted-foreground">Log each check-in here. This card stays open until you or the team closes the series.</p> : null}
+      {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} allowSeriesClose={isWeeklyCheckIn(row)} onSaved={() => onOpenChange(false)} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
       {row.owner_review_id ? <OwnerItemConversation reviewId={row.owner_review_id} side="owner" readOnly={readOnly} /> : null}
       {/* Nov 18: a closed card in her Completed list can still take more from her. */}
       {view.kind === "closed" && row.owner_review_id && !readOnly ? (
