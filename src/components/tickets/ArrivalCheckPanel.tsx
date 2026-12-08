@@ -39,6 +39,8 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
   const blocked = readOnly || done || pending !== null;
   const guidebookUrl = c.guidebook_url || guidebook.data;
   const cleanReady = Boolean(clean?.done && clean.approved);
+  // Approved Dec 8: a home with no clean on record may pass step 1 as a logged, named exception.
+  const noCleanOnRecord = !mirror.isPending && !mirror.error && mirror.data !== undefined && clean === null;
 
   async function refresh() {
     await Promise.all(['arrival-check', 'routine-arrival-checks', 'ticket', 'team-queue', 'home-my-work'].map(key => qc.invalidateQueries({queryKey: [key]})));
@@ -70,6 +72,22 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
     } catch(e) {toast.error(e instanceof Error ? e.message : 'Not saved. Try again.');}
     finally {setPending(null);}
   }
+  async function noCleanChecked(value: boolean) {
+    if (blocked || !c || !noCleanOnRecord) return;
+    setPending('clean');
+    try {
+      const {data, error: authError} = await supabase.auth.getUser();
+      if (authError || !data.user) throw new Error('Please sign in again.');
+      const {error} = await arrivalRpc.rpc('save_arrival_check_step', {_check_id: c.id, _step: 'clean', _done: value});
+      if (error) throw new Error(error.message);
+      if (value) {
+        const {error: noteError} = await supabase.from('ticket_activity').insert({ticket_id: ticketId, author_id: data.user.id, kind: 'note', event_type: 'arrival_no_clean_checked', body: 'No clean on record. Checked.', internal: true});
+        if (noteError) throw new Error(noteError.message);
+      }
+      await refresh();
+    } catch(e) { toast.error(e instanceof Error ? e.message : 'Not saved. Try again.'); }
+    finally {setPending(null);}
+  }
   async function close() {
     if (!c || blocked || arrivalProgress(c.steps).done !== 4 || !c.four_steps_enabled) return;
     setPending('close');
@@ -98,8 +116,14 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
             {clean.order.finished_at && <p className="text-muted-foreground">Completed {arrivalDateTime(clean.order.finished_at).replace(/^Today/, 'today')}</p>}
             <a href={breezewayTaskLink(clean.order.breezeway_task_id, clean.order.report_url)} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-primary hover:underline">Open Breezeway requirements <ExternalLink className="size-3.5"/></a>
             {!cleanReady && <p className="text-warning">{clean.done ? 'Clean done, not approved yet.' : 'Clean not done yet.'}</p>}
-          </> : <p className="text-warning">No cleaning work order on record.</p>}
-          {!cleanReady && !done && (c.recheck_flag ? <Badge variant="outline" className="whitespace-normal border-warning/30 text-warning">Recheck reminder set · stays at top until approved</Badge> : <Button variant="outline" className="min-h-11" disabled={blocked} onClick={() => void step('clean', false, true)}>Remind me to recheck</Button>)}
+          </> : <>
+            <p className="text-warning">No cleaning work order on record.</p>
+            {noCleanOnRecord && <label className="flex min-h-11 cursor-pointer items-center gap-3">
+              <Checkbox checked={c.steps.clean === true} disabled={blocked} onCheckedChange={v => void noCleanChecked(v === true)} aria-label="No clean on record. Checked."/>
+              No clean on record. Checked.
+            </label>}
+          </>}
+          {!cleanReady && !noCleanOnRecord && !done && (c.recheck_flag ? <Badge variant="outline" className="whitespace-normal border-warning/30 text-warning">Recheck reminder set · stays at top until approved</Badge> : <Button variant="outline" className="min-h-11" disabled={blocked} onClick={() => void step('clean', false, true)}>Remind me to recheck</Button>)}
           <p className="text-xs text-muted-foreground">Only the most recent cleaning work order shows here.</p>
         </div>
       </section>
