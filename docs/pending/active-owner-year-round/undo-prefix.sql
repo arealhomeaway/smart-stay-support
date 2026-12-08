@@ -48,7 +48,7 @@ UPDATE public.ao_library_cards c SET
   title=b.payload->>'title',what_text=b.payload->>'what_text',why_text=b.payload->>'why_text',how_text=b.payload->>'how_text',
   required_output=b.payload->>'required_output',documentation_note=b.payload->>'documentation_note',
   opens_text=b.payload->>'opens_text',lock_rule=b.payload->>'lock_rule',
-  linked_template_task_ids=COALESCE((SELECT array_agg(value) FROM jsonb_array_elements_text(COALESCE(b.payload->'linked_template_task_ids','[]'::jsonb))),'{}'::uuid[]),
+  linked_template_task_ids=COALESCE((SELECT array_agg(value::uuid) FROM jsonb_array_elements_text(COALESCE(b.payload->'linked_template_task_ids','[]'::jsonb))),'{}'::uuid[]),
   repeat_rule=b.payload->>'repeat_rule',version=(b.payload->>'version')::integer,
   updated_at=(b.payload->>'updated_at')::timestamptz
 FROM private.active_owner_year_round_backup b WHERE b.key='card:'||c.id::text;

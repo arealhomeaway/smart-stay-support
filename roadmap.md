@@ -1,12 +1,14 @@
 # Roadmap
 
 ## Active Owner year-round build (Emily, Dec 8)
+- [x] Emily approved `active-owner-year-round`. Rechecked live function hashes and absence of package objects. Corrected stay-reader projection, pricing-backfill membership/schema references, variable ambiguity, preflight hashing and release-notice suppression; no live application or publishing.
+- [x] Applied approved package as 0410 after synthetic preflight/apply/repeat-save/correction/evidence/guarded-undo rehearsal. Live readback: three open essentials Tasks each link two cards, three pending appliance verifications, nine N10/six A14/eight A66 unlocked cards, two new readers, audit row and zero package notices. No publishing.
 - [x] Checked notices, Rachel’s read-only portal, six affected real homes, existing records and approved plan. Live IDs rechecked before staging.
-- [ ] 1. Meeting guidance plus six-home repair package is staged for `Approved: apply active-owner-year-round`: open genuine Select essentials list steps on Buckland, Daniel Court and E 153rd; pending verified existing-appliance alternatives on Foxtail, Fitzgerald and W 104th. No staff step auto-complete or live change yet.
-- [x] 2. Preview code and staged SQL for repeatable monthly guest, monthly pricing and after-stay reviews over canonical save/history; preserve one-time cards, actual hours, source context and explicit series close. Live cards await package approval.
-- [x] 3. Preview code and staged owner-safe readers for Work at your home and Stay records; dedupe linked Ticket/work-order pairs, keep clean/review states distinct, guard membership/files and preserve home/back context. Live readers await package approval.
-- [x] 4. Preview code and staged save/history changes keep optional logging open after Dec 31, allocate hours by actual work-date year and show separate yearly totals without resetting 2026 or inventing a later target. Live persistence awaits package approval.
-- [ ] Verify full suite, signed-in desktop/phone and failure/permission paths after approval; focused 29 tests and typecheck/build pass, but isolated package practice and new-page browser checks are not complete. No publishing without separate approval.
+- [x] 1. Meeting guidance plus six-home repair package applied after approval: open genuine Select essentials list steps on Buckland, Daniel Court and E 153rd; pending verified existing-appliance alternatives on Foxtail, Fitzgerald and W 104th. No staff step auto-complete.
+- [x] 2. Preview code and staged SQL for repeatable monthly guest, monthly pricing and after-stay reviews over canonical save/history; preserve one-time cards, actual hours, source context and explicit series close. Live card changes applied as 0410.
+- [x] 3. Preview code and staged owner-safe readers for Work at your home and Stay records; dedupe linked Ticket/work-order pairs, keep clean/review states distinct, guard membership/files and preserve home/back context. Live readers applied as 0410; browser verification remains incomplete.
+- [x] 4. Preview code and staged save/history changes keep optional logging open after Dec 31, allocate hours by actual work-date year and show separate yearly totals without resetting 2026 or inventing a later target. Live persistence applied as 0410.
+- [ ] Full regression suite remains incomplete; its background run was stopped before finishing. Signed-in Admin desktop/phone new-page checks reached the URLs but showed no linked home; real owner-page read/save walkthrough remains incomplete. Focused 34 checks and full synthetic package rehearsal passed; automatic build OK. No publishing without separate approval.
 
 ## Active Owner meetings and opportunity hours (Emily, Dec 8)
 - [x] Audit Rachel Ramsey's 54-card portal view: all 57 released cards are on her plan; two are already covered and one internal setup card is hidden. Reconciled 35 completed cards, 86 actual hours, the 100-hour target and the 201-289 estimated library range.

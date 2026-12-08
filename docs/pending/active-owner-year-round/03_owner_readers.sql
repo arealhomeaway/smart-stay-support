@@ -51,7 +51,7 @@ FROM stays s
 LEFT JOIN public.departure_clean_matches m ON m.property_id=s.property_id AND m.ownerrez_booking_id=s.ownerrez_booking_id AND m.state='matched'
 LEFT JOIN public.breezeway_work_orders w ON w.id=m.breezeway_work_order_id AND w.property_id=s.property_id AND w.department='housekeeping'
 LEFT JOIN LATERAL (
-  SELECT r.reviewed_at,r.outcome,r.linked_ticket_ids FROM public.cleaning_reviews r
+  SELECT r.reviewed_at,r.outcome,r.linked_ticket_ids,r.photo_document_ids FROM public.cleaning_reviews r
   WHERE r.property_id=s.property_id AND r.ownerrez_booking_id=s.ownerrez_booking_id ORDER BY r.reviewed_at DESC LIMIT 1
 ) cr ON true
 LEFT JOIN LATERAL (

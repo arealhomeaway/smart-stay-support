@@ -12,7 +12,7 @@ FROM public.ao_library_cards c LEFT JOIN public.ao_home_plan_cards pc ON pc.card
 SELECT code,title,repeat_rule,meeting_type,why_text,how_text,required_output,documentation_note FROM public.ao_library_cards WHERE code IN ('A60','A61','A62','A63','A64','A65') ORDER BY code;
 SELECT 'notifications' AS kind,count(*) AS rows FROM public.owner_notifications n WHERE n.created_at>=(SELECT (payload->>'started_at')::timestamptz FROM private.active_owner_year_round_backup WHERE key='meta')
 UNION ALL SELECT 'email jobs',count(*) FROM public.email_job_runs j WHERE j.started_at>=(SELECT (payload->>'started_at')::timestamptz FROM private.active_owner_year_round_backup WHERE key='meta');
-SELECT p.proname,p.oid::regprocedure AS signature,encode(digest(pg_get_functiondef(p.oid),'sha256'),'hex') AS sha256
+SELECT p.proname,p.oid::regprocedure AS signature,encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex') AS sha256
 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace
 WHERE (n.nspname='public' AND p.proname IN ('ao_process_clocks','ao_unlock_now','log_owner_time_entry','owner_ticket_update_email_guard','block_demo_owner_notification_delivery','private_lock_dummy'))
    OR (n.nspname='private' AND p.proname IN ('ao_add_plan_card','ao_unlock','schedule_after_handoff')) ORDER BY 1,2::text;

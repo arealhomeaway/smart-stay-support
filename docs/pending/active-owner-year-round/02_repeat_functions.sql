@@ -1,33 +1,33 @@
 
--- One source rule for every direct card save, unified save and correction.
+-- One review_source rule for every direct card save, unified save and correction.
 CREATE OR REPLACE FUNCTION private.ao_validate_repeat_source(_plan_card uuid,_old_save uuid,_values jsonb)
 RETURNS void LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path='public' AS $function$
-DECLARE pc public.ao_home_plan_cards; code text; rule text; source text; source_month date;
+DECLARE pc public.ao_home_plan_cards; code text; rule text; review_source text; source_month date;
 BEGIN
   SELECT c.code,c.repeat_rule INTO code,rule FROM public.ao_home_plan_cards pc0 JOIN public.ao_library_cards c ON c.id=pc0.card_id WHERE pc0.id=_plan_card;
   IF rule IS NULL OR rule='once' THEN RETURN; END IF;
   IF code IN ('N10','A66') THEN
-    source:=nullif(_values->>'sourceMonth','');
-    IF source IS NULL OR source !~ '^\d{4}-\d{2}$' THEN RAISE EXCEPTION 'Choose the review month.'; END IF;
-    source_month:=(source||'-01')::date;
+    review_source:=nullif(_values->>'sourceMonth','');
+    IF review_source IS NULL OR review_source !~ '^\d{4}-\d{2}$' THEN RAISE EXCEPTION 'Choose the review month.'; END IF;
+    source_month:=(review_source||'-01')::date;
     IF source_month>date_trunc('month',private.business_today())::date THEN RAISE EXCEPTION 'Choose a month that has started.'; END IF;
     IF code='N10' AND NOT EXISTS(SELECT 1 FROM public.ao_home_plan_cards p JOIN public.guest_feedback g ON g.property_id=p.property_id
       WHERE p.id=_plan_card AND g.submitted_at IS NOT NULL AND date_trunc('month',coalesce(g.stay_end,(g.submitted_at AT TIME ZONE 'America/Chicago')::date))=source_month) THEN
       RAISE EXCEPTION 'That month has no guest feedback for this home.';
     END IF;
-    IF EXISTS(SELECT 1 FROM public.owner_work_saves s WHERE s.card_id=_plan_card AND s.field_values->>'sourceMonth'=source
+    IF EXISTS(SELECT 1 FROM public.owner_work_saves s WHERE s.card_id=_plan_card AND s.field_values->>'sourceMonth'=review_source
       AND s.id IS DISTINCT FROM _old_save AND NOT EXISTS(SELECT 1 FROM public.owner_work_saves x WHERE x.supersedes=s.id)) THEN
       RAISE EXCEPTION 'That month is already saved. Edit its entry instead.';
     END IF;
   ELSIF code='A14' THEN
-    source:=nullif(_values->>'sourceStay','');
-    IF source IS NULL OR NOT EXISTS(SELECT 1 FROM public.ao_home_plan_cards p JOIN public.arrival_reservations r ON r.property_id=p.property_id
-      WHERE p.id=_plan_card AND r.ownerrez_booking_id=source AND coalesce(r.is_block,false)=false AND coalesce(r.is_test,false)=false
+    review_source:=nullif(_values->>'sourceStay','');
+    IF review_source IS NULL OR NOT EXISTS(SELECT 1 FROM public.ao_home_plan_cards p JOIN public.arrival_reservations r ON r.property_id=p.property_id
+      WHERE p.id=_plan_card AND r.ownerrez_booking_id=review_source AND coalesce(r.is_block,false)=false AND coalesce(r.is_test,false)=false
         AND lower(coalesce(r.status,'active')) NOT IN ('cancelled','canceled') AND coalesce(r.booking_type,'')<>'block'
         AND r.departure_on<=private.business_today()) THEN
       RAISE EXCEPTION 'Choose a real stay that has ended at this home.';
     END IF;
-    IF EXISTS(SELECT 1 FROM public.owner_work_saves s WHERE s.card_id=_plan_card AND s.field_values->>'sourceStay'=source
+    IF EXISTS(SELECT 1 FROM public.owner_work_saves s WHERE s.card_id=_plan_card AND s.field_values->>'sourceStay'=review_source
       AND s.id IS DISTINCT FROM _old_save AND NOT EXISTS(SELECT 1 FROM public.owner_work_saves x WHERE x.supersedes=s.id)) THEN
       RAISE EXCEPTION 'That stay is already saved. Edit its entry instead.';
     END IF;
@@ -52,7 +52,14 @@ BEGIN
   IF pc.owner_completed_at IS NOT NULL THEN RAISE EXCEPTION 'Another homeowner already answered this item'; END IF;
   INSERT INTO public.ao_contributions(plan_card_id, property_id, program_id, card_id, submitted_by, field_values, title_snapshot)
     SELECT pc.id, pc.property_id, pc.program_id, pc.card_id, uid, coalesce(_values, '{}'::jsonb), c.title FROM public.ao_library_cards c WHERE c.id=pc.card_id RETURNING id INTO cid;
-  PERFORM private.ao_validate_repeat_source(pc.id,NULL,_values);
+  -- The unified save has already reserved this exact receipt in this transaction.
+  -- Exclude only that receipt; another month/stay entry still fails validation.
+  PERFORM private.ao_validate_repeat_source(pc.id,(
+    SELECT s.id FROM public.owner_work_saves s
+    WHERE s.card_id=pc.id AND s.program_id=pc.program_id AND s.actor_id=uid
+      AND s.saved_at=transaction_timestamp() AND s.field_values=coalesce(_values,'{}'::jsonb)
+    ORDER BY s.saved_at DESC,s.id LIMIT 1
+  ),_values);
   IF EXISTS (SELECT 1 FROM public.ao_library_cards c WHERE c.id = pc.card_id AND c.repeat_rule IN ('weekly_manual_close','monthly_manual_close','stay_manual_close')) THEN
     RETURN cid;
   END IF;
@@ -71,7 +78,7 @@ BEGIN
     END LOOP;
   END IF;
   RETURN cid;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.ao_submit_card(_plan_card uuid, _values jsonb, _files jsonb)
  RETURNS uuid
@@ -102,7 +109,7 @@ BEGIN
         OR (x.program_id = pc.program_id AND x.card_id = pc.card_id AND x.submitted_by = uid AND x.submitted_at = now());
   END IF;
   RETURN cid;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.ao_edit_card_answer(_plan_card uuid, _values jsonb, _files jsonb DEFAULT '[]'::jsonb)
  RETURNS uuid
@@ -163,7 +170,7 @@ BEGIN
     END LOOP;
   END IF;
   RETURN change_id;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.ao_close_meeting_series(_plan_card uuid)
  RETURNS boolean
@@ -195,7 +202,7 @@ BEGIN
     CASE WHEN editor THEN 'Staff closed the series' WHEN card_rule='weekly_manual_close' THEN 'Homeowner marked the last check-in' ELSE 'Homeowner marked the last entry' END,
     jsonb_build_object('completed',false),jsonb_build_object('completed',true));
   RETURN true;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.owner_update_time_entry(_entry_id uuid, _change jsonb)
  RETURNS uuid
@@ -310,7 +317,7 @@ BEGIN
     CASE WHEN mode = 'add' THEN 'I added more to my hours for ' ELSE 'I updated my hours for ' END || label || ': ' || left(act, 200) || '.');
   RETURN new_id;
 EXCEPTION WHEN lock_not_available THEN RAISE EXCEPTION 'The program or entry is being updated. Refresh and try again.';
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.save_owner_card_work(_save jsonb)
  RETURNS uuid
@@ -420,7 +427,7 @@ BEGIN
   PERFORM public.ao_close_meeting_series(card);
  END IF;
  RETURN sid;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.read_owner_work_history(_program uuid)
  RETURNS jsonb
@@ -469,7 +476,7 @@ BEGIN
  AND NOT EXISTS(SELECT 1 FROM public.owner_work_saves s WHERE s.program_id=_program AND s.card_id=w.id)
  ) SELECT coalesce(jsonb_agg(row ORDER BY row->>'savedAt' DESC,row->>'id'),'[]'::jsonb) INTO result FROM rows;
  RETURN result;
-END $function$
+END $function$;
 
 
 DROP FUNCTION public.ao_owner_portal_plan(uuid);

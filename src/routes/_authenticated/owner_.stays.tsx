@@ -34,7 +34,10 @@ function OwnerStaysPage() {
   const [reviewStay, setReviewStay] = useState<OwnerStayRecord | null>(null);
   const records = useQuery({
     queryKey: ["owner-stay-records", data?.program.id, propertyIds, preview],
-    queryFn: () => read({ data: { programId: data!.program.id, propertyIds, preview } }) as Promise<OwnerStayRecord[]>,
+    queryFn: () => {
+      if (!data) throw new Error("No home is linked to this account.");
+      return read({ data: { programId: data.program.id, propertyIds, preview } }) as Promise<OwnerStayRecord[]>;
+    },
     enabled: Boolean(data && propertyIds.length), retry: false,
   });
   if (query.isLoading) return <p className="text-sm text-muted-foreground">Loading your stay records...</p>;

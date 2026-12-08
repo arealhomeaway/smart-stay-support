@@ -1,14 +1,15 @@
 # Checksums
 
-SHA-256 for the staged package; regenerate after any edit and recheck before approval.
+SHA-256 of the corrected, applied package and its practice assets.
 
 `9d5360b32410c0cc5a4aa6abeb9161a34baeb7999317a68684a9f523f3d8ab17`  `01_schema_data.sql`
-`1a0a7177eb78c1ee6fb5c08ab691b31c6d0a0b183a8ce685cb4d1c13d166ee74`  `02_repeat_functions.sql`
-`7cb6dd7359c76bb6e8c755411ca1b04223d9556d114c8ed0a48609a7455c6d7a`  `03_owner_readers.sql`
+`42921896bf0373dc04ab89b095d1bce3a121247927dec63e8025b7cce1bbf0d8`  `02_repeat_functions.sql`
+`c7dc3b698c1a5e02dd0284d653f902eed09b992c24825873f655a9b3db98d273`  `03_owner_readers.sql`
 `fa2df3c7da205e4d3d0396412e0d7f8178ac2bf17ca98ba8204c97e37f8c1bae`  `04_appliance.sql`
-`fe6a25a1baf62e571d136e61a33f4aa0b801ae165b257ae05d22c52d8d27bfa2`  `05_finish.sql`
-`c2c5ef7981a04c111f3acb59faa5581f5088425dafc5d00aa77ac3ead86899a6`  `README.md`
-`49766171c73e484ae0562b68f534370991fcfb6b1ec740741939b3316a058da9`  `audit.sql`
+`9219efc57049a063b867c3d67d7c737b03bf7ea320424e7de7d86bffcb46712d`  `05_finish.sql`
+`f3b6299f73532f704db3d6d75194109061b0d6e4fb482f740d5d677b3d479014`  `README.md`
+`d22bad4bd08c2771e90ed7fae510fc2b81ae97e372c9ac32fa09fee969ed96d1`  `apply.sql`
+`ff71e594cda5d9ef0333db316fb8320ca39ee86deb0d22bad4bcdc02a483c49e`  `audit.sql`
 `e6db2dd6d85bfc647c433788d3d7caee962a0a4c471e0c2080affb5a3bbc5de4`  `live-capture/ao_add_plan_card.sql`
 `211f4522d48eb3e9f36dc6e917bd00800f44efd89bbf1f66bfec1bc680f527b4`  `live-capture/ao_close_meeting_series.sql`
 `0beef49200eb575d79b2cba2bff2111f0c615296e92e1edc54a90b312a0b7fad`  `live-capture/ao_edit_card_answer.sql`
@@ -19,9 +20,10 @@ SHA-256 for the staged package; regenerate after any edit and recheck before app
 `b01bc0d5f3589dedd6da7403e59b48f7908ce368e184a027478bacccc2325ad2`  `live-capture/owner_update_time_entry.sql`
 `4a441ed632fc8b355fd3cdaa20d82dbc14596588ccb25cb081ef5450303a0f6a`  `live-capture/read_owner_work_history.sql`
 `5e12d5208471c5c341ed8ec68a67870a2c7dba0af46fc85154d8da2a96ffc9e1`  `live-capture/save_owner_card_work.sql`
+`269b5bf9be034c3df61fa25b6f67dc449aa43ac0dfe321e13dc0c256845e0577`  `practice-schema.sql`
 `74cd4674445b1a5ad403659b2455d6afe724bb7d2b46b5037708b5964a12b357`  `practice.sql`
-`7581fae2723bba2db78240d92500921259c6a7527e8a9be962c0820ec436fecd`  `preflight.sql`
-`7e9f537264fcea77e10bc0582dfbd67179dfd66cab4890842d663dfd012ce91d`  `undo-prefix.sql`
+`5c1f185556a42eeadba9b17dac2f21f69211c5ff2d56ccde0377620dc245f4a5`  `preflight.sql`
+`1a14c930d17baa713ca1af2a4507499d592a09875888f658c9f546f23b39c8c5`  `undo-prefix.sql`
 `0582b3f7a67f6dfa8936b69fbfd67d2dd21e33688770ea1608b650e0d46f3f58`  `undo-suffix.sql`
-`1d3b25e6114ef39afeec0ee7ca22fd16cc7a2aba8b54e65de4db3c6489f01fa9`  `undo.sql`
-`66468bdde9a7ecae59748762b0c127800b0962db2c957f3129398bc8c88011af`  `up.sql`
+`307d5e229baff83fb97667e99d87501237d8325d7aca18900d647a6e1de1686d`  `undo.sql`
+`fef9d376f0a5e7b285b35d342626dc0bd65fc61a2de0a65b5e0343c74fc2b4f0`  `up.sql`

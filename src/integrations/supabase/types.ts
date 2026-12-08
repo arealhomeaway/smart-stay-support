@@ -323,6 +323,68 @@ export type Database = {
           },
         ]
       }
+      ao_appliance_verifications: {
+        Row: {
+          completed_at: string | null
+          completed_by: string | null
+          created_at: string
+          created_by: string | null
+          files: NonNullable<Json>
+          id: string
+          notes: string | null
+          plan_card_id: string
+          property_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          files?: NonNullable<Json>
+          id?: string
+          notes?: string | null
+          plan_card_id: string
+          property_id: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          completed_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          files?: NonNullable<Json>
+          id?: string
+          notes?: string | null
+          plan_card_id?: string
+          property_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ao_appliance_verifications_plan_card_id_fkey"
+            columns: ["plan_card_id"]
+            isOneToOne: true
+            referencedRelation: "ao_home_plan_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ao_appliance_verifications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "guest_recovery_ledger"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "ao_appliance_verifications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ao_business_holidays: {
         Row: {
           day: string
@@ -491,6 +553,7 @@ export type Database = {
           property_id: string
           submitted_at: string
           submitted_by: string
+          title_snapshot: string | null
         }
         ComputedFields: never
         Insert: {
@@ -503,6 +566,7 @@ export type Database = {
           property_id: string
           submitted_at?: string
           submitted_by: string
+          title_snapshot?: string | null
         }
         Update: {
           card_id?: string
@@ -514,6 +578,7 @@ export type Database = {
           property_id?: string
           submitted_at?: string
           submitted_by?: string
+          title_snapshot?: string | null
         }
         Relationships: [
           {
@@ -13758,6 +13823,7 @@ export type Database = {
           source: string
           supersedes: string | null
           title: string
+          work_date: string | null
         }
         ComputedFields: never
         Insert: {
@@ -13774,6 +13840,7 @@ export type Database = {
           source?: string
           supersedes?: string | null
           title?: string
+          work_date?: string | null
         }
         Update: {
           actor_id?: string
@@ -13789,6 +13856,7 @@ export type Database = {
           source?: string
           supersedes?: string | null
           title?: string
+          work_date?: string | null
         }
         Relationships: [
           {
@@ -20775,6 +20843,10 @@ export type Database = {
         Args: { _plan_card: string }
         Returns: boolean
       }
+      ao_complete_appliance_verification: {
+        Args: { _files: Json; _notes: string; _verification: string }
+        Returns: string
+      }
       ao_confirm_one_off: {
         Args: { _property: string; _task: string; _title: string }
         Returns: string
@@ -20807,7 +20879,9 @@ export type Database = {
         Returns: {
           code: string
           deadline_at: string
+          documentation_note: string
           expired_at: string
+          how_text: string
           join_outcome: string
           lane: string
           meeting_type: string
@@ -20819,10 +20893,13 @@ export type Database = {
           plan_card_id: string
           property_id: string
           repeat_rule: string
+          required_output: string
+          source_options: Json
           stage_window: string
           title: string
           unlocked_at: string
           what_text: string
+          why_text: string
         }[]
       }
       ao_preview_enrolled_homes: {
@@ -20847,6 +20924,10 @@ export type Database = {
       ao_set_home_automation: {
         Args: { _covered_card_ids?: string[]; _on: boolean; _property: string }
         Returns: Json
+      }
+      ao_start_appliance_verification: {
+        Args: { _plan_card: string }
+        Returns: string
       }
       ao_start_enrolled_homes: { Args: { _token: string }; Returns: Json }
       ao_step_link_decide: {
@@ -22109,6 +22190,14 @@ export type Database = {
         Args: { _actor_id?: string; _document_id: string }
         Returns: boolean
       }
+      owner_home_work_orders: {
+        Args: {
+          _preview?: boolean
+          _program_id: string
+          _property_ids: string[]
+        }
+        Returns: Json
+      }
       owner_hours_eligibility: { Args: { _program_id: string }; Returns: Json }
       owner_item_add: {
         Args: { _body: string; _review_id: string }
@@ -22193,6 +22282,14 @@ export type Database = {
       owner_release_summary: {
         Args: { _count: number; _program_id: string; _property_ids: string[] }
         Returns: string
+      }
+      owner_stay_records: {
+        Args: {
+          _preview?: boolean
+          _program_id: string
+          _property_ids: string[]
+        }
+        Returns: Json
       }
       owner_str_reports: { Args: Record<PropertyKey, never>; Returns: Json }
       owner_update_time_entry: {

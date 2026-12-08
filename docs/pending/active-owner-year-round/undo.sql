@@ -48,7 +48,7 @@ UPDATE public.ao_library_cards c SET
   title=b.payload->>'title',what_text=b.payload->>'what_text',why_text=b.payload->>'why_text',how_text=b.payload->>'how_text',
   required_output=b.payload->>'required_output',documentation_note=b.payload->>'documentation_note',
   opens_text=b.payload->>'opens_text',lock_rule=b.payload->>'lock_rule',
-  linked_template_task_ids=COALESCE((SELECT array_agg(value) FROM jsonb_array_elements_text(COALESCE(b.payload->'linked_template_task_ids','[]'::jsonb))),'{}'::uuid[]),
+  linked_template_task_ids=COALESCE((SELECT array_agg(value::uuid) FROM jsonb_array_elements_text(COALESCE(b.payload->'linked_template_task_ids','[]'::jsonb))),'{}'::uuid[]),
   repeat_rule=b.payload->>'repeat_rule',version=(b.payload->>'version')::integer,
   updated_at=(b.payload->>'updated_at')::timestamptz
 FROM private.active_owner_year_round_backup b WHERE b.key='card:'||c.id::text;
@@ -76,7 +76,7 @@ AS $function$
     AND auth.uid() IS NOT NULL
     AND (private.owner_current_property_for_actor(auth.uid(), pc.property_id, _program) OR public.is_internal_staff(auth.uid()))
   ORDER BY c.code
-$function$
+$function$;
 
 CREATE OR REPLACE FUNCTION public.ao_submit_card(_plan_card uuid, _values jsonb)
  RETURNS uuid
@@ -114,7 +114,7 @@ BEGIN
     END LOOP;
   END IF;
   RETURN cid;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.ao_submit_card(_plan_card uuid, _values jsonb, _files jsonb)
  RETURNS uuid
@@ -145,7 +145,7 @@ BEGIN
         OR (x.program_id = pc.program_id AND x.card_id = pc.card_id AND x.submitted_by = uid AND x.submitted_at = now());
   END IF;
   RETURN cid;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.ao_edit_card_answer(_plan_card uuid, _values jsonb, _files jsonb DEFAULT '[]'::jsonb)
  RETURNS uuid
@@ -205,7 +205,7 @@ BEGIN
     END LOOP;
   END IF;
   RETURN change_id;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.ao_close_meeting_series(_plan_card uuid)
  RETURNS boolean
@@ -237,7 +237,7 @@ BEGIN
     CASE WHEN editor THEN 'Staff closed the series' ELSE 'Homeowner marked the last check-in' END,
     jsonb_build_object('completed',false),jsonb_build_object('completed',true));
   RETURN true;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.owner_update_time_entry(_entry_id uuid, _change jsonb)
  RETURNS uuid
@@ -352,7 +352,7 @@ BEGIN
     CASE WHEN mode = 'add' THEN 'I added more to my hours for ' ELSE 'I updated my hours for ' END || label || ': ' || left(act, 200) || '.');
   RETURN new_id;
 EXCEPTION WHEN lock_not_available THEN RAISE EXCEPTION 'The program or entry is being updated. Refresh and try again.';
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.save_owner_card_work(_save jsonb)
  RETURNS uuid
@@ -459,7 +459,7 @@ BEGIN
   PERFORM public.ao_close_meeting_series(card);
  END IF;
  RETURN sid;
-END $function$
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.read_owner_work_history(_program uuid)
  RETURNS jsonb
@@ -508,7 +508,7 @@ BEGIN
  AND NOT EXISTS(SELECT 1 FROM public.owner_work_saves s WHERE s.program_id=_program AND s.card_id=w.id)
  ) SELECT coalesce(jsonb_agg(row ORDER BY row->>'savedAt' DESC,row->>'id'),'[]'::jsonb) INTO result FROM rows;
  RETURN result;
-END $function$
+END $function$;
 
 DROP FUNCTION private.ao_validate_repeat_source(uuid,uuid,jsonb);
 ALTER TABLE public.ao_library_cards DROP CONSTRAINT ao_library_cards_repeat_rule_check;

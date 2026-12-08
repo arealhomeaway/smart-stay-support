@@ -28,7 +28,10 @@ function OwnerWorkPage() {
   const read = useServerFn(ownerHomeWorkOrders);
   const records = useQuery({
     queryKey: ["owner-home-work", data?.program.id, propertyIds, preview],
-    queryFn: () => read({ data: { programId: data!.program.id, propertyIds, preview } }) as Promise<OwnerWorkRead>,
+    queryFn: () => {
+      if (!data) throw new Error("No home is linked to this account.");
+      return read({ data: { programId: data.program.id, propertyIds, preview } }) as Promise<OwnerWorkRead>;
+    },
     enabled: Boolean(data && propertyIds.length), retry: false,
   });
   if (query.isLoading) return <p className="text-sm text-muted-foreground">Loading your home records...</p>;
