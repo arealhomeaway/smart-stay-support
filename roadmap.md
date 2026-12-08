@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Active Owner walkthrough and publishing (Emily, Dec 8)
-- [ ] Walk Rachel Ramsey's real homeowner view on desktop and phone: Work at your home, Stay records, repeat cards and work-year logging. Preserve her records and verify saves only in isolation or a test home.
+- [x] Walked Rachel's real-data read-only homeowner preview on desktop and phone: 19 maintenance records, no real stays/feedback, three repeat cards present, pricing/meeting panels open, 2026 total 87 submitted hours, back navigation and no overflow/runtime errors. Browser saving as Rachel was deliberately not performed; canonical saves/year correction checked in isolation.
 - [ ] Complete the full regression suite in memory-safe batches; resolve relevant failures without weakening tests.
 - [ ] Check current security results, preview build, applied prerequisites and in-flight email jobs, then request the explicitly approved publish and report its actual status.
 
@@ -286,5 +286,5 @@
 
 ## Rachel / Active Owner year-round work (Dec 8)
 - [x] Four card unlock rules applied for all Active Owners (Dec 8)
-- [ ] Repeatable ongoing cards (monthly guest review, pricing review, post-stay walkthrough): design reviewed; SQL/code not staged. Year-round continuation and the existing-appliance alternative are decided under O12/O13; live repairs still need a named staged application.
+- [x] Repeatable ongoing cards, owner records and work-date year totals applied in approved 0410. Real-source reviews remain unavailable until a home has feedback/stays. Six-home repairs are applied; genuine staff work and appliance evidence remain pending, not auto-completed.
 - [x] Plan: owner-safe maintenance Tickets/work orders and confirmed per-stay cleaning; Rachel needs more than fourteen actual hours to pass 100. Prepared .lovable/reviews/active-owner-year-round.md; implementation not claimed.
