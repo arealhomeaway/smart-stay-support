@@ -2,7 +2,7 @@
 
 ## Operations finish (Emily, Dec 8)
 - [x] Continuation code: restore shared Oversight table, PC email-lead entries, reviewed page guides and claim-drawer help.
-- [ ] Final layout: desktop Claims page has horizontal overflow in the final capture; needs correction and desktop/phone recheck.
+- [x] Final layout: Claims scroll is contained within the table; signed-in desktop (1280px) and phone (390px) show no page overflow and real claims open/close correctly.
 - [ ] Acceptance: live incoming email needs publishing approval; Claims/Coverage/lead browser saves and real-PC walkthrough remain for Roms and a Supervisor tomorrow. Checklist prepared; no calendar booking.
 - [ ] Oversight on-time bulk credit: blocked by dated completion evidence and an approved accurate-capture replacement (BN10).
 - [x] Applied operations-november-backlog: 674 archived, two restarted preserved, retained-field fingerprint and 674 history lines verified.
@@ -13,7 +13,7 @@
 - [x] All-portal current-page guide review completed; incorrect context and URL keys corrected. Real save and phone acceptance remain above.
 - [x] Complete suite: 5,311 pass, 5 skip, 0 fail across 577 files; automatic build/typecheck OK. Tests run in fresh two-worker batches to avoid memory interruption.
 - [ ] Cleaning creation coverage from the prior pass remains unverified; no new automation or backfill performed.
-- [ ] Publishing requires Emily's separate approval; nothing published.
+- [ ] Publishing approved by Emily Dec 8: request deployment after Claims layout and safety checks; deployment completion remains separate.
 
 ## Operations workflow rebuild (Emily, Dec 4)
 - [x] Applied `operations-team-b-creator-owner` as 0405 after checksum/live-definition preflight; read back the creator rule and wrote the audit entry.

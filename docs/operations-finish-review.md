@@ -3,6 +3,8 @@
 Checked code, live database, isolated package tests and signed-in test-account desktop/phone pages. Published app not checked or changed.
 
 ## Applied
+Dec 8 layout follow-up: `src/components/AppShell.tsx` now permits the Operations content frame to shrink; previously the Claims table's minimum width expanded the entire page. `src/routes/_authenticated/claims.index.tsx` explicitly permits its content to shrink. No data, authority or save behavior changed. Signed-in real-record desktop (1280px) and phone (390px) checks show page width equals viewport width, table scrolling stays inside its frame, and a real claim opens and closes without runtime errors. Emily approved publication; deployment requested separately after checks. Roms's save walkthrough remains pending.
+
 All four approved packages are applied. Receipts sit in each package's APPLIED.md. Backlog archive retained every original status/owner and both restarted imports. Three schema packages share migration 0408 with separate approval audits and exact body/ACL readback.
 
 ## Verification and remaining work

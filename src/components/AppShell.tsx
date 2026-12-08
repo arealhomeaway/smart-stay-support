@@ -401,7 +401,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <SidebarRail />
       </Sidebar>
 
-      <SidebarInset className={livePathname === "/owner" ? "bg-portal-bg" : undefined}>
+      <SidebarInset className={livePathname === "/owner" ? "bg-portal-bg" : operationsSurface ? "min-w-0" : undefined}>
         <RouteProgress />
         <TooltipProvider delayDuration={200}>
           <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
