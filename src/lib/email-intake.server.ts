@@ -71,14 +71,32 @@ export async function handleNotifications(
   if (!gate.on) return { refused: true, processed: 0, message: INTAKE_OFF_MESSAGE };
   const fetchOne = deps.fetchMessage ?? ((id: string) => fetchMailboxMessage(id));
   let processed = 0;
+  let needsRecovery = false;
   for (const id of messageIds.slice(0, 20)) {
     try {
       const message = await fetchOne(id);
-      if (!message) continue;
+      if (!message) {
+        needsRecovery = true;
+        continue;
+      }
       await processMessage(db, message, false, gate);
       processed++;
     } catch (err) {
+      needsRecovery = true;
       console.error("Outlook notification failed:", err instanceof Error ? err.message : err);
+    }
+  }
+  // Outlook rules can invalidate a notification's folder-dependent id. The
+  // notification does not supply internetMessageId, so recover through the
+  // canonical mailbox-wide category reader instead of acknowledging and
+  // silently waiting for the next scheduled sweep. Its gate, activation line,
+  // durable claims and page/time limits remain authoritative.
+  if (needsRecovery) {
+    const recovery = await syncMailbox(db, { limit: 50, paging: true });
+    await recordSweepRun(db, recovery, { ok: true, action: "notification-recovery" });
+    processed += recovery.scanned;
+    if (!recovery.ok || recovery.failed > 0 || recovery.error) {
+      throw new Error(recovery.error ?? "Outlook notification recovery could not finish.");
     }
   }
   return { refused: false, processed };

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Project monitoring fixes (Emily, Dec 8)
+- [x] Outlook moved-message notification: existing mailbox-wide intake recovery verified with moved-ID, duplicate, provider-failure and switch/start-line tests. 60 affected tests pass; code is not published. Monitoring finding resolved as fixed.
+- [ ] Arrival missing-clean closure: confirmed UI block; awaiting approval of the explicit missing-clean acknowledgment exception. Existing unapproved clean and failed reads remain blocked.
+
 ## Operations finish (Emily, Dec 8)
 - [x] Continuation code: restore shared Oversight table, PC email-lead entries, reviewed page guides and claim-drawer help.
 - [x] Final layout: Claims scroll is contained within the table; signed-in desktop (1280px) and phone (390px) show no page overflow and real claims open/close correctly.
