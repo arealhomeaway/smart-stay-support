@@ -1,6 +1,6 @@
 # Active Owner meeting cards
 
-Status: staged only. Nothing in this package has been applied to the live database.
+Status: applied Dec 8 2026 as migration 0409 after approval. Post-apply audit: 6 cards released, A31/A33 retired, 54 open plan rows on 9 homes, no notifications or emails, clock and file-save functions unchanged.
 
 Approval required: `Approved: apply active-owner-meetings`
 

@@ -974,10 +974,12 @@ export type Database = {
           lane: string
           linked_template_task_ids: string[]
           lock_rule: string
+          meeting_type: string | null
           once_per_owner: boolean
           opens_text: string
           output_fields: NonNullable<Json>
           owner_needed: boolean
+          repeat_rule: string
           required_output: string
           retired_at: string | null
           stage_window: string
@@ -1010,10 +1012,12 @@ export type Database = {
           lane: string
           linked_template_task_ids?: string[]
           lock_rule?: string
+          meeting_type?: string | null
           once_per_owner?: boolean
           opens_text?: string
           output_fields?: NonNullable<Json>
           owner_needed?: boolean
+          repeat_rule?: string
           required_output?: string
           retired_at?: string | null
           stage_window: string
@@ -1045,10 +1049,12 @@ export type Database = {
           lane?: string
           linked_template_task_ids?: string[]
           lock_rule?: string
+          meeting_type?: string | null
           once_per_owner?: boolean
           opens_text?: string
           output_fields?: NonNullable<Json>
           owner_needed?: boolean
+          repeat_rule?: string
           required_output?: string
           retired_at?: string | null
           stage_window?: string
@@ -20765,6 +20771,10 @@ export type Database = {
         Args: { _card_id: string; _status: string }
         Returns: number
       }
+      ao_close_meeting_series: {
+        Args: { _plan_card: string }
+        Returns: boolean
+      }
       ao_confirm_one_off: {
         Args: { _property: string; _task: string; _title: string }
         Returns: string
@@ -20800,6 +20810,7 @@ export type Database = {
           expired_at: string
           join_outcome: string
           lane: string
+          meeting_type: string
           once_per_owner: boolean
           opens_text: string
           output_fields: Json
@@ -20807,6 +20818,7 @@ export type Database = {
           owner_review_id: string
           plan_card_id: string
           property_id: string
+          repeat_rule: string
           stage_window: string
           title: string
           unlocked_at: string
