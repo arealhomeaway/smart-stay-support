@@ -83,11 +83,11 @@ Start with usable guest instructions, her existing photo-order/caption and compa
 
 No card estimates, guaranteed hours, automatic credits, padded meeting time or tax-qualification promise. Staff should see the actual remaining hours alongside **useful work available now** and missing resources. Audit the 200+ opportunity goal against real available activities and the calendar, not the old estimated library sum.
 
-### The year-round decision that must be explicit
+### Year-round logging: decided Dec 8
 
-The current approved program window ends December 31. The portal currently says structured prompts/check-ins stop then. That conflicts with making ongoing owner cards and logging available all year.
+Optional owner work and time logging stay available after December 31. Each entry counts toward the calendar year of the date the work happened, not the date it was entered. For example, work dated December 27 but saved on January 4 counts toward the previous year.
 
-**Recommendation:** keep the 2026 participation record and target intact, but continue optional owner collaboration and logging into the next calendar year with separately displayed yearly totals. Do not reset old hours, invent a 2027 target, extend meeting attendance requirements or create a second program. This change waits for your decision; there is no silent change to the year-end rule.
+Keep the 2026 participation record and target intact and show separate yearly totals. Do not reset old hours, invent a 2027 target, extend meeting attendance requirements or create a second program. The owner must be able to choose or correct the actual work date when making a late entry. This decision approves the rule, not its implementation; no screen or live record has changed yet.
 
 ## Build and approval order
 
