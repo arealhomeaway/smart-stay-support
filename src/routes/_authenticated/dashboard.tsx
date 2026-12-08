@@ -1,5 +1,7 @@
 import { TicketDueLabel } from "@/components/tickets/TicketDueLabel";
 import { CoordinatorHome } from "@/components/home/CoordinatorHome";
+import { LeadershipHome } from "@/components/home/LeadershipHome";
+import { leadershipHomeFor } from "@/lib/leadership-home";
 import { Button } from "@/components/ui/button";
 import { hiddenOnboarding } from "@/lib/team-b-view";
 import { formatPropertyLabel } from "@/lib/property-label";
@@ -72,13 +74,13 @@ import {
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "Home | Resolve Operations" },
+      { title: "Home | Resolve" },
       {
         name: "description",
-        content: "Your assigned work, work to take and handoffs in Resolve.",
+        content: "Team health, important Operations issues, Onboarding homes and Active Owner details in Resolve.",
       },
-      { property: "og:title", content: "Home | Resolve Operations" },
-      { property: "og:description", content: "Your working day in Resolve, in one screen." },
+      { property: "og:title", content: "Home | Resolve" },
+      { property: "og:description", content: "Useful team information and clear next actions across Resolve." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -109,6 +111,12 @@ type Row = HomeTicket & {
 const PROPERTY_FIELDS = "name, nickname, primary_photo_url, address_line1, unit, city, state, postal_code, ownerrez_property_id, time_zone, lifecycle_status";
 
 function Dashboard() {
+  const role = useRole();
+  if (role.isLoading) return <LoadingPage tiles={0} />;
+  return leadershipHomeFor(role.roles, role.seats) ? <LeadershipHome /> : <StaffDashboard />;
+}
+
+function StaffDashboard() {
   const { demoMode, demoReady } = useDemo();
   const role = useRole();
   const userId = role.userId ?? null;
@@ -166,7 +174,8 @@ function Dashboard() {
     enabled: Boolean(userId),
     staleTime: 30 * 60 * 1000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("full_name").eq("id", userId!).maybeSingle();
+      if (!userId) return null;
+      const { data, error } = await supabase.from("profiles").select("full_name").eq("id", userId).maybeSingle();
       if (error) throw error;
       return data;
     },

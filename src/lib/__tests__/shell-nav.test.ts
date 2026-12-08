@@ -2,6 +2,14 @@ import { describe, expect, it } from "bun:test";
 import { buildTrail, departmentFor, parentOf } from "../shell-nav";
 
 describe("shared shell navigation", () => {
+  it('leadership home details return to Home through the shared shell', () => {
+    for (const pathname of ['/property/home-id','/onboarding/home-id']) {
+      const trail = buildTrail({pathname,search:{from:'/dashboard',tab:'owner'},propertyName:'1 Main St'});
+      expect(parentOf(trail)?.to).toBe('/dashboard');
+      expect(trail.map(c => c.label)).toEqual(['Home','1 Main St']);
+    }
+    expect(parentOf(buildTrail({pathname:'/property/home-id',search:{},propertyName:'1 Main St'}))?.to).toBe('/properties');
+  });
   it('Guest reviews returns to Routine Work through the same shell',()=>{
     const trail=buildTrail({pathname:'/routines/guest-reviews',search:{},pageLabel:'Guest reviews'});
     expect(parentOf(trail)?.to).toBe('/routines');

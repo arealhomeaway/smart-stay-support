@@ -1,5 +1,10 @@
 # Roadmap
 
+## Leadership Home (Emily, Dec 8)
+- [x] Replace Admin/Director personal-work Home with read-only team health, important Operations issues, Onboarding schedule/setup and Active Owner details using existing sources and authority. PCs keep their simple work Home.
+- [x] Verify real signed-in desktop/phone data, shared ticket drawer, Team A/B links, detail return to Home, refresh and unavailable states; 41 focused regressions pass. No live edits, sending or publishing.
+- [x] Full suite covered 579 files: 5,323 passed, five skipped and one new unavailable-symbol wording failure; corrected that symbol and reran its entire batch plus Home/navigation (142 passed, zero failed). Reconciled suite: 5,324 passing tests, five skipped. Automatic build/typecheck OK.
+
 ## Project monitoring fixes (Emily, Dec 8)
 - [x] Outlook moved-message notification: existing mailbox-wide intake recovery verified with moved-ID, duplicate, provider-failure and switch/start-line tests. 60 affected tests pass; code is not published. Monitoring finding resolved as fixed.
 - [ ] Arrival missing-clean closure: confirmed UI block; awaiting approval of the explicit missing-clean acknowledgment exception. Existing unapproved clean and failed reads remain blocked.

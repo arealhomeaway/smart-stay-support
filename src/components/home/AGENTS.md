@@ -1,0 +1,1 @@
+- Leadership Home is a read-only role lens over the shared Operations population and existing Onboarding/Active Owner readers; detail links retain shell origin and changes stay on canonical work pages. Why: useful decisions without duplicate workflows or wider access.

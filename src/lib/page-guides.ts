@@ -774,6 +774,11 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
 };
 
 export const DRAWER_GUIDES: Record<string, {name:string;steps:string[]}> = {
+ "leadership-home": {name:"Leadership Home",steps:[
+  "Review Team health, then open an important issue or a home needing attention.",
+  "Open the related work page for its full details and actions. Use Back to return to Home.",
+  "Refresh to read current information. A loading error means the information is unavailable, not that the count is zero."
+ ]},
  claim: {name:"Claim",steps:[
   "Review Dates, Reported issues and Evidence before moving to the next step.",
   "Use Add to save a requested line item or platform log entry. Amounts, reference and outcome reason save when you leave the field.",

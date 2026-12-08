@@ -534,6 +534,11 @@ export function buildTrail(input: {
   const name = input.propertyName || "Property";
   const trail: Crumb[] = [];
 
+  // Leadership drill-through retains Home in the shared shell, not a page-owned Back button.
+  if (search['from'] === '/dashboard' && (/^\/property\/[^/]+$/.test(pathname) || /^\/onboarding\/[^/]+$/.test(pathname))) {
+    return [{label:'Home',to:'/dashboard'},{label:name,to:pathname}];
+  }
+
   const onbProperty = pathname.match(/^\/onboarding\/([^/]+)$/);
   if (onbProperty && !RESERVED_ONBOARDING.has(onbProperty[1]!)) {
     const id = onbProperty[1]!;
