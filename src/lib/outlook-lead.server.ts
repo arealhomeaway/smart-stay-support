@@ -39,6 +39,8 @@ export async function createLeadFromEmail(
     body: string;
     source: OutlookSource;
     isTest?: boolean;
+    /** Omitted preserves Direct Booking intake; null selects Operations Leads. */
+    kind?: "direct_booking" | null;
     /** The message exactly as received (often HTML), read only for the partner portal link. */
     raw?: { content?: string | null; contentType?: string | null };
   },
@@ -59,15 +61,27 @@ export async function createLeadFromEmail(
   const confident = derived.source && (KNOWN_SOURCES as string[]).includes(derived.source);
   const source = (confident ? derived.source : "email") as LeadSource;
 
+  // Reuse ticket coverage routing for the Operations lead's authorized owner.
+  // Direct Booking ownership and its approval workflow remain untouched.
+  let operationsOwner: string | null = null;
+  if (input.kind === null) {
+    const routing = await db.rpc('coordinator_for', { _team: 'guest_experience', _at: new Date().toISOString() });
+    if (routing.error) throw new Error('The lead owner could not be found. Intake will retry.');
+    operationsOwner = routing.data?.[0]?.user_id ?? null;
+    if (!operationsOwner) throw new Error('No Operations lead owner is available. Intake will retry.');
+  }
+
   const row = {
       contact_name: derived.contact_name,
       email: derived.email,
       phone: derived.phone,
       company: derived.company,
       preferred_channel: "email",
+      ...(input.kind === null ? { assigned_to: operationsOwner } : {}),
       source,
       source_detail: {
         origin: "outlook",
+        ...(input.kind === null ? { system: "outlook" } : {}),
         source_confirmed: Boolean(confident),
         mailbox: input.source.mailbox,
         message_id: input.source.messageId,
@@ -94,7 +108,7 @@ export async function createLeadFromEmail(
   // Every tagged partner email is now a Direct Booking request. Until the
   // staged Direct Bookings columns are applied, the old lead row is written
   // exactly as before so intake never stops.
-  const request = { ...row, kind: "direct_booking", subject: input.source.subject };
+  const request = { ...row, kind: input.kind === null ? null : "direct_booking", subject: input.source.subject };
   let result = await db
     .from("leads")
     .insert((portalLink ? { ...request, portal_link: portalLink } : request) as never)

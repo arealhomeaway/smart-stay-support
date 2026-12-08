@@ -3,6 +3,8 @@ import {
   CREATE_TICKET_TAG,
   DIRECT_BOOKING_TAG,
   DIRECT_BOOKING_TAGS,
+  OPERATIONS_LEAD_TAG,
+  emailLeadKind,
   CREATED_TAG,
   CLOSED_TAG,
   LEGACY_CREATE_TAG,
@@ -21,6 +23,14 @@ import {
 } from "../mail-categories";
 
 describe("what a person asked Resolve to create", () => {
+  it('keeps Operations email leads separate from Direct Booking quotes',()=>{
+    expect(OPERATIONS_LEAD_TAG).toBe('Resolve: lead');
+    expect(triggerKind(['Resolve: lead'])).toBe('lead');
+    expect(emailLeadKind(['Resolve: lead'])).toBeNull();
+    expect(emailLeadKind(['Resolve: lead','Resolve: direct booking'])).toBe('direct_booking');
+    expect(triggerKind(['Resolve: lead please'])).toBeNull();
+    expect(categoriesAfterCreate(['Team A','Resolve: lead'])).toEqual(['Team A',CREATED_TAG]);
+  });
   it("only the exact ticket category opens a ticket", () => {
     expect(triggerKind([CREATE_TICKET_TAG])).toBe("ticket");
     expect(triggerKind(["resolve: create ticket"])).toBe("ticket"); // case is forgiven

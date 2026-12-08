@@ -1,0 +1,3 @@
+# Application receipt
+
+Applied Dec 8 with Emily's exact approval. All package checksums passed. The captured 674-row field fingerprint matched live records before execution. The data-only tool ran one transaction using a temporary guarded snapshot rather than repeating the literal 674 values; count and full captured-field hash were required, followed by locked-row drift checks. This execution-format deviation changed no selected IDs or archive rules. Readback: 674 archive stamps, 674 history lines, two restarted open imports retained. Status/source/hold/owner fingerprint 71d32a15fcce152d7ef0d60594e0a5c4 matches capture. The approved undo remains available. No ticket was closed or deleted.

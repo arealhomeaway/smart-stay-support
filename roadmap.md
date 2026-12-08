@@ -1,12 +1,15 @@
 # Roadmap
 
-## Operations finish (Emily, Dec 7)
-- [ ] Clear November imported-ticket backlog (674 untouched captured, package practised; two restarted excluded): capture exact IDs, stage archive-only change with drift preflight, undo, practice and checksums; application waits for exact approval.
-- [ ] One-tap shift handoffs (preview and isolated transaction tests done; apply approval required): immediate scheduled ownership, optional note and atomic Hand off all; preserve department acceptance; stage live function changes.
-- [ ] Complete inspection/lawn/cleaning review coverage using canonical review records: inspection branch packaged/practised; automatic creation waits for approval; cleaning schedule coverage remains unfinished.
-- [ ] Replace Leads, Claims and Oversight: replacement pages checked signed-in desktop/phone; lead save package waits approval; Oversight on-time arrival correction remains blocked by accurate-capture rule.
-- [ ] Complete Coverage and contextual guides: compact page and contextual help checked; guide inventory documented; exact frame, every-portal review and time-off save walkthrough remain unfinished.
-- [ ] Reconcile outdated tests against approved rules; desktop/phone verification and real-PC walkthrough readiness, no publishing.
+## Operations finish (Emily, Dec 8)
+- [x] Applied operations-november-backlog: 674 archived, two restarted preserved, retained-field fingerprint and 674 history lines verified.
+- [x] Applied operations-immediate-shift-handoff, operations-inspection-reviews and operations-email-leads as 0408; exact approved function bodies and ACLs read back.
+- [x] Remove duplicate ticket action and Claims/Oversight sub-tabs; compact Coverage with one Dates input; retain people management without tabs.
+- [x] Add distinct Operations email-lead category to existing intake; preserve Direct Booking category, deduplication and gates. New code is not published.
+- [x] Remove old outside-Resolve closure shortcut. Do not fabricate on-time scorecard facts (BN10); replacement requires an evidence-backed decision.
+- [ ] Finish all-portal guide review, Claims/Coverage save-and-readback walkthroughs and named real-PC phone walkthrough; coordinator answer pending.
+- [ ] Finish complete-suite reconciliation: interrupted after 3,959 passes and 19 failures; corrected seven stale navigation expectations; remaining failures recorded in docs/operations-finish-review.md.
+- [ ] Cleaning creation coverage from the prior pass remains unverified; no new automation or backfill performed.
+- [ ] Publishing requires Emily's separate approval; nothing published.
 
 ## Operations workflow rebuild (Emily, Dec 4)
 - [x] Applied `operations-team-b-creator-owner` as 0405 after checksum/live-definition preflight; read back the creator rule and wrote the audit entry.

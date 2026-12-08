@@ -1,11 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageHeader } from "@/components/ui/page";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RequireCapability } from "@/components/RequireCapability";
-import { ScheduleTab } from "@/components/team/ScheduleTab";
-import { UsersTab } from "@/components/team/UsersTab";
-import { TeamInvitePanel } from "@/components/TeamInvitePanel";
 import { OperationsCoverage } from "@/components/operations/OperationsCoverage";
+import { TeamInvitePanel } from "@/components/TeamInvitePanel";
+import { UsersTab } from "@/components/team/UsersTab";
 import { useRole } from "@/hooks/useRole";
 
 export const Route = createFileRoute("/_authenticated/team")({
@@ -30,41 +27,14 @@ export const Route = createFileRoute("/_authenticated/team")({
 });
 
 function TeamPage() {
-  const { isAdmin, can, readOnly } = useRole();
-  if (can("oversight")) return <OperationsCoverage />;
-  // Admin manages everyone. The Operations Supervisor and the Director of
-  // Operations add Operations users (Coordinator and Supervisor) only.
-  const opsInvite = !isAdmin && !readOnly && can("ops_user_invite");
-  // Register A14: the Director of Onboarding adds people to the Onboarding department.
-  const onboardingInvite = !isAdmin && !readOnly && !opsInvite && can("onboarding_user_invite");
-  const showUsers = isAdmin || opsInvite || onboardingInvite;
-  return (
-    <div className="space-y-6">
-      <PageHeader eyebrow="Operations" title="Team & coverage" description="Who is working, who is on call, and who is out." />
-      <Tabs defaultValue="schedule" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="schedule">Schedule</TabsTrigger>
-          {showUsers && <TabsTrigger value="users">Users</TabsTrigger>}
-        </TabsList>
-        <TabsContent value="schedule" className="space-y-4">
-          <ScheduleTab />
-        </TabsContent>
-        {isAdmin && (
-          <TabsContent value="users" className="space-y-4">
-            <UsersTab />
-          </TabsContent>
-        )}
-        {opsInvite && (
-          <TabsContent value="users" className="space-y-4">
-            <TeamInvitePanel allowedRoles={["tech", "manager"]} />
-          </TabsContent>
-        )}
-        {onboardingInvite && (
-          <TabsContent value="users" className="space-y-4">
-            <TeamInvitePanel allowedRoles={["onboarding"]} />
-          </TabsContent>
-        )}
-      </Tabs>
-    </div>
-  );
+  const {isAdmin,can,readOnly}=useRole();
+  const opsInvite=!isAdmin&&!readOnly&&can('ops_user_invite');
+  const onboardingInvite=!isAdmin&&!readOnly&&!opsInvite&&can('onboarding_user_invite');
+  return <div className="space-y-6"><OperationsCoverage />
+    {(isAdmin||opsInvite||onboardingInvite)&&<details className="border-t border-border pt-4"><summary className="min-h-11 cursor-pointer text-sm font-semibold">Manage people</summary>
+      {isAdmin&&<UsersTab/>}
+      {opsInvite&&<TeamInvitePanel allowedRoles={["tech", "manager"]}/>}
+      {onboardingInvite&&<TeamInvitePanel allowedRoles={["onboarding"]} />}
+    </details>}
+  </div>;
 }

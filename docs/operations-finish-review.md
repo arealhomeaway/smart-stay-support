@@ -1,48 +1,39 @@
-# Operations finish review
+# Operations finish review, Dec 8
 
-Checked code, live read-only records, isolated up/undo SQL, signed-in Admin desktop/phone pages and the preview error log. Published app not checked or changed.
+Checked code, live database, isolated package tests and signed-in test-account desktop/phone pages. Published app not checked or changed.
 
-No live archival, handoff, permission/schedule change, external send or publishing occurred.
+## Applied
+All four approved packages are applied. Receipts sit in each package's APPLIED.md. Backlog archive retained every original status/owner and both restarted imports. Three schema packages share migration 0408 with separate approval audits and exact body/ACL readback.
 
-## Approval packages
+## Verification and remaining work
+- 46 affected tests passed, 0 failed across 10 files (archive/undo/drift, handoff, inspection, lead saves, email separation, coverage dates, bulk protections and screen words).
+- Full suite interrupted after 3,959 passes and 19 failures; NOT a complete-suite pass. Seven old navigation assertions were reconciled, but remaining menu/access/export/priority/retry checks still require work.
+- Preview build log was OK after edits. No manual build or typecheck run; platform performs those checks.
+- Claims, Coverage, Oversight, Leads, Handoffs, Standards and current-page guide loaded on desktop/phone with no horizontal page overflow or runtime errors. Those screenshots preceded the final compact header; final frame check is recorded separately if performed.
+- Test account was synthetic and showed empty live lists; this does not verify real-PC operation. No Claims, Coverage or lead save was made through the browser. Real-PC name is being requested.
+- New incoming-lead category is Resolve: lead. Direct Bookings stays Resolve: direct booking. New intake code needs publication; no real email intake was triggered this turn.
+- Inspection forward automation is active; cleaning creation coverage remains unverified.
+- Oversight deliberately does not mark all late checks as on time: BN10 requires accurate scorecard capture. Old outside-Resolve shortcut is removed, not replaced with fabricated completion dates.
+- Full all-portal guide review remains unfinished; docs/operations-page-guides.md contains the current inventory.
+- Nothing published or externally sent. Temporary walkthrough test Admin role removed.
 
-- `Approved: apply operations-november-backlog`: archive exactly 674 untouched open imports; preserve the two restarted tickets and all history. Live state must match the captured IDs at apply time.
-- `Approved: apply operations-immediate-shift-handoff`: transactional immediate shift ownership transfer, optional note, scheduled recipient recheck, no Accept. Lunch/department handoffs retain existing rules.
-- `Approved: apply operations-inspection-reviews`: forward-only finished inspections through the existing Breezeway bridge and routine-review records. Same 24-hour due, deduplication and switch gates; no backfill or outbound write.
-- `Approved: apply operations-email-leads`: save manually sent options/follow-up contact and next 48-hour follow-up. No automatic email, no Direct Booking changes.
+## Existing files changed this pass
+- src/components/AppShell.tsx: compact Operations header replaces the crowded header on named Operations pages; other portals retain their header.
+- src/components/HelpFeedback.tsx: current-page guide is nonmodal and its close target is 44px.
+- src/components/operations/OperationsCoverage.tsx: removes split date inputs, uses one validated Dates field, retains canonical saves and read-only guard.
+- src/components/operations/OverdueArrivalChecksCard.tsx: obsolete bulk closure removed; links to arrival records without claiming on-time completion.
+- src/routes/_authenticated/team.tsx: removes Schedule/Users tabs; preserves authorized people management in a collapsed section.
+- src/lib/mail-categories.ts: adds distinct Operations lead category while retaining Direct Booking and retired-tag rules.
+- src/lib/mailbox.server.ts: existing sweep and notification paths recognize the new category with unchanged deduplication and safety.
+- src/lib/outlook-lead.server.ts: creates ordinary Operations leads with canonical scheduled ownership; Direct Bookings unchanged.
+- src/lib/operations-leads.ts: recognizes actual Outlook provenance without admitting Direct Bookings.
+- src/lib/shell-nav.ts: removes old Claims and Oversight sub-tab matches while retaining old page URLs.
+- src/lib/__tests__/access-fixes-build5.test.ts and appshell-nav-claims-recovery-in-my-day.test.ts: reconcile approved Operations and Automations navigation.
+- src/lib/__tests__/mail-categories.test.ts: adds concrete category and quote-separation assertions.
+- roadmap.md: current approved applications and unfinished acceptance work.
+- src/integrations/supabase/types.ts and drizzle/migrations/meta files: regenerated by the migration tool, not hand-edited.
 
-Each package includes preflight, undo, practice notes and checksums. These are approval requests, not applications. Isolated minimal fixtures do not reproduce all production triggers.
-
-## Verification
-
-- 43 focused checks passed across ten files, including archive/undo/drift, immediate handoff/batch rollback/legacy lunch, 48-hour lead follow-up and Direct Booking refusal, inspection deduplication/off/history/undo, queue projection and bulk date protections.
-- Preview build/typecheck log: OK after final edits. Manual build/typecheck deliberately not run; platform performs those checks.
-- Full-suite run did not finish after roughly 17 minutes and was cancelled; existing failing menu, access, copy and export assertions remain to reconcile. No clean-suite claim.
-- Loaded Coverage, Claims, Handoffs, Oversight and Standards on desktop/phone as signed-in Admin. No saves performed; Handoffs correctly disabled while staged function is absent. Standards overflow last measured before paint containment and needs fresh phone verification.
-- Real-PC end-to-end save/readback not verified. Phone walkthrough is not ready yet.
-
-## Element-by-element result
-
-| Requested element | Status | Remaining |
-|---|---|---|
-| Clear November backlog | Partly | 674-ID package ready; live application awaits approval |
-| Immediate one-tap handoff | Partly | Preview/isolated transaction done; live application and real-PC round-trip await approval |
-| Inspection/lawn beside cleaning | Partly | Inspection forward trigger packaged; existing lawn/cleaning display retained; full cleaning creation coverage remains unfinished |
-| Leads | Partly | Two screens and manual-contact save path; package unapplied, actual email intake population unresolved |
-| Claims | Partly | Eight-column table and canonical seven-step drawer; exact layout and real-PC workflow still to verify |
-| Oversight | Partly | Shared all-open table, bulk locked-date skips, two cards; existing bulk arrival close still says outside Resolve, not retroactive on-time scoring |
-| Coverage | Partly | Current-shift and time-off form checked loaded; exact mockup calendar/frame and save walkthrough unfinished |
-| Guides | Partly | Shared current-page panel and guide inventory; every-portal accuracy/wording review unfinished |
-| Outdated tests / phone walkthrough | Partly | Admin-switch expectation corrected, 43 focused checks pass; full-suite reconciliation and real-PC walkthrough not complete |
-
-## Explicit deviations / remaining work
-
-- Archived rather than deleted/closed imports; the two restarted imports are excluded.
-- Inspection uses existing maintenance-review storage with department-based display, not a new canonical record type.
-- Onboarding and lunch acceptance rules unchanged.
-- Oversight still exposes the prior outside-Resolve closure action. An accurate on-time attestation transition is not added or fabricated.
-- Shared frame still has old sub-tabs and both Record work/New ticket buttons; guide inventory is broader than the reviewed spec pages. These need cleanup before claiming exact mockup parity.
-
+## Earlier-pass file inventory
 ## Existing files changed
 
 Every changed existing file is listed below; new package/module files are separately discoverable in the saved source. The changes stay within the requested Operations rebuilding and test correction.

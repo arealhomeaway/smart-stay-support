@@ -6,7 +6,7 @@ export function leadNextFollowUp(at: string): string {
 }
 export function isOperationsEmailLead(l: LeadRow): boolean {
   // Direct Bookings retains its own quote and approval path.
-  return l.kind !== 'direct_booking' && (l.source === 'email' || (typeof l.source_detail === 'object' && l.source_detail !== null && !Array.isArray(l.source_detail) && l.source_detail['system'] === 'outlook'));
+  return l.kind !== 'direct_booking' && (l.source === 'email' || (typeof l.source_detail === 'object' && l.source_detail !== null && !Array.isArray(l.source_detail) && (l.source_detail['system'] === 'outlook' || l.source_detail['origin'] === 'outlook')));
 }
 export function operationsLeadRows(rows: LeadRow[], sent: boolean, demo: boolean): LeadRow[] {
   return rows.filter(l => l.is_demo === demo && isOperationsEmailLead(l) && !['converted','lost'].includes(l.stage) && Boolean(l.quote_sent_at) === sent)

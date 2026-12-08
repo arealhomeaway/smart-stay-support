@@ -1,0 +1,3 @@
+# Application receipt
+
+Applied Dec 8 as migration 0408 with the inspection and email-lead packages, in one schema transaction. Checksums passed and captured live fingerprint 7cd821b9bfe4f5e358876035ddb50811 matched. Execution used guarded replacements of the captured definition instead of duplicating its unchanged text. Readback fingerprint d2bff4ef44b5808e85601a153a2d2989 exactly matches the approved function body. Existing ACL remained postgres/authenticated/service_role. Readiness function is present with authenticated/service_role execution only. Approval audit recorded. No live handoff was submitted. Lunch and home acceptance are unchanged.

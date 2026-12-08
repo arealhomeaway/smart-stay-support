@@ -54,6 +54,8 @@ import {
   CREATED_TAG,
   CREATE_TICKET_TAG,
   DIRECT_BOOKING_TAGS,
+  OPERATIONS_LEAD_TAG,
+  emailLeadKind,
   OWNER_RESPONSE_TAG,
   type TriggerKind,
 } from "./mail-categories";
@@ -283,7 +285,7 @@ async function writeCheckpoint(db: Db, iso: string) {
 async function fetchTriggerMail(limit: number, since: string, inclusive = false) {
   const seen = new Map<string, GraphMessage>();
   let more = false;
-  for (const tag of [CREATE_TICKET_TAG, ...DIRECT_BOOKING_TAGS, OWNER_RESPONSE_TAG]) {
+  for (const tag of [CREATE_TICKET_TAG, ...DIRECT_BOOKING_TAGS, OPERATIONS_LEAD_TAG, OWNER_RESPONSE_TAG]) {
     const filter = `receivedDateTime ${inclusive ? "ge" : "gt"} ${since} and categories/any(c:c eq '${tag.replace(/'/g, "''")}')`;
     const query = `?$filter=${encodeURIComponent(filter)}&$top=${limit}&$orderby=receivedDateTime asc&$select=${SELECT_FIELDS}`;
     const res = await graph(mailboxMessagesPath(query));
@@ -704,6 +706,7 @@ export async function processMessage(
         subject,
         body,
         source,
+        kind: emailLeadKind(msg.categories),
         isTest,
         raw: { content: msg.body?.content ?? msg.bodyPreview ?? "", contentType: msg.body?.contentType ?? null },
       });

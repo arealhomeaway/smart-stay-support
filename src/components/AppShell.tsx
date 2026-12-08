@@ -1,4 +1,5 @@
 import { ShiftHandoffsMenuCount } from "@/components/home/ShiftHandoffsWaiting";
+import { OperationsHeader } from "@/components/operations/OperationsHeader";
 import { useStoredMaintenancePolicy } from "@/hooks/useStoredMaintenancePolicy";
 import { TicketDrawerHost } from "@/components/nav/TicketDrawer";
 import { RecordRoutineHost, openRecordRoutine } from "@/components/routines/RecordRoutinePanel";
@@ -312,11 +313,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   const orientationSurface = ["/dashboard", "/welcome", "/owner", "/vendor", "/hub"].some(
     (p) => pathname === p,
   );
+  const operationsSurface = !ownerMode && !vendorMode && !onboardingOnly && (["/dashboard", "/oversight", "/prepare-handoffs", "/team", "/guest-ready-standards"].includes(pathname) || pathname.startsWith("/leads") || pathname.startsWith("/claims") || pathname.startsWith("/routines") || pathname === "/team-queue");
 
   return (
     // Guided tours (Admin, Nov 16): one tour per team, started from the header or Help.
     <GuidedTourProvider disabled={rolesLoading || vendorMode || ownerMode}>
-    <SidebarProvider className={!ownerMode && !vendorMode && !onboardingOnly && (["/dashboard", "/oversight", "/prepare-handoffs", "/team", "/guest-ready-standards"].includes(pathname) || pathname.startsWith("/leads") || pathname.startsWith("/claims") || pathname.startsWith("/routines") || (pathname === "/team-queue" && recordSearch["team"] !== "a")) ? "operations-shell" : undefined}>
+    <SidebarProvider className={operationsSurface ? "operations-shell" : undefined}>
       <CloseMenuOnPageChange />
       <Sidebar collapsible="icon">
         <SidebarHeader>
@@ -405,6 +407,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur supports-[backdrop-filter]:bg-card/75">
             <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 md:px-6">
               <SidebarTrigger className="min-h-11 min-w-11" />
+              {operationsSurface ? <OperationsHeader {...(ticketContext.property ? {property:ticketContext.property} : {})} recordWork={showLogTicket} recordRoutine={showRecordRoutine}/> : <>
               <span className="hidden text-sm font-medium sm:inline">{workspace}</span>
 
               <div className="ml-auto flex flex-1 flex-wrap items-center justify-end gap-2">
@@ -419,8 +422,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                         variant={quietLogTicket ? "outline" : "default"}
                         className="min-h-11"
                       >
-                        <Link to="/tickets/new" search={ticketContext}>
-                          <Plus className="size-4" aria-hidden="true" /> Record work
+                        <Link to="/team-b/new-ticket" search={ticketContext.property ? { property: ticketContext.property } : {}}>
+                          <Plus className="size-4" aria-hidden="true" /> New ticket
                         </Link>
                       </Button>
                     )}
@@ -439,7 +442,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                     )}
                   </div>
                 )}
-                {showLogTicket && <Button asChild className="min-h-11"><Link to="/team-b/new-ticket"><Plus className="size-4" aria-hidden="true" /> New ticket</Link></Button>}
                 {!vendorMode && !ownerMode && can("oversight") && (
                   <IconAction to="/oversight" label="Alerts and escalations">
                     <ShieldAlert className="size-4" aria-hidden="true" />
@@ -471,6 +473,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <TooltipContent>Sign out: {identityLabel}</TooltipContent>
                 </Tooltip>
               </div>
+              </>}
             </div>
             <ActAsBanner />
             <ViewAsBanner />
@@ -484,7 +487,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           near-white canvas so the work itself is the brightest thing on screen.
         */}
         <main
-          className={`min-h-[70vh] px-4 py-6 md:px-8 md:py-8 ${
+          className={`min-h-[70vh] min-w-0 px-4 py-6 md:px-8 md:py-8 ${
             orientationSurface ? "warm-canvas" : "work-canvas"
           }`}
         >

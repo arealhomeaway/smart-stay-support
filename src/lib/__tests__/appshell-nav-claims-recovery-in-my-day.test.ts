@@ -20,14 +20,16 @@ const myDay = (roles: AppRole[]) => menuFor(roles).find((g) => g.label === "My d
 describe("AppShell menu: My day and tab pages", () => {
   it("My day keeps Home and Team Queue first, and Record work stays in the top bar only", () => {
     const items = myDay(["tech"]);
-    expect(items.slice(0, 2).map((i) => i.to)).toEqual(["/dashboard", "/team-queue"]);
+    expect(items.slice(0, 2).map((i) => i.to)).toEqual(["/dashboard", "/direct-bookings"]);
+    expect(menuFor(['tech']).find(g=>g.label==='Team B')?.items.map(i=>({to:i.to,search:i.search}))).toEqual([{to:'/team-queue',search:{team:'b'}}]);
     expect(items.map((i) => i.to)).not.toContain("/tickets/new");
   });
 
   it("grouped destinations stay out of the menu and on the tab bars", () => {
     const all = menuFor(["admin"]).flatMap((g) => g.items.map((i) => i.to));
-    for (const gone of ["/map", "/availability-finder", "/routines", "/recovery", "/str-dispatch-check"])
+    for (const gone of ["/map", "/availability-finder", "/recovery", "/str-dispatch-check"])
       expect(all).not.toContain(gone);
+    expect(menuFor(['admin']).find(g=>g.label==='Team A')?.items.map(i=>i.to)).toEqual(['/routines','/leads','/leads/options-sent','/team-queue']);
     const tabs = PAGE_TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t.to));
     for (const tab of ["/map", "/routines", "/recovery", "/vendors"]) expect(tabs).toContain(tab);
   });
@@ -36,16 +38,16 @@ describe("AppShell menu: My day and tab pages", () => {
   // everyone with claims_work, with no switch; onboarding-only people still never see it.
   it("Guest Claims & Refunds shows in My day after Oversight without a switch, gated on claims_work", () => {
     const on = operationsMenu({ can: (c) => can(["tech"], c), canOpen: (p) => canOpenPath(p, { roles: ["tech"] }), flagEnabled: () => false })
-      .find((g) => g.label === "My day")!.items;
+      .find((g) => g.label === "Both teams")?.items ?? [];
     const paths = on.map((i) => i.to);
-    expect(paths[paths.length - 1]).toBe("/claims");
+    expect(paths).toEqual(['/claims','/prepare-handoffs']);
     const sup = operationsMenu({ can: (c) => can(["manager"], c), canOpen: (p) => canOpenPath(p, { roles: ["manager"] }), flagEnabled: () => false })
-      .find((g) => g.label === "My day")!.items.map((i) => i.to);
-    expect(sup.indexOf("/claims")).toBe(sup.indexOf("/oversight") + 1);
+      .find((g) => g.label === "Both teams")?.items.map((i) => i.to);
+    expect(sup).toEqual(['/claims','/prepare-handoffs']);
     const claims = on.find((i) => i.to === "/claims");
-    expect(claims?.label).toBe("Guest Claims & Refunds");
+    expect(claims?.label).toBe("Claims");
     expect(claims?.capability).toBe("claims_work");
-    expect(on[on.length - 1]?.to).toBe("/claims");
+    expect(on[0]?.to).toBe("/claims");
     expect(canOpenPath("/claims", { roles: ["tech"] })).toBe(true);
     expect(myDay(["onboarding"]).map((i) => i.to)).not.toContain("/claims");
   });
@@ -57,6 +59,6 @@ describe("AppShell menu: My day and tab pages", () => {
     expect(src).not.toContain('to: "/welcome"');
     const help = readFileSync(join(here, "../../components/HelpFeedback.tsx"), "utf8");
     expect(help).toContain('to="/coach"');
-    expect(help).toContain('to="/welcome"');
+    expect(help).not.toContain('to="/welcome"');
   });
 });

@@ -149,7 +149,7 @@ export function HelpFeedbackButton() {
   return (
     <>
       <TooltipProvider delayDuration={200}>
-        <DropdownMenu open={helpOpen} onOpenChange={(o) => { setHelpOpen(o); if(o) setStep(0); }}>
+        <DropdownMenu modal={false} open={helpOpen} onOpenChange={(o) => { setHelpOpen(o); if(o) setStep(0); }}>
           <Tooltip>
             <TooltipTrigger asChild>
               <DropdownMenuTrigger asChild>
@@ -178,7 +178,7 @@ export function HelpFeedbackButton() {
               </DropdownMenuItem>
             )}
             <div className="space-y-3 p-3" aria-label={`${guide.name} guide`}>
-              <div className="flex items-start justify-between gap-2"><p className="text-sm font-semibold">{guide.name} guide · Step {step + 1} of {guide.steps.length}</p><Button variant="ghost" size="icon" aria-label="Close page guide" onClick={() => setHelpOpen(false)}><X className="size-4" /></Button></div>
+              <div className="flex items-start justify-between gap-2"><p className="text-sm font-semibold">{guide.name} guide · Step {step + 1} of {guide.steps.length}</p><Button variant="ghost" size="icon" className="min-h-11 min-w-11" aria-label="Close page guide" onClick={() => setHelpOpen(false)}><X className="size-4" /></Button></div>
               <p className="text-sm leading-relaxed">{guide.steps[step]}</p>
               <div className="flex justify-between gap-2"><Button variant="outline" className="min-h-11" disabled={step===0} onClick={() => setStep(s=>Math.max(0,s-1))}>Back</Button><Button className="min-h-11" onClick={() => step===guide.steps.length-1 ? setHelpOpen(false) : setStep(s=>s+1)}>{step===guide.steps.length-1?'Done':'Next'}</Button></div>
             </div>

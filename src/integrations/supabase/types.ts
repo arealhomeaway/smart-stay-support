@@ -22042,6 +22042,10 @@ export type Database = {
       oncall_user_for_night: { Args: { _night: string }; Returns: string }
       open_handoff_blockers: { Args: { _property_id: string }; Returns: number }
       operations_arrival_list: { Args: { _demo?: boolean }; Returns: Json }
+      operations_shift_handoff_ready: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       ops_send_owner_ready: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -22688,6 +22692,10 @@ export type Database = {
           _tasks: Json
         }
         Returns: undefined
+      }
+      record_operations_lead_contact: {
+        Args: { _action: string; _id: string }
+        Returns: Json
       }
       record_owner_completion_review:
         | {

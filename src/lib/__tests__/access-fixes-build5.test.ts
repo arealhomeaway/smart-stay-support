@@ -38,11 +38,12 @@ describe("1. The Operations Supervisor sees Onboarding only through the read onl
     expect(canOpenPath("/handoffs", SUP)).toBe(true);
     expect(can(SUP.roles, "onboarding_workspace", SUP.seats)).toBe(false);
   });
-  it("the Director of Operations keeps Onboarding and handoff acceptance; Handoffs stays out of the menu for them", () => {
+  it("the Director keeps home acceptance and the separate Operations shift handoff", () => {
     expect(canOpenPath("/onboarding", DIR_OPS)).toBe(true);
     expect(can(DIR_OPS.roles, "handoff_review", DIR_OPS.seats)).toBe(true);
     expect(labels(DIR_OPS)).toContain("Onboarding");
-    expect(labels(DIR_OPS)).not.toContain("Handoffs");
+    expect(labels(DIR_OPS)).toContain("Handoffs");
+    expect(canOpenPath('/prepare-handoffs', DIR_OPS)).toBe(true);
     expect(canOpenPath("/handoffs", DIR_OPS)).toBe(true);
   });
   it("coordinators and onboarding roles do not open Handoffs", () => {
@@ -180,19 +181,19 @@ describe("4. Admin menu and pages", () => {
     visiblePageTabs(pageTabGroupFor("/help-tickets")!, nav(p)).map((t) => t.label);
   it("the Supervisor and the Director see only Help Tickets from the Admin group", () => {
     for (const p of [SUP, DIR_OPS]) {
-      expect(adminTabs(p)).toEqual(["Help Tickets"]);
+      expect(adminTabs(p)).toEqual(["Logic and Automations", "Help Tickets"]);
       for (const path of ["/integrations", "/integrations/notion-import", "/audit", "/imported-tickets", "/oversight-access-log"])
         expect(canOpenPath(path, p)).toBe(false);
       // Build 16 D: no Admin tools menu item for them; Help Tickets opens from the ? control and the account page.
       const admin = operationsMenu(nav(p)).find((g) => g.label === "Admin");
-      expect(admin === undefined).toBe(true);
+      expect(admin?.items.map(i=>i.to)).toEqual(['/automations']);
     }
   });
   it("the Admin keeps every Admin page", () => {
     for (const path of ["/integrations", "/integrations/notion-import", "/audit", "/imported-tickets", "/oversight-access-log", "/help-tickets"])
       expect(canOpenPath(path, ADMIN)).toBe(true);
     // Build 6 (N10): the Admin also gets the read only Export check under Admin tools. Build 13: Bonus settings.
-    expect(adminTabs(ADMIN)).toEqual(["Integrations", "Audit History", "Help Tickets", "Notion import", "Export check", "Bonus settings"]);
+    expect(adminTabs(ADMIN)).toEqual(["Integrations", "Logic and Automations", "Audit History", "Help Tickets", "Notion import", "Export check", "Bonus settings"]);
   });
   it("Audit history data is Admin only on the server too", () => {
     const fn = read("src/lib/onboarding.functions.ts");

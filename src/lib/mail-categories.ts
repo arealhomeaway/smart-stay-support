@@ -13,6 +13,8 @@
 export const CREATE_TICKET_TAG = "Resolve: create ticket";
 /** Applied by an Outlook rule or a person. The only tag that opens a Direct Booking request. */
 export const DIRECT_BOOKING_TAG = "Resolve: direct booking";
+/** Booking leads in the Operations Leads list; never a Direct Booking quote. */
+export const OPERATIONS_LEAD_TAG = "Resolve: lead";
 /** Every tag that opens a Direct Booking request: only Resolve: direct booking. */
 export const DIRECT_BOOKING_TAGS = [DIRECT_BOOKING_TAG];
 /** Applied by Resolve, only once the Ticket or Lead exists and is saved. */
@@ -50,6 +52,7 @@ export const LEGACY_LEAD_TAG_SPACED = "Resolve: lead management - create a ticke
 export const RESOLVE_TAGS = [
   CREATE_TICKET_TAG,
   DIRECT_BOOKING_TAG,
+  OPERATIONS_LEAD_TAG,
   CREATED_TAG,
   CLOSED_TAG,
   OWNER_RESPONSE_TAG,
@@ -84,8 +87,13 @@ export function hasTag(categories: Categories, tag: string) {
  */
 export function triggerKind(categories: Categories): TriggerKind | null {
   if (DIRECT_BOOKING_TAGS.some((tag) => hasTag(categories, tag))) return "lead";
+  if (hasTag(categories, OPERATIONS_LEAD_TAG)) return "lead";
   if (hasTag(categories, CREATE_TICKET_TAG)) return "ticket";
   return null;
+}
+
+export function emailLeadKind(categories: Categories): "direct_booking" | null {
+  return hasTag(categories, DIRECT_BOOKING_TAG) ? "direct_booking" : null;
 }
 
 /** True when a person asked for this message to become work of any kind. */

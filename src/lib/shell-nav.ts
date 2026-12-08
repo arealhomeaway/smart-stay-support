@@ -124,7 +124,7 @@ export const PAGE_TAB_GROUPS: PageTabGroup[] = [
   {
     key: "oversight",
     match: (p) =>
-      ["/oversight", "/supervisor-check", "/shift-handoffs", "/team-records", "/coaching", "/weekly-scorecard"].includes(p),
+      ["/supervisor-check", "/shift-handoffs", "/team-records", "/coaching", "/weekly-scorecard"].includes(p),
     tabs: [
       { label: "Oversight", to: "/oversight", capability: "oversight" },
       { label: "Supervisor check", to: "/supervisor-check", capability: "oversight" },
@@ -181,7 +181,7 @@ export const PAGE_TAB_GROUPS: PageTabGroup[] = [
   },
   {
     key: "claims",
-    match: (p) => p.startsWith("/claims") || p.startsWith("/recovery"),
+    match: (p) => p.startsWith("/recovery"),
     tabs: [
       { label: "Claims", to: "/claims", capability: "claims_work" },
       { label: "Refunds & Credits", to: "/recovery", capability: "claims_work" },
