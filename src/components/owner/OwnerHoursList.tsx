@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { HourEntryChangeDialog, type ChangeableEntry } from "@/components/owner/HourEntryChangeDialog";
 import { REOPEN_COPY, canChangeOwnEntry } from "@/lib/homeowner-reopen";
 import { entrySavedLine, hoursFromMinutes, hoursLoggedLine, loggedMinutes, type HourEntry } from "@/lib/owner-portal-look";
+import { calendarWorkYearTotals } from "@/lib/owner-participation";
 import { linkCount, linkCountLabel } from "@/lib/owner-links";
 import { LinkedText } from "@/components/owner/LinkedText";
 import { shortDate } from "@/lib/owner-opportunity-board";
@@ -56,6 +57,7 @@ export function OwnerHoursList({
     .filter((e) => !e.superseded)
     .sort((a, b) => (b.created_at ?? b.entry_date ?? "").localeCompare(a.created_at ?? a.entry_date ?? ""));
   const total = loggedMinutes(live);
+  const yearTotals = calendarWorkYearTotals(live.map((entry) => ({ entry_date: entry.entry_date ?? "", minutes: Number(entry.minutes) || 0 })));
   const shown = all ? live : live.slice(0, FIRST);
   return (
     <section aria-label="Your hours" id="owner-hours" className="scroll-mt-24 space-y-3 rounded-xl border border-border bg-card p-4">
@@ -65,6 +67,7 @@ export function OwnerHoursList({
           {hoursLoggedLine(total)}
         </p>
       </div>
+      {yearTotals.length ? <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-portal-muted" aria-label="Hours by work year">{yearTotals.map((year) => <li key={year.year}>{year.year}: {hoursFromMinutes(year.minutes)} hrs</li>)}</ul> : null}
       {live.length === 0 ? (
         <p className="text-sm text-portal-muted">No hours saved yet.</p>
       ) : (

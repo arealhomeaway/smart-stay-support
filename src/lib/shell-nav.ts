@@ -14,6 +14,8 @@ export const OWNER_PORTAL_LINKS = [
   { label: "Home", view: null },
   { label: "Opportunities", view: "opportunities" },
   { label: "My history", view: "history" },
+  { label: "Work at your home", view: "work" },
+  { label: "Stay records", view: "stays" },
   { label: "Documents & Photos", view: "documents" },
   { label: "My Team", view: "team" },
 ] as const;

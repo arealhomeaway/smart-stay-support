@@ -474,7 +474,7 @@ function OwnerHubBody({
           reports={preview ? null : <ReportDownloads />}
           breakdown={
             <ul className="mt-2 space-y-0.5 text-xs text-portal-muted" aria-label="Participation breakdown">
-              {yearTotals.length > 1 ? yearTotals.map((y) => <li key={y.year}>{y.year} participation year: {hrs(y.minutes)} hrs</li>) : null}
+              {yearTotals.map((y) => <li key={y.year}>{y.year} work year: {hrs(y.minutes)} hrs</li>)}
               <li>Tagged to a home: {hrs(propertySpecificMinutes)} hrs · General: {hrs(generalMinutes)} hrs</li>
               {properties.filter((p) => p.inclusionStatus === "included").length > 1 ? <li>Your homes for the same year share one total; each activity counts once.</li> : null}
               <li>Progress toward more than 100 hours, not a tax qualification result.</li>

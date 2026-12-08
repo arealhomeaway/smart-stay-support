@@ -14,7 +14,7 @@ import { MEETING_TYPE_OPTIONS, isMeetingCard, isWeeklyCheckIn, meetingCardStatus
     expect(isMeetingCard({ meeting_type: "not_a_meeting" })).toBe(false);
   });
 
-  it("recognizes only the weekly series as repeatable with a manual close", () => {
+  it("recognizes the weekly meeting pattern separately from other repeat cards", () => {
     expect(isWeeklyCheckIn({ meeting_type: "weekly", repeat_rule: "weekly_manual_close" })).toBe(true);
     expect(isWeeklyCheckIn({ meeting_type: "pricing", repeat_rule: "weekly_manual_close" })).toBe(false);
     expect(isWeeklyCheckIn({ meeting_type: "weekly", repeat_rule: "once" })).toBe(false);

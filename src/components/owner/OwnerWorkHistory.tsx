@@ -6,18 +6,19 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { OwnerWorkForm, SavedWorkFile } from '@/components/owner/OwnerWorkForm';
 import { LinkedText } from '@/components/owner/LinkedText';
 import { archiveOwnerDuplicateTimeEntry, readOwnerWorkHistory } from '@/lib/owner-work-history.functions';
-import { duplicateHistoryIds, duplicateRemovalIds, historyTotals, type WorkHistoryRow } from '@/lib/owner-work-history';
+import { duplicateHistoryIds, duplicateRemovalIds, historyTotals, historyYearTotals, type WorkHistoryRow } from '@/lib/owner-work-history';
 import { shortDate } from '@/lib/owner-opportunity-board';
 import { linkCount, linkCountLabel } from '@/lib/owner-links';
 import { participationEvidenceUrlFn } from '@/lib/owner-evidence.functions';
 import { toast } from 'sonner';
 
-export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly=true}:{programId:string;propertyId?:string|null;userId?:string|null;readOnly?:boolean}) {
+export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly=true,goalYears}:{programId:string;propertyId?:string|null;userId?:string|null;readOnly?:boolean;goalYears?:string[]}) {
  const read=useServerFn(readOwnerWorkHistory);
  const archive=useServerFn(archiveOwnerDuplicateTimeEntry);
  const q=useQuery({queryKey:['owner-work-history',programId],queryFn:()=>read({data:{programId}})});
  const rows=q.data??[];
- const totals=historyTotals(rows);
+ const totals=historyTotals(rows,goalYears);
+ const yearTotals=historyYearTotals(rows);
  const duplicates=duplicateHistoryIds(rows);
  const removable=duplicateRemovalIds(rows);
  const [editing,setEditing]=useState<WorkHistoryRow|null>(null);
@@ -41,10 +42,11 @@ export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly
 
  return <section className="space-y-4" aria-label="My history">
   <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl">My history</h2>{!readOnly?<Button className="min-h-11" onClick={()=>setAdding(true)}>Add work</Button>:null}</div>
-  <div className="grid grid-cols-3 gap-3 border-y py-4">{[['Hours logged',totals.hours],['To pass 100',totals.to100],['To reach 120',totals.to120]].map(([label,n])=><div key={String(label)}><p className="text-sm text-muted-foreground">{label}</p><p className="numeric text-xl font-semibold">{Number(n).toFixed(1)}</p></div>)}</div>
+  <div className="grid grid-cols-3 gap-3 border-y py-4">{[[goalYears?.length===1?`${goalYears[0]} goal hours`:'Goal hours',totals.hours],['To pass 100',totals.to100],['To reach 120',totals.to120]].map(([label,n])=><div key={String(label)}><p className="text-sm text-muted-foreground">{label}</p><p className="numeric text-xl font-semibold">{Number(n).toFixed(1)}</p></div>)}</div>
+  {yearTotals.length?<ul className="flex flex-wrap gap-3" aria-label="Hours by work year">{yearTotals.map(y=><li key={y.year} className="rounded-md border px-3 py-2 text-sm"><span className="text-muted-foreground">{y.year} work year</span><span className="numeric ml-2 font-semibold">{(y.minutes/60).toFixed(1)} hrs</span></li>)}</ul>:null}
   {q.isError?<p role="alert">Your history could not load. <Button variant="link" onClick={()=>void q.refetch()}>Try again</Button></p>:q.isPending?<p>Loading...</p>:!rows.length?<p>No work saved yet.</p>:null}
   <ul className="divide-y">{rows.map(r=><li key={r.id} className="space-y-2 py-4" data-history-row={r.id}>
-   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold break-words">{r.title}</p><p className="text-xs text-muted-foreground">{r.kind} · Saved {shortDate(r.savedAt)}{r.superseded?' · Original kept':''} · {r.files.length+r.paths.length} {r.files.length+r.paths.length===1?'file':'files'}{linkCount(r.activity)?` · ${linkCountLabel(linkCount(r.activity))}`:''}</p></div><p className="numeric shrink-0">{(r.minutes/60).toFixed(1)} hrs</p></div>
+   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold break-words">{r.title}</p><p className="text-xs text-muted-foreground">{r.kind} · Work {shortDate(r.date)} · Saved {shortDate(r.savedAt)}{r.superseded?' · Original kept':''} · {r.files.length+r.paths.length} {r.files.length+r.paths.length===1?'file':'files'}{linkCount(r.activity)?` · ${linkCountLabel(linkCount(r.activity))}`:''}</p></div><p className="numeric shrink-0">{(r.minutes/60).toFixed(1)} hrs</p></div>
    <LinkedText text={r.activity} className="whitespace-pre-wrap break-words text-sm"/>
    {r.files.map(f=><SavedWorkFile key={f.document_id} file={f}/>)}{r.paths.map((_,i)=><HistoryEvidence key={i} entryId={r.entryId??r.id} index={i}/>)}
    {!readOnly&&r.actorId===userId&&!r.superseded?<Button variant="outline" className="min-h-11" onClick={()=>setEditing(r)}>Edit</Button>:null}

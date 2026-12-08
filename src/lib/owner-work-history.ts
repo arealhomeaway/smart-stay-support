@@ -1,13 +1,18 @@
 import { loggedMinutes } from '@/lib/owner-portal-look';
+import { calendarWorkYearTotals, ownerWorkYear } from '@/lib/owner-participation';
 export type WorkHistoryRow = {
  id: string; entryId: string | null; saveId: string | null; source: string; cardId: string | null;
  reviewId?: string | null; title: string; kind: 'Card' | 'Added work'; date: string; savedAt: string; activity: string | null;
  minutes: number; superseded: boolean; actorId: string | null; values: Record<string, string | number | boolean | null>;
  files: { document_id: string; name: string }[]; paths: string[]; propertyIds: string[]; flagged: boolean;
 };
-export function historyTotals(rows: WorkHistoryRow[]) {
- const minutes = loggedMinutes(rows.map(r => ({ ...r, propertyIds: r.propertyIds ?? [] })));
+export function historyTotals(rows: WorkHistoryRow[], goalYears?: string[]) {
+ const goalRows = goalYears ? rows.filter(r => goalYears.includes(ownerWorkYear(r.date) ?? '')) : rows;
+ const minutes = loggedMinutes(goalRows.map(r => ({ ...r, propertyIds: r.propertyIds ?? [] })));
  return { hours: minutes / 60, to100: Math.max(0, (6001 - minutes) / 60), to120: Math.max(0, (7200 - minutes) / 60) };
+}
+export function historyYearTotals(rows: WorkHistoryRow[]) {
+ return calendarWorkYearTotals(rows.filter(r => !r.superseded).map(r => ({ entry_date: r.date, minutes: r.minutes })));
 }
 function duplicateGroups(rows: WorkHistoryRow[]): WorkHistoryRow[][] {
  const groups = new Map<string, WorkHistoryRow[]>();

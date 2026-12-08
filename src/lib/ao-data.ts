@@ -45,19 +45,25 @@ export async function setCardStatus(cardId: string, status: string) {
 export type HomePlanRow = {
   id: string; join_outcome: string; unlocked_at: string | null; deadline_at: string | null; reminder_sent_at: string | null;
   expired_at: string | null; owner_completed_at: string | null; linked_task_id: string | null; owner_review_id: string | null;
-  card: { code: string; title: string } | null; covered_reason?: string | null;
+  card: { code: string; title: string; repeat_rule?: string | null } | null; covered_reason?: string | null;
+};
+export type ApplianceVerificationRow = {
+  id: string; plan_card_id: string; property_id: string; status: "pending" | "completed";
+  notes: string | null; files: { document_id: string; name: string }[]; created_at: string; completed_at: string | null;
 };
 export async function loadHomePlan(propertyId: string) {
   const settings = unwrap<{ automated: boolean } | null>(await db.from("ao_home_plan_settings").select("automated").eq("property_id", propertyId).maybeSingle());
   if (!settings.available) return { available: false as const };
-  const [cards, history] = await Promise.all([
-    db.from("ao_home_plan_cards").select("*,card:ao_library_cards(code,title)").eq("property_id", propertyId),
+  const [cards, history, verificationRows] = await Promise.all([
+    db.from("ao_home_plan_cards").select("*,card:ao_library_cards(code,title,repeat_rule)").eq("property_id", propertyId),
     db.from("ao_home_plan_settings_history").select("id,automated,changed_by,changed_at").eq("property_id", propertyId).order("changed_at", { ascending: false }),
+    db.from("ao_appliance_verifications").select("id,plan_card_id,property_id,status,notes,files,created_at,completed_at").eq("property_id", propertyId),
   ]);
   const c = unwrap<HomePlanRow[]>(cards); const h = unwrap<{ id: number; automated: boolean; changed_by: string | null; changed_at: string }[]>(history);
+  const v = unwrap<ApplianceVerificationRow[]>(verificationRows);
   if (!c.available || !h.available) return { available: false as const };
   const plan = [...(c.data ?? [])].sort((a, b) => (a.card?.code ?? "").localeCompare(b.card?.code ?? ""));
-  return { available: true as const, automated: Boolean(settings.data?.automated), plan, history: h.data ?? [] };
+  return { available: true as const, automated: Boolean(settings.data?.automated), plan, history: h.data ?? [], verifications: v.available ? v.data ?? [] : [], verificationAvailable: v.available };
 }
 export async function previewHomeAutomation(propertyId: string) {
   return unwrap<{ ready: boolean; reason?: string; stage?: string; outcomes?: Record<string, number>; already_on_plan?: number;
@@ -78,6 +84,16 @@ export async function closeMeetingSeries(planCardId: string) {
   const r = await db.rpc("ao_close_meeting_series", { _plan_card: planCardId });
   if (r.error) throw new Error((r.error as { message?: string }).message ?? "The series could not be closed.");
   return Boolean(r.data);
+}
+export async function startApplianceVerification(planCardId: string) {
+  const r = await db.rpc("ao_start_appliance_verification", { _plan_card: planCardId });
+  if (r.error) throw new Error((r.error as { message?: string }).message ?? "Verification could not be started.");
+  return r.data as string;
+}
+export async function completeApplianceVerification(id: string, notes: string, files: { document_id: string; name: string }[]) {
+  const r = await db.rpc("ao_complete_appliance_verification", { _verification: id, _notes: notes, _files: files });
+  if (r.error) throw new Error((r.error as { message?: string }).message ?? "Verification could not be saved.");
+  return r.data as string;
 }
 
 export async function loadTaskPlanCard(taskId: string) {
@@ -268,6 +284,8 @@ export type OwnerPortalPlanRow = import("@/lib/ao-ui").PortalPlanCard & {
   code?: string | null; lane?: string | null; stage_window?: string | null; deadline_at?: string | null;
   owner_review_id?: string | null; once_per_owner?: boolean | null;
   meeting_type?: string | null; repeat_rule?: string | null;
+  why_text?: string | null; how_text?: string | null; required_output?: string | null; documentation_note?: string | null;
+  source_options?: import("@/lib/active-owner-meetings").OwnerCardSourceOption[];
 };
 
 /**

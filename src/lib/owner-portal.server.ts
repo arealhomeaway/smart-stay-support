@@ -131,6 +131,7 @@ async function loadOwnerHomeByProgram(supabase: Client, programId: string, previ
     returnedMinutes: agg.returnedMinutes,
     onboardingMinutes: agg.onboardingMinutes,
     operationalMinutes: agg.operationalMinutes,
+    yearTotals: agg.yearTotals,
     snapshot: agg.snapshot,
   };
 }

@@ -8,7 +8,9 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { closeMeetingSeries, loadHomePlan, previewHomeAutomation, setHomeAutomation, unlockNow } from "@/lib/ao-data";
+import { closeMeetingSeries, loadHomePlan, previewHomeAutomation, setHomeAutomation, startApplianceVerification, unlockNow, type ApplianceVerificationRow } from "@/lib/ao-data";
+import { isRepeatableCard } from "@/lib/active-owner-meetings";
+import { ApplianceVerificationDialog } from "@/components/ao/ApplianceVerificationDialog";
 import { useRole } from "@/hooks/useRole";
 import { NOT_SET_UP, canToggleHomeAutomation, OUTCOME_LABEL, previewSummary } from "@/lib/ao-ui";
 import { usDate } from "@/lib/ao-format";
@@ -23,6 +25,7 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
   const q = useQuery({ queryKey: key, queryFn: () => loadHomePlan(propertyId), retry: false });
   const [confirm, setConfirm] = useState<boolean | null>(null);
   const [closeId, setCloseId] = useState<string | null>(null);
+  const [verification, setVerification] = useState<ApplianceVerificationRow | null>(null);
   const preview = useQuery({
     queryKey: ["ao-home-preview", propertyId],
     queryFn: () => previewHomeAutomation(propertyId),
@@ -42,7 +45,12 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
   });
   const close = useMutation({
     mutationFn: (id: string) => closeMeetingSeries(id),
-    onSuccess: () => { toast.success("Weekly check-in series closed"); setCloseId(null); refresh(); },
+    onSuccess: () => { toast.success("Series closed"); setCloseId(null); refresh(); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const startVerification = useMutation({
+    mutationFn: (id: string) => startApplianceVerification(id),
+    onSuccess: () => { toast.success("Verification added"); refresh(); },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -56,7 +64,8 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
       </div>
     );
   }
-  const { automated, plan, history } = q.data;
+  const { automated, plan, history, verifications, verificationAvailable } = q.data;
+  const verificationFor = (id: string) => verifications.find((row) => row.plan_card_id === id) ?? null;
   const pv = preview.data;
   return (
     <div className="space-y-3 rounded-md border p-3">
@@ -97,9 +106,16 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
                       {canToggle && p.join_outcome === "locked" && !p.unlocked_at ? (
                         <Button size="sm" variant="outline" disabled={unlock.isPending} onClick={() => unlock.mutate(p.id)}>Unlock now</Button>
                       ) : null}
-                      {canToggle && p.card?.code === "A64" && p.join_outcome === "open" && !p.owner_completed_at && !p.expired_at ? (
+                      {canToggle && p.card && isRepeatableCard({ repeat_rule: p.card.repeat_rule ?? null }) && p.join_outcome === "open" && !p.owner_completed_at && !p.expired_at ? (
                         <Button size="sm" variant="outline" className="min-h-11" disabled={close.isPending} onClick={() => setCloseId(p.id)}>Close series</Button>
                       ) : null}
+                      {canToggle && verificationAvailable && p.card?.code === "N02" && p.join_outcome === "locked" && !p.unlocked_at && !p.linked_task_id && !verificationFor(p.id) ? (
+                        <Button size="sm" variant="outline" className="min-h-11" disabled={startVerification.isPending} onClick={() => startVerification.mutate(p.id)}>Verify existing appliances</Button>
+                      ) : null}
+                      {canToggle && verificationFor(p.id)?.status === "pending" ? (
+                        <Button size="sm" variant="outline" className="min-h-11" onClick={() => setVerification(verificationFor(p.id))}>Complete verification</Button>
+                      ) : null}
+                      {verificationFor(p.id)?.status === "completed" ? <span className="text-xs text-muted-foreground">Existing appliances verified</span> : null}
                     </div>
                   </td>
                 </tr>
@@ -161,8 +177,8 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
       <AlertDialog open={closeId !== null} onOpenChange={(open) => { if (!open && !close.isPending) setCloseId(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Close the weekly check-in series?</AlertDialogTitle>
-            <AlertDialogDescription>The card will move to the homeowner's My History. Existing check-ins and time stay saved.</AlertDialogDescription>
+            <AlertDialogTitle>Close this series?</AlertDialogTitle>
+            <AlertDialogDescription>The card will move to the homeowner's My History. Existing entries and time stay saved.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={close.isPending}>Cancel</AlertDialogCancel>
@@ -172,6 +188,7 @@ export function HomeAutomation({ propertyId }: { propertyId: string }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+      <ApplianceVerificationDialog verification={verification} propertyId={propertyId} onClose={() => setVerification(null)} onSaved={refresh} />
     </div>
   );
 }

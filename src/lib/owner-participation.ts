@@ -553,7 +553,7 @@ export function participationYears(closingDates: (string | null | undefined)[]) 
   return [...new Set(closingDates.filter((d): d is string => !!d && /^\d{4}/.test(d)).map((d) => d.slice(0, 4)))].sort();
 }
 
-/** Shared group total per participation year; each activity counted once. */
+/** Shared group total per participation goal year; each activity counted once. */
 export function participationYearTotals(
   entries: { entry_date: string; minutes: number }[],
   closingDates: (string | null | undefined)[],
@@ -564,6 +564,25 @@ export function participationYearTotals(
     minutes: entries
       .filter((e) => e.entry_date.slice(0, 4) === year && e.entry_date <= today)
       .reduce((n, e) => n + (e.minutes ?? 0), 0),
+  }));
+}
+
+/** The actual work date owns the calendar year, regardless of when the entry was saved. */
+export function ownerWorkYear(date: string | null | undefined): string | null {
+  const value = (date ?? "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.slice(0, 4) : null;
+}
+
+/** Actual hours shown by work year. This is separate from the original participation goal. */
+export function calendarWorkYearTotals(
+  entries: { entry_date: string; minutes: number }[],
+) {
+  const years = [...new Set(entries.map((entry) => ownerWorkYear(entry.entry_date)).filter((year): year is string => Boolean(year)))].sort();
+  return years.map((year) => ({
+    year,
+    minutes: entries
+      .filter((entry) => ownerWorkYear(entry.entry_date) === year)
+      .reduce((total, entry) => total + (Number(entry.minutes) || 0), 0),
   }));
 }
 

@@ -1,11 +1,12 @@
 # Roadmap
 
-## Active Owner year-round work review (Emily, Dec 8)
-- [x] Checked all nine notices: eight held, demo skipped, no delivery/digest link; Rachel’s real read-only preview shows nine open and twelve locked. Desktop/phone detail checked; published owner saves unverified.
-- [x] Audited missing prerequisites: six real homes plus demo, not four. Emily approved verified existing-appliance records and shared label photos as the alternative for homes without new appliance delivery; locks remain until staff completes genuine verification and sharing.
-- [x] Planned repeatable guest/pricing/after-stay reviews over canonical save/history, without duplicate Tasks or one-time meeting changes.
-- [x] Planned owner-safe Tickets plus standalone mirrored maintenance, confirmed per-stay cleaning and actual-hour work. Rachel has 19 mirrored maintenance orders and no maintenance Tickets/cleaning records; clean-match store empty.
-- [ ] Year-round and existing-appliance rules are decided under O12/O13; implementation remains unbuilt. Missing-prerequisite live repair needs a named staged application and must not complete staff work automatically. Full findings/plan: .lovable/reviews/active-owner-year-round.md. No live changes or publishing.
+## Active Owner year-round build (Emily, Dec 8)
+- [x] Checked notices, Rachel’s read-only portal, six affected real homes, existing records and approved plan. Live IDs rechecked before staging.
+- [ ] 1. Meeting guidance plus six-home repair package is staged for `Approved: apply active-owner-year-round`: open genuine Select essentials list steps on Buckland, Daniel Court and E 153rd; pending verified existing-appliance alternatives on Foxtail, Fitzgerald and W 104th. No staff step auto-complete or live change yet.
+- [x] 2. Preview code and staged SQL for repeatable monthly guest, monthly pricing and after-stay reviews over canonical save/history; preserve one-time cards, actual hours, source context and explicit series close. Live cards await package approval.
+- [x] 3. Preview code and staged owner-safe readers for Work at your home and Stay records; dedupe linked Ticket/work-order pairs, keep clean/review states distinct, guard membership/files and preserve home/back context. Live readers await package approval.
+- [x] 4. Preview code and staged save/history changes keep optional logging open after Dec 31, allocate hours by actual work-date year and show separate yearly totals without resetting 2026 or inventing a later target. Live persistence awaits package approval.
+- [ ] Verify full suite, signed-in desktop/phone and failure/permission paths after approval; focused 29 tests and typecheck/build pass, but isolated package practice and new-page browser checks are not complete. No publishing without separate approval.
 
 ## Active Owner meetings and opportunity hours (Emily, Dec 8)
 - [x] Audit Rachel Ramsey's 54-card portal view: all 57 released cards are on her plan; two are already covered and one internal setup card is hidden. Reconciled 35 completed cards, 86 actual hours, the 100-hour target and the 201-289 estimated library range.

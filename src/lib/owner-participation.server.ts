@@ -18,6 +18,8 @@ import type { Database } from "@/integrations/supabase/types";
 import {
   benchmarkHours,
   countedParticipationEntries,
+  countableParticipationEntries,
+  calendarWorkYearTotals,
   type ParticipationPeriod,
   hoursFromMinutes,
   participationYearTotals,
@@ -358,11 +360,14 @@ export async function loadProgramAggregate(
   // Shared participation total per calendar year (homes closing in the same
   // year are grouped automatically). Each activity counts once; General and
   // pre-closing entries in that year are included. Never a sum across homes.
-  const yearTotals = participationYearTotals(
+  const goalYearTotals = participationYearTotals(
     countable,
     included.map((x) => x.closingDate),
   );
-  const windowedMinutes = yearTotals.reduce((n, y) => n + y.minutes, 0);
+  // The original goal stays in its confirmed-closing years. The display also
+  // includes later actual work in its own calendar year (Emily, Dec 8 / O12).
+  const yearTotals = calendarWorkYearTotals(countableParticipationEntries(entryRows));
+  const windowedMinutes = goalYearTotals.reduce((n, y) => n + y.minutes, 0);
   const generalMinutes = combinedMinutes(countable.filter((e) => e.propertyIds.length === 0));
   const onboardingMinutes = combinedMinutes(countable.filter((e) => e.phase === "onboarding"));
   // Logged time counts immediately — there is no review, approval or return state.

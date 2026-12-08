@@ -30,7 +30,7 @@ import { LibraryVideoIndexError, LibraryVideoPlayer, useLibraryVideoIndex } from
 import { loadOwnerItemLastSpeakers, loadOwnerPortalPlan, loadOwnerOutsideLines, type OwnerPortalPlanRow } from "@/lib/ao-data";
 import { OwnerWorkForm, SavedWorkFile } from "@/components/owner/OwnerWorkForm";
 import { parseOutputFields, portalCardView } from "@/lib/ao-ui";
-import { isMeetingCard, isWeeklyCheckIn, meetingCardStatus } from "@/lib/active-owner-meetings";
+import { isMeetingCard, isRepeatableCard, meetingCardStatus, repeatGuidance, type OwnerCardSourceOption } from "@/lib/active-owner-meetings";
 import { inQueue } from "@/lib/owner-opportunity-filters";
 import { ownerApprovals } from "@/lib/owner-portal.functions";
 import { ownerOnboardingActions } from "@/lib/owner-onboarding.functions";
@@ -103,6 +103,8 @@ type Item = BoardItem & {
   publicationId?: string | null;
   question?: string | null;
   sharedFiles?: { document_id: string; name: string }[];
+  whyText?: string | null; howText?: string | null; requiredOutput?: string | null; documentationNote?: string | null;
+  sourceOptions?: OwnerCardSourceOption[];
 };
 
 const DONE_REVIEW = new Set(["answered", "closed", "acknowledged", "complete", "completed", "cancelled", "archived", "resolved"]);
@@ -224,6 +226,11 @@ export function OwnerOpportunityBoard({
         outputFields: c.output_fields,
         meeting_type: c.meeting_type ?? null,
         repeat_rule: c.repeat_rule ?? null,
+        whyText: c.why_text ?? null,
+        howText: c.how_text ?? null,
+        requiredOutput: c.required_output ?? null,
+        documentationNote: c.documentation_note ?? null,
+        sourceOptions: c.source_options ?? [],
         sharedFiles: (c.owner_review_id ? onboarding.data?.cardFiles?.[c.owner_review_id] ?? [] : []).map((f) => ({ document_id: f.id, name: f.title })),
       });
     }
@@ -816,14 +823,18 @@ function PlanCardPanel({
       {outsideState.failed && !outsideLine ? (
         <LoadError what="The instructions" onRetry={outsideState.retry} />
       ) : outsideLine || row.what_text ? <PanelSection label="What we're asking"><p className="whitespace-pre-wrap text-muted-foreground">{outsideLine ?? row.what_text}</p></PanelSection> : null}
+      {row.why_text ? <PanelSection label="Why it matters"><p className="whitespace-pre-wrap text-muted-foreground">{row.why_text}</p></PanelSection> : null}
+      {row.how_text ? <PanelSection label="How to prepare"><p className="whitespace-pre-wrap text-muted-foreground">{row.how_text}</p></PanelSection> : null}
+      {row.required_output ? <PanelSection label="What to save"><p className="whitespace-pre-wrap text-muted-foreground">{row.required_output}</p></PanelSection> : null}
+      {row.documentation_note ? <PanelSection label="Keep with your record"><p className="whitespace-pre-wrap text-muted-foreground">{row.documentation_note}</p></PanelSection> : null}
       {item.allHomes ? <p className="text-sm text-muted-foreground">Answer once and it counts for every one of your homes.</p> : null}
       {view.kind !== "locked" && item.sharedFiles?.length ? (
         <PanelSection label="Files from your ARHA team">
           <ul className="space-y-1">{item.sharedFiles.map((f) => <li key={f.document_id}><SharedFileRow file={f} /></li>)}</ul>
         </PanelSection>
       ) : null}
-      {view.kind !== "locked" && isWeeklyCheckIn(row) ? <p className="text-sm text-muted-foreground">Log each check-in here. This card stays open until you or the team closes the series.</p> : null}
-      {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} allowSeriesClose={isWeeklyCheckIn(row)} onSaved={() => onOpenChange(false)} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
+      {view.kind !== "locked" && isRepeatableCard(row) ? <p className="text-sm text-muted-foreground">{repeatGuidance(row.repeat_rule)}</p> : null}
+      {view.kind !== "locked" ? <OwnerWorkForm programId={programId} source="plan" cardId={row.plan_card_id} propertyId={row.property_id ?? null} title={row.title} fields={parseOutputFields(row.output_fields)} reviewId={row.owner_review_id ?? null} readOnly={readOnly} repeatRule={row.repeat_rule ?? null} cardCode={row.code ?? null} sourceOptions={row.source_options ?? []} onSaved={() => onOpenChange(false)} /> : <p className="text-sm text-muted-foreground">{view.text}</p>}
       {row.owner_review_id ? <OwnerItemConversation reviewId={row.owner_review_id} side="owner" readOnly={readOnly} /> : null}
       {/* Nov 18: a closed card in her Completed list can still take more from her. */}
       {view.kind === "closed" && row.owner_review_id && !readOnly ? (

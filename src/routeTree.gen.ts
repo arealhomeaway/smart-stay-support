@@ -107,6 +107,8 @@ import { Route as AuthenticatedOnboardingTemplatesRouteImport } from './routes/_
 import { Route as AuthenticatedOnboardingTransitionsRouteImport } from './routes/_authenticated/onboarding.transitions'
 import { Route as AuthenticatedOnboardingUtilitiesRouteImport } from './routes/_authenticated/onboarding.utilities'
 import { Route as AuthenticatedOwnerHistoryRouteImport } from './routes/_authenticated/owner_.history'
+import { Route as AuthenticatedOwnerStaysRouteImport } from './routes/_authenticated/owner_.stays'
+import { Route as AuthenticatedOwnerWorkRouteImport } from './routes/_authenticated/owner_.work'
 import { Route as AuthenticatedPropertyPropertyIdRouteImport } from './routes/_authenticated/property.$propertyId'
 import { Route as AuthenticatedRecoveryIndexRouteImport } from './routes/_authenticated/recovery.index'
 import { Route as AuthenticatedRecoveryManagerRouteImport } from './routes/_authenticated/recovery.manager'
@@ -693,6 +695,16 @@ const AuthenticatedOwnerHistoryRoute =
     path: '/owner/history',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOwnerStaysRoute = AuthenticatedOwnerStaysRouteImport.update({
+  id: '/owner_/stays',
+  path: '/owner/stays',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOwnerWorkRoute = AuthenticatedOwnerWorkRouteImport.update({
+  id: '/owner_/work',
+  path: '/owner/work',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPropertyPropertyIdRoute =
   AuthenticatedPropertyPropertyIdRouteImport.update({
     id: '/property/$propertyId',
@@ -992,6 +1004,8 @@ export interface FileRoutesByFullPath {
   '/onboarding/transitions': typeof AuthenticatedOnboardingTransitionsRouteWithChildren
   '/onboarding/utilities': typeof AuthenticatedOnboardingUtilitiesRouteWithChildren
   '/owner/history': typeof AuthenticatedOwnerHistoryRoute
+  '/owner/stays': typeof AuthenticatedOwnerStaysRoute
+  '/owner/work': typeof AuthenticatedOwnerWorkRoute
   '/property/$propertyId': typeof AuthenticatedPropertyPropertyIdRoute
   '/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
@@ -1120,6 +1134,8 @@ export interface FileRoutesByTo {
   '/onboarding/transitions': typeof AuthenticatedOnboardingTransitionsRouteWithChildren
   '/onboarding/utilities': typeof AuthenticatedOnboardingUtilitiesRouteWithChildren
   '/owner/history': typeof AuthenticatedOwnerHistoryRoute
+  '/owner/stays': typeof AuthenticatedOwnerStaysRoute
+  '/owner/work': typeof AuthenticatedOwnerWorkRoute
   '/property/$propertyId': typeof AuthenticatedPropertyPropertyIdRoute
   '/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
@@ -1256,6 +1272,8 @@ export interface FileRoutesById {
   '/_authenticated/onboarding/transitions': typeof AuthenticatedOnboardingTransitionsRouteWithChildren
   '/_authenticated/onboarding/utilities': typeof AuthenticatedOnboardingUtilitiesRouteWithChildren
   '/_authenticated/owner_/history': typeof AuthenticatedOwnerHistoryRoute
+  '/_authenticated/owner_/stays': typeof AuthenticatedOwnerStaysRoute
+  '/_authenticated/owner_/work': typeof AuthenticatedOwnerWorkRoute
   '/_authenticated/property/$propertyId': typeof AuthenticatedPropertyPropertyIdRoute
   '/_authenticated/recovery/manager': typeof AuthenticatedRecoveryManagerRoute
   '/_authenticated/recovery/my-recoveries': typeof AuthenticatedRecoveryMyRecoveriesRoute
@@ -1392,6 +1410,8 @@ export interface FileRouteTypes {
     | '/onboarding/transitions'
     | '/onboarding/utilities'
     | '/owner/history'
+    | '/owner/stays'
+    | '/owner/work'
     | '/property/$propertyId'
     | '/recovery/manager'
     | '/recovery/my-recoveries'
@@ -1520,6 +1540,8 @@ export interface FileRouteTypes {
     | '/onboarding/transitions'
     | '/onboarding/utilities'
     | '/owner/history'
+    | '/owner/stays'
+    | '/owner/work'
     | '/property/$propertyId'
     | '/recovery/manager'
     | '/recovery/my-recoveries'
@@ -1655,6 +1677,8 @@ export interface FileRouteTypes {
     | '/_authenticated/onboarding/transitions'
     | '/_authenticated/onboarding/utilities'
     | '/_authenticated/owner_/history'
+    | '/_authenticated/owner_/stays'
+    | '/_authenticated/owner_/work'
     | '/_authenticated/property/$propertyId'
     | '/_authenticated/recovery/manager'
     | '/_authenticated/recovery/my-recoveries'
@@ -2409,6 +2433,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOwnerHistoryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/owner_/stays': {
+      id: '/_authenticated/owner_/stays'
+      path: '/owner/stays'
+      fullPath: '/owner/stays'
+      preLoaderRoute: typeof AuthenticatedOwnerStaysRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/owner_/work': {
+      id: '/_authenticated/owner_/work'
+      path: '/owner/work'
+      fullPath: '/owner/work'
+      preLoaderRoute: typeof AuthenticatedOwnerWorkRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/property/$propertyId': {
       id: '/_authenticated/property/$propertyId'
       path: '/property/$propertyId'
@@ -2904,6 +2942,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRecordsPropertyIdRoute: typeof AuthenticatedHomeRecordsPropertyIdRoute
   AuthenticatedIntegrationsNotionImportRoute: typeof AuthenticatedIntegrationsNotionImportRoute
   AuthenticatedOwnerHistoryRoute: typeof AuthenticatedOwnerHistoryRoute
+  AuthenticatedOwnerStaysRoute: typeof AuthenticatedOwnerStaysRoute
+  AuthenticatedOwnerWorkRoute: typeof AuthenticatedOwnerWorkRoute
   AuthenticatedPropertyPropertyIdRoute: typeof AuthenticatedPropertyPropertyIdRoute
   AuthenticatedTeamBNewTicketRoute: typeof AuthenticatedTeamBNewTicketRoute
   AuthenticatedTicketsTicketIdRoute: typeof AuthenticatedTicketsTicketIdRoute
@@ -2991,6 +3031,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIntegrationsNotionImportRoute:
     AuthenticatedIntegrationsNotionImportRoute,
   AuthenticatedOwnerHistoryRoute: AuthenticatedOwnerHistoryRoute,
+  AuthenticatedOwnerStaysRoute: AuthenticatedOwnerStaysRoute,
+  AuthenticatedOwnerWorkRoute: AuthenticatedOwnerWorkRoute,
   AuthenticatedPropertyPropertyIdRoute: AuthenticatedPropertyPropertyIdRoute,
   AuthenticatedTeamBNewTicketRoute: AuthenticatedTeamBNewTicketRoute,
   AuthenticatedTicketsTicketIdRoute: AuthenticatedTicketsTicketIdRoute,

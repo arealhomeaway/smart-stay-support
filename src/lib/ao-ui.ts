@@ -108,6 +108,7 @@ export function previewSummary(outcomes: Record<string, number> | undefined): st
 export type PortalPlanCard = {
   plan_card_id: string; property_id?: string | null; title: string; opens_text: string; what_text: string; output_fields: unknown;
   join_outcome: string; unlocked_at: string | null; expired_at: string | null; owner_completed_at: string | null;
+  code?: string | null; repeat_rule?: string | null; source_options?: { key: string; label: string; date: string }[];
 };
 export type PortalView =
   | { kind: "locked"; text: string; actionable: false }
@@ -120,6 +121,9 @@ export function portalCardView(c: PortalPlanCard): PortalView {
   if (!c.unlocked_at) {
     const what = c.opens_text.trim().replace(/[.\s]+$/, "") || "finish the step before this";
     return { kind: "locked", text: `Coming soon: waiting on ARHA to ${what}`, actionable: false };
+  }
+  if ((c.code === "N10" || c.code === "A14") && (c.repeat_rule === "monthly_manual_close" || c.repeat_rule === "stay_manual_close") && !(c.source_options?.length)) {
+    return { kind: "locked", text: c.code === "N10" ? "Coming soon: opens when guest feedback is available." : "Coming soon: opens after a real stay at your home.", actionable: false };
   }
   return { kind: "open", fields: parseOutputFields(c.output_fields), actionable: true };
 }

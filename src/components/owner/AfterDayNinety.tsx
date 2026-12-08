@@ -41,7 +41,6 @@ export function AfterDayNinety({
         <div className="rounded-lg border border-border p-3">
           <p className="text-sm font-semibold">What changes</p>
           <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-muted-foreground">
-            <li>The structured participation prompts and check-ins stop.</li>
             <li>Your participation record is finalised and available to download.</li>
             <li>Your primary ARHA contact moves to owner relations.</li>
           </ul>
@@ -51,6 +50,7 @@ export function AfterDayNinety({
           <ul className="mt-1.5 space-y-1 text-xs leading-relaxed text-muted-foreground">
             <li>Everyday management of your home under your management agreement.</li>
             <li>Approvals and updates whenever a decision needs you.</li>
+            <li>Optional cards and work logging stay open. Time counts in the year the work happened.</li>
             <li>Your documents, reports and history stay here.</li>
           </ul>
         </div>

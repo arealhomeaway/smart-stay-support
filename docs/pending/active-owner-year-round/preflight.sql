@@ -1,0 +1,30 @@
+-- Read-only preflight. Every statement must run cleanly before approval application.
+DO $preflight$
+BEGIN
+  IF EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='private' AND tablename='active_owner_year_round_backup') THEN RAISE EXCEPTION 'Package was already started; inspect before retrying.'; END IF;
+  IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='owner_work_saves' AND column_name='work_date') THEN RAISE EXCEPTION 'work_date already exists'; END IF;
+  IF EXISTS(SELECT 1 FROM information_schema.columns WHERE table_schema='public' AND table_name='ao_contributions' AND column_name='title_snapshot') THEN RAISE EXCEPTION 'title_snapshot already exists'; END IF;
+  IF EXISTS(SELECT 1 FROM pg_tables WHERE schemaname='public' AND tablename='ao_appliance_verifications') THEN RAISE EXCEPTION 'Appliance verification already exists'; END IF;
+  IF EXISTS(SELECT 1 FROM public.ao_library_cards WHERE code='A66') THEN RAISE EXCEPTION 'A66 already exists'; END IF;
+  IF (SELECT count(*) FROM public.ao_home_plan_cards pc JOIN public.ao_library_cards c ON c.id=pc.card_id WHERE c.code IN ('N10','A14') AND (pc.join_outcome<>'locked' OR pc.unlocked_at IS NOT NULL OR pc.owner_completed_at IS NOT NULL OR pc.expired_at IS NOT NULL))<>0 THEN RAISE EXCEPTION 'A repeat source card changed; recapture the package.'; END IF;
+  IF (SELECT count(*) FROM public.ao_home_plan_cards pc JOIN public.ao_library_cards c ON c.id=pc.card_id WHERE c.code IN ('N10','A14'))<>15 THEN RAISE EXCEPTION 'Expected 15 locked source cards.'; END IF;
+  IF EXISTS(SELECT 1 FROM public.ao_contributions c JOIN public.ao_home_plan_cards pc ON pc.id=c.plan_card_id JOIN public.ao_library_cards l ON l.id=pc.card_id WHERE l.code IN ('N10','A14','A66'))
+    OR EXISTS(SELECT 1 FROM public.owner_work_saves s JOIN public.ao_home_plan_cards pc ON pc.id=s.card_id JOIN public.ao_library_cards l ON l.id=pc.card_id WHERE l.code IN ('N10','A14','A66')) THEN RAISE EXCEPTION 'Repeat card activity already exists; preserve it and recapture.'; END IF;
+  IF (SELECT count(*) FROM public.ao_home_plan_cards WHERE id IN ('98ddfca4-3aca-4468-bd6f-9c745f620f64','5d1edf36-cb82-43ac-9077-b28f4ba4e9e9','a966bcbf-7d32-48c8-9b0c-128fed5d5885','e9e3690d-5034-4ba7-85f8-86c21e74e1cd','ac1a74d2-654d-4f95-af3b-7262a572e711','c421e297-69a6-478b-bbfa-ea1705447a3d') AND join_outcome='locked' AND unlocked_at IS NULL AND linked_task_id IS NULL)<>6 THEN RAISE EXCEPTION 'An essentials-list plan card changed.'; END IF;
+  IF (SELECT count(*) FROM public.ao_home_plan_cards WHERE id IN ('ab29149c-092b-4f19-b199-8569c0fbaeb8','68b098cb-0788-4502-9c60-b4aeec533343','4cf20c5f-4058-4ec0-bb03-191d340a4c5f') AND join_outcome='locked' AND unlocked_at IS NULL AND linked_task_id IS NULL)<>3 THEN RAISE EXCEPTION 'An appliance plan card changed.'; END IF;
+  IF EXISTS(SELECT 1 FROM public.onboarding_tasks WHERE id IN ('a1000000-0000-4000-8000-000000000001','a1000000-0000-4000-8000-000000000002','a1000000-0000-4000-8000-000000000003')) THEN RAISE EXCEPTION 'A staged task ID already exists.'; END IF;
+  IF (SELECT count(*) FROM public.onboarding_projects WHERE property_id IN ('61d75516-d1ea-43b4-a8f9-f2476393c516','2ac3120b-cec9-4735-b4b6-c130bdab63fd','cef6cc5e-9c71-4110-9261-6165c75d1adc') AND status='active')<>3 THEN RAISE EXCEPTION 'An onboarding project is no longer active; do not reopen a completed home.'; END IF;
+  IF encode(digest(pg_get_functiondef('public.ao_close_meeting_series(uuid)'::regprocedure),'sha256'),'hex')<>'211f4522d48eb3e9f36dc6e917bd00800f44efd89bbf1f66bfec1bc680f527b4' THEN RAISE EXCEPTION 'ao_close_meeting_series changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.ao_edit_card_answer(uuid,jsonb,jsonb)'::regprocedure),'sha256'),'hex')<>'0beef49200eb575d79b2cba2bff2111f0c615296e92e1edc54a90b312a0b7fad' THEN RAISE EXCEPTION 'ao_edit_card_answer changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.ao_owner_portal_plan(uuid)'::regprocedure),'sha256'),'hex')<>'bfcc8395673be37ac4923d55c06040fa48c653174ec98e9e75d8781cc685bdfa' THEN RAISE EXCEPTION 'ao_owner_portal_plan changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.ao_submit_card(uuid,jsonb,jsonb)'::regprocedure),'sha256'),'hex')<>'bf73f83a60aeaf9914c5cd54f633fea94e899597e3fe801110f71ccd8eede91d' THEN RAISE EXCEPTION 'ao_submit_card with files changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.ao_submit_card(uuid,jsonb)'::regprocedure),'sha256'),'hex')<>'0240bda9c8473d7b1835cf5780aada26282329a4118e44f9977601787b8ba26c' THEN RAISE EXCEPTION 'ao_submit_card changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.owner_update_time_entry(uuid,jsonb)'::regprocedure),'sha256'),'hex')<>'b01bc0d5f3589dedd6da7403e59b48f7908ce368e184a027478bacccc2325ad2' THEN RAISE EXCEPTION 'owner_update_time_entry changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.read_owner_work_history(uuid)'::regprocedure),'sha256'),'hex')<>'4a441ed632fc8b355fd3cdaa20d82dbc14596588ccb25cb081ef5450303a0f6a' THEN RAISE EXCEPTION 'read_owner_work_history changed'; END IF;
+  IF encode(digest(pg_get_functiondef('public.save_owner_card_work(jsonb)'::regprocedure),'sha256'),'hex')<>'5e12d5208471c5c341ed8ec68a67870a2c7dba0af46fc85154d8da2a96ffc9e1' THEN RAISE EXCEPTION 'save_owner_card_work changed'; END IF;
+END $preflight$;
+
+SELECT c.code,c.version,pc.join_outcome,pc.unlocked_at,pc.owner_completed_at,count(*) OVER() AS captured_cards
+FROM public.ao_home_plan_cards pc JOIN public.ao_library_cards c ON c.id=pc.card_id WHERE c.code IN ('N10','A14') ORDER BY c.code,pc.id;
+SELECT id,property_id,title,status,completed_at FROM public.onboarding_tasks WHERE property_id IN ('61d75516-d1ea-43b4-a8f9-f2476393c516','2ac3120b-cec9-4735-b4b6-c130bdab63fd','cef6cc5e-9c71-4110-9261-6165c75d1adc') AND template_task_id='cc81839b-69c4-4953-a46b-10bad4b44147';
+SELECT code,version,title,lock_rule,repeat_rule FROM public.ao_library_cards WHERE code IN ('N10','A14','A66','A60','A61','A62','A63','A64','A65') ORDER BY code;
