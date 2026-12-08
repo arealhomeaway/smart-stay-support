@@ -270,6 +270,6 @@
 - [ ] Phase 3 formula fields
 
 ## Rachel / Active Owner year-round work (Dec 8)
-- [ ] Link four cards to staff steps (Emily chose link, Dec 8): linens+kitchen -> Select essentials list; appliance records -> Meet the appliance delivery and test appliances; guest instructions -> waiting: Rachel's home has no Guidebook step. Stage with undo, apply on approval
+- [ ] Link four cards to staff steps (Emily chose link, Dec 8): linens+kitchen -> Select essentials list; appliance records -> Meet the appliance delivery and test appliances; guest instructions -> open now. Staged docs/pending/rachel-card-links, awaiting approval
 - [ ] Repeatable ongoing cards (monthly guest review, pricing review, post-stay walkthrough) using the Weekly check-ins repeat pattern — staged, needs approval
 - [ ] Plan: owners see all maintenance tickets and cleaning records per stay; path for Rachel past 100 hours by Dec 31
