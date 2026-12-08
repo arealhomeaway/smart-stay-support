@@ -2,10 +2,10 @@
 
 ## Active Owner year-round work review (Emily, Dec 8)
 - [x] Checked all nine notices: eight held, demo skipped, no delivery/digest link; Rachel’s real read-only preview shows nine open and twelve locked. Desktop/phone detail checked; published owner saves unverified.
-- [x] Audited missing prerequisites: six real homes plus demo, not four. Recommended real essentials-list steps and existing-appliance verification for handed-off homes; alternate appliance rule awaits Emily’s decision.
+- [x] Audited missing prerequisites: six real homes plus demo, not four. Emily approved verified existing-appliance records and shared label photos as the alternative for homes without new appliance delivery; locks remain until staff completes genuine verification and sharing.
 - [x] Planned repeatable guest/pricing/after-stay reviews over canonical save/history, without duplicate Tasks or one-time meeting changes.
 - [x] Planned owner-safe Tickets plus standalone mirrored maintenance, confirmed per-stay cleaning and actual-hour work. Rachel has 19 mirrored maintenance orders and no maintenance Tickets/cleaning records; clean-match store empty.
-- [ ] Year-round rule decided Dec 8: optional logging stays open after Dec 31; each entry counts toward the calendar year of the actual work date, including late entries, with separate yearly totals and the 2026 record preserved. Implementation remains unbuilt. Missing-prerequisite live repair waits for alternative appliance-rule approval and a named staged application. Full findings/plan: .lovable/reviews/active-owner-year-round.md. No live changes or publishing.
+- [ ] Year-round and existing-appliance rules are decided under O12/O13; implementation remains unbuilt. Missing-prerequisite live repair needs a named staged application and must not complete staff work automatically. Full findings/plan: .lovable/reviews/active-owner-year-round.md. No live changes or publishing.
 
 ## Active Owner meetings and opportunity hours (Emily, Dec 8)
 - [x] Audit Rachel Ramsey's 54-card portal view: all 57 released cards are on her plan; two are already covered and one internal setup card is hidden. Reconciled 35 completed cards, 86 actual hours, the 100-hour target and the 201-289 estimated library range.
@@ -278,5 +278,5 @@
 
 ## Rachel / Active Owner year-round work (Dec 8)
 - [x] Four card unlock rules applied for all Active Owners (Dec 8)
-- [ ] Repeatable ongoing cards (monthly guest review, pricing review, post-stay walkthrough): design reviewed; SQL/code not staged. Year-round continuation is decided under O12; alternate appliance prerequisite still needs a decision before live application.
+- [ ] Repeatable ongoing cards (monthly guest review, pricing review, post-stay walkthrough): design reviewed; SQL/code not staged. Year-round continuation and the existing-appliance alternative are decided under O12/O13; live repairs still need a named staged application.
 - [x] Plan: owner-safe maintenance Tickets/work orders and confirmed per-stay cleaning; Rachel needs more than fourteen actual hours to pass 100. Prepared .lovable/reviews/active-owner-year-round.md; implementation not claimed.

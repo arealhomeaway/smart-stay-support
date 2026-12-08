@@ -26,7 +26,7 @@ Checked the current code, live card and delivery records, live staff steps and p
 | 9211 Fitzgerald Dr | Appliance delivery/testing | Same existing-appliance verification approach. |
 | 3915 W 104th St S | Appliance delivery/testing | Same existing-appliance verification approach. |
 
-The last three repairs require approval of a **narrow alternative prerequisite**: verified existing-appliance records, rather than a new delivery/testing work order. Until that decision is approved, their locks stay unchanged. Guest instructions remains open immediately on every home under your existing rule.
+Emily approved the **narrow alternative prerequisite** on Dec 8: verified existing-appliance records and shared usable label photos may replace a new delivery/testing work order for homes without new appliances. Their locks stay unchanged until staff genuinely completes that verification and shares the records; the approval does not itself unlock the cards. Guest instructions remains open immediately on every home under the existing rule.
 
 For future homes, keep the exact essentials-list dependency. The appliance delivery step belongs to the optional New appliances module, so a home with no new appliances can legitimately lack it. Use the approved existing-appliance verification alternative for those homes, or the same lock defect will recur. Never turn on that module just to unlock a card.
 
@@ -102,7 +102,7 @@ Keep the 2026 participation record and target intact and show separate yearly to
 | Requested element | Status | Boundary |
 |---|---|---|
 | Email audit and homeowner card inspection | Partly | Delivery records and real read-only preview checked; published owner session/save not checked. |
-| Decide how to unstick missing-prerequisite homes | Built as written | Recommendation covers all six real affected homes; no live repair applied. Alternative appliance prerequisite needs your decision. |
+| Decide how to unstick missing-prerequisite homes | Built as written | Recommendation covers all six real affected homes; existing-appliance alternative approved under O13. No live repair applied and no staff step completed automatically. |
 | Repeatable ongoing cards | Not built | Detailed design prepared; existing repeat rule currently permits Weekly check-ins only. |
 | Maintenance, cleaning and meaningful year-round plan | Built as written | Plan prepared with real-source gaps identified; views and year-round rule not implemented. |
 
