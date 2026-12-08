@@ -243,7 +243,7 @@ export function ClaimDrawer({
 
   return (
     <Sheet open onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+      <SheetContent data-page-guide="claim" side="right" className="w-full overflow-y-auto sm:max-w-xl">
         <SheetHeader>
           <SheetTitle className="pr-8 text-left">{claim.title}</SheetTitle>
         </SheetHeader>

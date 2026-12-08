@@ -46,7 +46,7 @@ export function TicketTable<T>({
   /** Wraps one row's cells in the row's link or button. Spread `rowProps` (class and grid) on that element and render `children` inside it. */
   renderRow: (row: T, rowProps: { className: string; style: CSSProperties }, children: ReactNode) => ReactNode;
   /** Optional first cell outside the row link (the pick box). */
-  lead?: { header: string; track: string; cell: (row: T) => ReactNode };
+  lead?: { header: string; headerControl?: ReactNode; track: string; cell: (row: T) => ReactNode };
   minWidth?: number;
   /** Controlled open state; when absent each group opens by default and remembers its own state on this page. */
   open?: Record<string, boolean>;
@@ -72,7 +72,7 @@ export function TicketTable<T>({
       <div className="overflow-x-auto" style={{ width: 0, minWidth: "100%" }} role="region" aria-label={label} tabIndex={0}>
         <div style={{ minWidth }}>
           <div className="flex border-b border-border bg-muted/60 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-            {lead ? <div className="shrink-0 px-2 py-2.5" style={{ width: lead.track }}><span className="sr-only">{lead.header}</span></div> : null}
+            {lead ? <div className="flex shrink-0 items-center justify-center" style={{ width: lead.track }}>{lead.headerControl ?? <span className="sr-only">{lead.header}</span>}</div> : null}
             <div className="grid flex-1 items-center gap-3 px-3 py-2.5" style={rowGrid}>
               {columns.map((c) => <div key={c.key}>{c.header}</div>)}
             </div>

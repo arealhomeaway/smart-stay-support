@@ -1,7 +1,7 @@
 /** Oversight bulk selection rules (change 4, item 2). A rolled-up reported issues row stands for every issue inside it. */
 export type OpenRow = {
   id: string; ref?: number | null; title?: string | null; status: string; priority?: string | null;
-  assigned_to?: string | null; current_action_owner?: string | null; work_types?: {name?:string|null}|null; external_source?: string|null; source_channel?:string|null; due_on?: string | null; due_locked?: boolean | null;
+  assigned_to?: string | null; current_action_owner?: string | null; record_owner?: string | null; accountable_owner?: string | null; waiting_on?: string | null; work_types?: {name?:string|null}|null; external_source?: string|null; source_channel?:string|null; due_on?: string | null; due_locked?: boolean | null;
   property_id?: string | null; properties?: unknown; rollup?: OpenRow[];
 };
 

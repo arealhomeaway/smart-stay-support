@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
-import { canOpenPath } from "@/lib/route-access";
+import { canOpenPath, showExportCheckLink } from "@/lib/route-access";
 import { capabilitiesFor, type AccessSeats, type AppRole } from "@/lib/permissions";
 import { pageTabGroupFor, visiblePageTabs } from "@/lib/shell-nav";
 
@@ -35,10 +35,10 @@ describe("Export check access", () => {
     expect(tabs(["manager"], { opsSupervisor: true })).not.toContain("Export check");
   });
 
-  it("Oversight links to it for the people who can open it, and the page has nothing to press", () => {
-    const oversight = readFileSync("src/routes/_authenticated/oversight.tsx", "utf8");
-    // Build 9 H1 (Emily, Nov 10): the link follows showExportCheckLink, which first requires canOpenPath("/export-check").
-    expect(oversight).toContain("showExportCheckLink(access)");
+  it("the retained Export check authority is unchanged while Oversight uses the new mockup", () => {
+    for (const p of PEOPLE) {
+      expect(showExportCheckLink({roles:p.roles,seats:p.seats})).toBe(p.who === "Admin" || p.who === "Operations Supervisor" || p.who === "Director of Operations");
+    }
     const page = readFileSync("src/routes/_authenticated/export-check.tsx", "utf8");
     expect(page).not.toMatch(/<Button|onClick|useMutation/);
   });

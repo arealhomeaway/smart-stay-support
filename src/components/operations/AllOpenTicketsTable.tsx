@@ -12,7 +12,11 @@ import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SectionCard } from "@/components/ui/page";
+import { TicketTable, TablePill, type TicketTableColumn } from "@/components/queue/TicketTable";
+import { priorityMeta } from "@/lib/tickets";
+import { statusPillLabel } from "@/lib/ticket-table";
+import { dueDateLabel } from "@/lib/ticket-due-date";
+import { currentOwnerId } from "@/lib/matters";
 import { displayName, useStaffDirectory } from "@/hooks/useTeam";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { rollUpReported, teamBTab } from "@/lib/team-b-view";
@@ -70,54 +74,33 @@ export function AllOpenTicketsTable({ tickets }: { tickets: OpenRow[] }) {
     } finally { setBusy(false); }
   };
 
+  const columns: TicketTableColumn<OpenRow>[] = [
+    {key:"description",header:"Description",track:"minmax(260px,1.6fr)",cell:r=><div className="min-w-0 space-y-1"><Link to="/tickets/$ticketId" params={{ticketId:r.id}} search={r.rollup?{issues:r.rollup.map(t=>t.id).join(",")}: {}} className="block font-medium hover:underline">{r.ref&&!r.rollup?`${ticketHash(r)} `:""}{r.title??"Ticket"}</Link><TablePill className={r.external_source==="breezeway"||r.source_channel==="breezeway"?"border-transparent bg-ops-source text-ops-source-foreground":"border-transparent bg-ops-manual text-ops-manual-foreground"}>{r.external_source==="breezeway"||r.source_channel==="breezeway"?"Breezeway":"Manual"}</TablePill></div>},
+    {key:"property",header:"Property",track:"minmax(170px,1fr)",cell:r=>r.properties?formatPropertyLabel(r.properties as never).full:""},
+    {key:"priority",header:"Priority",track:"72px",cell:r=><TablePill className={r.priority==="p1"?"border-transparent bg-ops-urgent text-ops-urgent-foreground":r.priority==="p2"?"border-transparent bg-ops-info text-ops-info-foreground":"border-transparent bg-ops-neutral text-ops-neutral-foreground"}>{priorityMeta(r.priority??"p3").short}</TablePill>},
+    {key:"type",header:"Ticket type",track:"150px",cell:r=>r.work_types?.name??"Maintenance"},
+    {key:"owner",header:"Owner",track:"140px",cell:r=>{const id=currentOwnerId(r);return id?displayName((staff??[]).find(p=>p.id===id)??null):<span className="text-muted-foreground">Unclaimed</span>;}},
+    {key:"status",header:"Status",track:"150px",cell:r=><TablePill>{statusPillLabel(r)}</TablePill>},
+    {key:"due",header:"Due",track:"150px",cell:r=><span className="inline-flex items-center gap-1.5 text-xs">{r.due_on?dueDateLabel(r.due_on,new Date()):"Not set"}{r.due_locked?<Lock className="size-3 shrink-0" aria-label="Locked"/>:null}</span>},
+  ];
+  const pickCell=(r:OpenRow)=><label className="inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" className="size-5" aria-label={`Select ${r.title??"ticket"}`} checked={picked.has(r.id)} onChange={()=>toggle(r.id)}/></label>;
   return (
-    <SectionCard title={`All open tickets (${rows.length})`}>
-      {(
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3">
-          <span className="text-sm font-medium">{ids.length} selected</span>
-          <Button variant={action === "due" ? "default" : "outline"} className="min-h-11" disabled={!ids.length || busy} onClick={() => { setAction("due"); toast.info(`Date picker opens for ${movable.ids.length} tickets. ${movable.skipped} SLA-locked tickets skipped.`); }}>Move due date</Button>
-          <Button variant={action === "assign" ? "default" : "outline"} className="min-h-11" disabled={!ids.length || busy} onClick={() => setAction("assign")}>Reassign</Button>
-          <Button variant={action === "close" ? "default" : "outline"} className="min-h-11" disabled={!ids.length || busy} onClick={() => setAction("close")}>Close selected</Button>
-          {action === "due" ? (<>
-            <Input type="date" className="w-44" aria-label="New due date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} />
-            <p className="text-xs text-muted-foreground">{movable.skipped} SLA-locked tickets skipped.</p>
-          </>) : null}
-          {action === "assign" ? (
-            <Select value={assignee} onValueChange={setAssignee}>
-              <SelectTrigger className="w-56" aria-label="Choose a person"><SelectValue placeholder="Choose a person" /></SelectTrigger>
-              <SelectContent>{(staff ?? []).map((p) => <SelectItem key={p.id} value={p.id}>{displayName(p)}</SelectItem>)}</SelectContent>
-            </Select>
-          ) : null}
-          {action ? <Button className="min-h-11" disabled={!ready || busy} onClick={() => void run()}>{busy ? "Saving..." : "Apply"}</Button> : null}
-          <Button variant="ghost" className="min-h-11" onClick={() => { setPicked(new Set()); setAction(""); }}>Clear</Button>
+    <section className="space-y-3">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div><h2 className="font-semibold">All open tickets</h2><p className="mt-1 text-sm text-muted-foreground">{ids.length} selected</p></div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant={action==="due"?"default":"outline"} className="min-h-11" disabled={!ids.length||busy} onClick={()=>{setAction("due");toast.info(`Date picker opens for ${movable.ids.length} tickets. ${movable.skipped} SLA-locked tickets skipped.`);}}>Move due date</Button>
+          <Button variant={action==="assign"?"default":"outline"} className="min-h-11" disabled={!ids.length||busy} onClick={()=>setAction("assign")}>Reassign</Button>
+          <Button variant="default" className="min-h-11" disabled={!ids.length||busy} onClick={()=>setAction("close")}>Close selected</Button>
         </div>
-      )}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[1050px] text-sm">
-          <thead className="text-left text-xs text-muted-foreground">
-            <tr>
-              <th className="p-2"><input type="checkbox" aria-label="Select all" className="h-5 w-5" checked={allOn} onChange={() => setPicked(allOn ? new Set() : new Set(rows.map((r) => r.id)))} /></th>
-              <th className="p-2">Description</th><th className="p-2">Property</th><th className="p-2">Priority</th>
-              <th className="p-2">Ticket type</th><th className="p-2">Owner</th><th className="p-2">Status</th><th className="p-2">Due</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {!rows.length && <tr><td colSpan={8} className="p-4 text-muted-foreground">Nothing here for this filter.</td></tr>}
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="p-2"><input type="checkbox" className="h-5 w-5" aria-label={`Select ${r.title ?? "ticket"}`} checked={picked.has(r.id)} onChange={() => toggle(r.id)} /></td>
-                <td className="p-2"><Link to="/tickets/$ticketId" params={{ ticketId: r.id }} search={r.rollup ? { issues: r.rollup.map((t) => t.id).join(",") } : {}} className="font-medium hover:underline">{r.ref && !r.rollup ? `${ticketHash(r)} ` : ""}{r.title ?? "Ticket"}</Link></td>
-                <td className="p-2">{r.properties ? formatPropertyLabel(r.properties as never).full : ""}</td>
-                <td className="p-2">{String(r.priority ?? "").toUpperCase()}</td>
-                <td className="p-2">{r.work_types?.name ?? "Maintenance"}</td>
-                <td className="p-2">{(r.current_action_owner ?? r.assigned_to) ? displayName((staff ?? []).find((p) => p.id === (r.current_action_owner ?? r.assigned_to)) ?? null) : "Unclaimed"}</td>
-                <td className="p-2">{r.status.replace(/_/g, " ")}</td>
-                <td className="p-2 whitespace-nowrap">{r.due_on ?? ""}{r.due_locked ? <Lock className="ml-1 inline h-3 w-3" aria-label="Locked" /> : null}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </SectionCard>
+      </header>
+      {action?<div className="flex flex-wrap items-center gap-2">
+        {action==="due"?<><Input type="date" className="min-h-11 w-44" aria-label="New due date" value={dueOn} onChange={e=>setDueOn(e.target.value)}/><p className="text-xs text-muted-foreground">{movable.skipped} SLA-locked tickets skipped.</p></>:null}
+        {action==="assign"?<><p className="text-sm">Pick a person to reassign {ids.length} tickets</p><Select value={assignee} onValueChange={setAssignee}><SelectTrigger className="min-h-11 w-56" aria-label="Choose a person"><SelectValue placeholder="Choose a person"/></SelectTrigger><SelectContent>{(staff??[]).map(p=><SelectItem key={p.id} value={p.id}>{displayName(p)}</SelectItem>)}</SelectContent></Select></>:null}
+        <Button className="min-h-11" disabled={!ready||busy} onClick={()=>void run()}>{busy?"Saving...":"Apply"}</Button>
+        <Button variant="ghost" className="min-h-11" disabled={busy} onClick={()=>{setPicked(new Set());setAction("");}}>Clear</Button>
+      </div>:null}
+      <TicketTable flat columns={columns} groups={[{key:"all",label:"All open tickets",header:null,rows,empty:"Nothing here for this filter."}]} rowKey={r=>r.id} renderRow={(_r,props,children)=><div {...props}>{children}</div>} lead={{header:"Select ticket",headerControl:<label className="inline-flex min-h-11 min-w-11 items-center justify-center"><input type="checkbox" aria-label="Select all" className="size-5" checked={allOn} onChange={()=>setPicked(allOn?new Set():new Set(rows.map(r=>r.id)))}/></label>,track:"48px",cell:pickCell}} minWidth={1190} label="All open tickets" testId="oversight-open-tickets"/>
+    </section>
   );
 }

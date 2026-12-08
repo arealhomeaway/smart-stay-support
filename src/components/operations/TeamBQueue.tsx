@@ -17,6 +17,7 @@ import { takeUnownedTicket } from './take-unowned-ticket';
 import { operationsQueueView, type OperationsQueueRow } from '@/lib/operations-queue';
 import { TEAM_B_TABS, TEAM_B_TAB_LABELS, TEAM_B_DUE, TEAM_B_DUE_LABELS, parseTeamBTab, parseTeamBDue, centralDate } from '@/lib/team-b-view';
 import { reportedShort, statusPillLabel } from '@/lib/ticket-table';
+import { priorityMeta } from '@/lib/tickets';
 import { dueDateLabel } from '@/lib/ticket-due-date';
 import { setTicketStatusFn } from '@/lib/ticket-lifecycle.functions';
 import { TeamBTicketPanel } from './TeamBTicketPanel';
@@ -29,7 +30,7 @@ const HINTS = {
   lawn: 'Reviews only. Team sets the due date.',
 };
 export function OperationsPriority({ priority }: { priority: string }) {
-  return <TablePill className={priority === 'p1' ? 'border-transparent bg-ops-urgent text-ops-urgent-foreground' : priority === 'p2' ? 'border-transparent bg-ops-info text-ops-info-foreground' : 'border-transparent bg-ops-neutral text-ops-neutral-foreground'}>{priority.toUpperCase()}</TablePill>;
+  return <TablePill className={priority === 'p1' ? 'border-transparent bg-ops-urgent text-ops-urgent-foreground' : priority === 'p2' ? 'border-transparent bg-ops-info text-ops-info-foreground' : 'border-transparent bg-ops-neutral text-ops-neutral-foreground'}>{priorityMeta(priority).short}</TablePill>;
 }
 export function OperationsSource({ label }: { label: string }) {
   return <TablePill className={label === 'Manual' ? 'border-transparent bg-ops-manual text-ops-manual-foreground' : 'border-transparent bg-ops-source text-ops-source-foreground'}>{label}</TablePill>;

@@ -93,9 +93,9 @@ describe("the top bar button opens the panel in place", () => {
   const bar = shell.slice(shell.indexOf('data-testid="top-bar-work-actions"'));
   const routineButton = bar.slice(bar.indexOf("{showRecordRoutine && ("), bar.indexOf("</Button>", bar.indexOf("{showRecordRoutine && (")));
 
-  it("sits directly beside Record work, same size", () => {
-    expect(bar.indexOf("Record work")).toBeGreaterThan(-1);
-    expect(bar.indexOf("{showRecordRoutine && (")).toBeGreaterThan(bar.indexOf("Record work"));
+  it("sits directly beside the single New ticket action, same size", () => {
+    expect(bar.indexOf("New ticket")).toBeGreaterThan(-1);
+    expect(bar.indexOf("{showRecordRoutine && (")).toBeGreaterThan(bar.indexOf("New ticket"));
     expect(routineButton).toContain('size="sm"');
     expect(routineButton).toContain('className="min-h-11"');
   });
@@ -144,9 +144,8 @@ describe("Home and the Routine Work page keep their own buttons", () => {
     const home = readFileSync("src/routes/_authenticated/dashboard.tsx", "utf8");
     expect(home).toContain("openRecordRoutine()");
   });
-  it("the Routine Work page keeps its button", () => {
-    const page = readFileSync("src/routes/_authenticated/routines.tsx", "utf8");
-    expect(page).toContain("Record routine work");
+  it("Routine Work gets the shared top-bar actions, without a duplicate page button", () => {
+    expect(actions("/routines", ["tech"])).toEqual({recordWork:true,recordRoutine:true});
   });
 });
 

@@ -80,8 +80,8 @@ describe("Groups and order", () => {
 });
 
 describe("both pages use the one table", () => {
-  it("Team Queue and Operations oversight render TicketTable", () => {
-    for (const f of ["src/routes/_authenticated/team-queue.tsx", "src/routes/_authenticated/oversight.tsx"])
+  it("Team B Queue and the Oversight table use the shared TicketTable", () => {
+    for (const f of ["src/components/operations/TeamBQueue.tsx", "src/components/operations/AllOpenTicketsTable.tsx"])
       expect(readFileSync(f, "utf8")).toContain("<TicketTable");
   });
 });

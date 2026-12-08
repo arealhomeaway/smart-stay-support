@@ -1,13 +1,17 @@
 # Roadmap
 
 ## Operations finish (Emily, Dec 8)
+- [x] Continuation code: restore shared Oversight table, PC email-lead entries, reviewed page guides and claim-drawer help.
+- [ ] Final layout: desktop Claims page has horizontal overflow in the final capture; needs correction and desktop/phone recheck.
+- [ ] Acceptance: live incoming email needs publishing approval; Claims/Coverage/lead browser saves and real-PC walkthrough remain for Roms and a Supervisor tomorrow. Checklist prepared; no calendar booking.
+- [ ] Oversight on-time bulk credit: blocked by dated completion evidence and an approved accurate-capture replacement (BN10).
 - [x] Applied operations-november-backlog: 674 archived, two restarted preserved, retained-field fingerprint and 674 history lines verified.
 - [x] Applied operations-immediate-shift-handoff, operations-inspection-reviews and operations-email-leads as 0408; exact approved function bodies and ACLs read back.
 - [x] Remove duplicate ticket action and Claims/Oversight sub-tabs; compact Coverage with one Dates input; retain people management without tabs.
 - [x] Add distinct Operations email-lead category to existing intake; preserve Direct Booking category, deduplication and gates. New code is not published.
 - [x] Remove old outside-Resolve closure shortcut. Do not fabricate on-time scorecard facts (BN10); replacement requires an evidence-backed decision.
-- [ ] Finish all-portal guide review, Claims/Coverage save-and-readback walkthroughs and named real-PC phone walkthrough; coordinator answer pending.
-- [ ] Finish complete-suite reconciliation: interrupted after 3,959 passes and 19 failures; corrected seven stale navigation expectations; remaining failures recorded in docs/operations-finish-review.md.
+- [x] All-portal current-page guide review completed; incorrect context and URL keys corrected. Real save and phone acceptance remain above.
+- [x] Complete suite: 5,311 pass, 5 skip, 0 fail across 577 files; automatic build/typecheck OK. Tests run in fresh two-worker batches to avoid memory interruption.
 - [ ] Cleaning creation coverage from the prior pass remains unverified; no new automation or backfill performed.
 - [ ] Publishing requires Emily's separate approval; nothing published.
 
@@ -24,7 +28,7 @@
 - [x] Routine Work/arrival continuation: four cards, four saved-answer page and list, Admin desktop/phone rendering; 61 focused checks including 12 isolated apply/undo tests.
 - [x] Applied `operations-arrival-four-steps` after exact approval as 0403; canonical closure, answer history and newest-clean reminder release installed. Exact SQL body parity, ACL/readiness and unchanged prior records/owners/switches verified; 28 focused tests pass. Real guest completion not performed. Team A read projection, per-stay guidebook/lock facts and Playbook remain unfinished.
 - [ ] Stage the other required database changes with preflight, exact undo, isolated practice and checksums; no application or external sends without explicit approval.
-- [ ] Reconcile full-suite failures without weakening checks: prior 5,204 pass / 5 skip / 11 fail; this pass's full run stopped before completion at pilot-dispatch with nine older failures already visible. Final 82 focused checks pass; no clean full-suite claim.
+- [x] Reconciled all stale/full-suite failures: 5,311 pass, 5 skip, 0 fail across 577 files. Shared table restored instead of weakening its contract; clocks and authority checks retained.
 - [ ] Verify all 36 spec items, all-portal page guides, desktop/phone flows, regression suite and preview checks; provide element-by-element report. No publishing.
 
 ## Group 4 finish: template checklist, after-stay blocks and extension check-ins (Emily, Dec 3)

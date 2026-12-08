@@ -3,17 +3,18 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { useDemo } from "@/components/DemoProvider";
 import { SectionCard } from "@/components/ui/page";
 
-type Db = { from: (t: string) => any; rpc: (f: string, a?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }> }; // eslint-disable-line @typescript-eslint/no-explicit-any
-
 export function OverdueArrivalChecksCard() {
+  const {demoMode,demoReady}=useDemo();
   const q = useQuery({
-    queryKey: ["overdue-arrival-checks"],
+    queryKey: ["overdue-arrival-checks",demoMode],
+    enabled:demoReady,
     refetchInterval: 60_000,
     queryFn: async () => {
-      const { count, error } = await (supabase as unknown as Db).from("arrival_checks")
-        .select("id", { count: "exact", head: true })
+      const { count, error } = await supabase.from("arrival_checks")
+        .select("id, properties!inner(is_demo)", { count: "exact", head: true }).eq("properties.is_demo",demoMode)
         .eq("status", "open").is("cleared_at", null).lt("deadline_at", new Date().toISOString());
       if (error) throw error;
       return count ?? 0;
@@ -23,9 +24,10 @@ export function OverdueArrivalChecksCard() {
   return (
     <SectionCard title="Overdue arrival checks">
       <div className="flex flex-wrap items-center justify-between gap-3" data-testid="overdue-arrival-checks">
-        <p className="numeric text-2xl font-semibold">{q.isError ? 'Not available' : n}</p>
+        <p className="numeric text-2xl font-semibold">{q.isError ? 'Not available' : !demoReady||q.isPending ? '…' : n}</p>
         <Button asChild className="min-h-11" variant="outline"><Link to="/routines">Open arrival checks</Link></Button>
       </div>
+      <p className="mt-2 text-sm text-muted-foreground">Open checks past their deadline.</p>
     </SectionCard>
   );
 }

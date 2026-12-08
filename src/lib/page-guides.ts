@@ -24,8 +24,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/audit": {
     "name": "Audit history",
     "steps": [
-      "Review the audit history record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Find the recorded change and review who made it and when.",
+      "Read its before and after details. Audit history is read only."
     ]
   },
   "/automations": {
@@ -126,10 +126,10 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
     ]
   },
   "/databases": {
-    "name": "Databases | ARHA",
+    "name": "Databases",
     "steps": [
-      "Choose the records you need and narrow the list with its filters.",
-      "Open a record to see the home, related work and retained history."
+      "Choose the database card for the records you need.",
+      "Use that database's list to find and open a record."
     ]
   },
   "/demo": {
@@ -154,17 +154,17 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
     ]
   },
   "/direct-bookings/settings": {
-    "name": "Direct Bookings settings | ARHA",
+    "name": "Direct Bookings settings",
     "steps": [
-      "Open the booking request to review the stay and suitable homes.",
-      "Review the quote and required approval before sending a reply."
+      "Review the approval period, nightly rates and overnight request settings.",
+      "Admin can change and save settings. Other permitted viewers can review them."
     ]
   },
   "/export-check": {
     "name": "Export check",
     "steps": [
-      "Review the export check record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Review the latest export result and any failed checks.",
+      "Read the retained runs and copied-file counts. This page is read only."
     ]
   },
   "/finance": {
@@ -204,8 +204,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/home-records": {
     "name": "Monthly home records",
     "steps": [
-      "Review the monthly home records record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Choose a month and the home you need.",
+      "Open the home record to review its income, expenses and supporting records."
     ]
   },
   "/homeowners": {
@@ -218,8 +218,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/hub": {
     "name": "Your portals",
     "steps": [
-      "Review the your portals record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Choose an available portal for the work you need.",
+      "Use the portal switcher to return to another available portal."
     ]
   },
   "/imported-tickets": {
@@ -230,10 +230,10 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
     ]
   },
   "/inquiry-sources": {
-    "name": "Referral sources | ARHA",
+    "name": "Referral sources",
     "steps": [
-      "Review the referral sources | arha record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Find a source and review its contact details.",
+      "Where permitted, choose Add inquiry source or Edit and save the details."
     ]
   },
   "/integrations": {
@@ -243,18 +243,18 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
       "Review a failed result before changing a connection or sending."
     ]
   },
-  "/integrations_/notion-import": {
+  "/integrations/notion-import": {
     "name": "Notion import",
     "steps": [
-      "Open the connection to check its latest result.",
-      "Review a failed result before changing a connection or sending."
+      "Run a dry run to preview the import.",
+      "Review unmatched assignments and preview rows before using the available import action."
     ]
   },
   "/join": {
     "name": "Redeem your invite code",
     "steps": [
-      "Review the redeem your invite code record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Enter the invite code you received.",
+      "Complete the available account steps to join the team."
     ]
   },
   "/leads": {
@@ -287,7 +287,7 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/leads/options-sent": {
     "name": "Options sent",
     "steps": [
-      "Leads we’ve sent options to. Log each follow-up and the next date sets itself."
+      "Leads we've sent options to. Log each follow-up and the next date sets itself."
     ]
   },
   "/leads/pipeline": {
@@ -307,15 +307,15 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/my-scorecard": {
     "name": "My scorecard",
     "steps": [
-      "Review the my scorecard record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Review your own goals and the records supporting them.",
+      "Choose the available period to review its results."
     ]
   },
   "/notifications": {
     "name": "Notifications",
     "steps": [
-      "Review the notifications record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Choose Unread to see the notifications you have not opened.",
+      "Open a notification to visit its record, or choose Mark all read."
     ]
   },
   "/onboarding/$propertyId": {
@@ -328,15 +328,16 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/onboarding/handoff-standard": {
     "name": "Handoff standard",
     "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
+      "Review the handoff requirements and whether the standard is in use or under review.",
+      "Open Suggested links or History for supporting details.",
+      "Where permitted, add or edit a requirement."
     ]
   },
   "/onboarding": {
     "name": "Onboarding Home",
     "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
+      "Choose a project view and open the home you need.",
+      "Where permitted, use Add home or the available upcoming-home actions to start setup."
     ]
   },
   "/onboarding/my-work": {
@@ -349,8 +350,9 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/onboarding/owner-completions": {
     "name": "Owner completions to review",
     "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
+      "Choose open reviews or all homeowner completions.",
+      "Review the Opportunity, response and files.",
+      "Where permitted, choose Mark reviewed or Follow-up needed."
     ]
   },
   "/onboarding/properties": {
@@ -363,43 +365,15 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/onboarding/team": {
     "name": "Onboarding team",
     "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
+      "Review unfilled roles, team pools and each home's primary Project Manager.",
+      "Where permitted, change the role or home assignment and save it."
     ]
   },
   "/onboarding/templates": {
     "name": "Onboarding templates",
     "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
-    ]
-  },
-  "/onboarding/transitions/$": {
-    "name": "Record",
-    "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
-    ]
-  },
-  "/onboarding/transitions": {
-    "name": "Transitions",
-    "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
-    ]
-  },
-  "/onboarding/utilities/$": {
-    "name": "Record",
-    "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
-    ]
-  },
-  "/onboarding/utilities": {
-    "name": "Utilities",
-    "steps": [
-      "Review the home's plan, team and dates.",
-      "Open a Task to read the work, add updates and mark it done when finished."
+      "Choose an active or archived template.",
+      "Open the template to review its plan and available editing actions."
     ]
   },
   "/ops-analytics": {
@@ -426,36 +400,36 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/owner-analytics": {
     "name": "Owner Participation",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Review participation figures and the program rows below them.",
+      "Use the download control to export the available results."
     ]
   },
   "/owner-card-library": {
     "name": "Card library",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Review the cards used in homeowner plans.",
+      "Where permitted, open a card to edit it or review its history and status."
     ]
   },
   "/owner-contributions": {
     "name": "Homeowner contributions",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Filter the recorded homeowner contributions and answers.",
+      "Use Export CSV to download the shown results."
     ]
   },
   "/owner-handoff-plan": {
     "name": "After handoff plan",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Review the plan items and their timing after handoff.",
+      "Where permitted, add or edit an item and save it. Use the arrows to change the order."
     ]
   },
   "/owner-library": {
     "name": "Optional Opportunity Library",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Review the available Opportunity templates.",
+      "Where permitted, create or edit a template and choose Save template."
     ]
   },
   "/owner-oversight": {
@@ -475,8 +449,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/owner-report-wording": {
     "name": "Report wording",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Review the current report sentences and version history.",
+      "Where permitted, edit the wording and choose Save new version."
     ]
   },
   "/owner": {
@@ -486,11 +460,11 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
       "Your saved answers and hours stay in My history. Chat with ARHA when you need us."
     ]
   },
-  "/owner_/history": {
+  "/owner/history": {
     "name": "My history",
     "steps": [
-      "Choose the home or homeowner record you need.",
-      "Open the item to read the answer, files and conversation before responding."
+      "Review your saved work and hours.",
+      "Use Add work to record more work, or Edit on an eligible entry you added."
     ]
   },
   "/playbooks": {
@@ -581,8 +555,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/shift-handoffs": {
     "name": "Shift handoffs",
     "steps": [
-      "Review the shift handoffs record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Review the recorded shift handoffs and their linked tickets.",
+      "Open a ticket to see its current owner and latest history."
     ]
   },
   "/str-dispatch-check": {
@@ -610,14 +584,14 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
     "name": "New ticket",
     "steps": [
       "Pick the property and ticket type. Priority and due date fill in from the guest-ready standards.",
-      "Add a short description. Turn on Send Breezeway work order now if you also need a work order."
+      "Check “Send Breezeway work order now” to dispatch the vendor in the same step."
     ]
   },
   "/team-queue": {
     "name": "Queue",
     "steps": [
-      "Team B's work is in five tabs: Maintenance, Reported issues, Cleaning reviews, Inspection reviews and Lawn care reviews.",
-      "Due today includes anything late. This week and Next week show upcoming work.",
+      "Team B opens on Maintenance. The other tabs hold reported issues from Breezeway, cleaning reviews, inspection reviews, and lawn care reviews.",
+      "Use the filters for today, this week, next week, or closed.",
       "Claim a ticket to make it yours. The pencil adds a quick note without opening the ticket.",
       "Open a ticket to see the newest update first, send a Breezeway work order, or hand it off."
     ]
@@ -625,8 +599,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/team-records": {
     "name": "Team records",
     "steps": [
-      "Review the team's schedule and coverage.",
-      "Keep time off and cover dates current before handing off work."
+      "Choose the records or team view you need.",
+      "Open an item to review the recorded details and supporting history."
     ]
   },
   "/team": {
@@ -652,22 +626,23 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/tickets": {
     "name": "My Work",
     "steps": [
-      "Review the my work record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Filter your tickets and open the one you need.",
+      "Read its latest updates and next action before continuing the work."
     ]
   },
   "/tickets/new": {
     "name": "Record work",
     "steps": [
-      "Review the record work record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Choose the home and describe the work or issue.",
+      "Review the details, then save the record using the available action."
     ]
   },
   "/vendor/$ticketId": {
     "name": "Work order details",
     "steps": [
-      "Search for the vendor and review their services and coverage.",
-      "Open their record to check status, contact details and supporting files."
+      "Review the home, requested work and required steps.",
+      "Check off completed steps and use Update the team to send a note.",
+      "Use the available Work Order actions as the work progresses."
     ]
   },
   "/vendor": {
@@ -680,15 +655,15 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/vendor/scorecard": {
     "name": "My scorecard",
     "steps": [
-      "Search for the vendor and review their services and coverage.",
-      "Open their record to check status, contact details and supporting files."
+      "Review your points, partner tier and scored Work Orders when the scorecard is available.",
+      "Check your average score, streak and progress toward Gold Standard."
     ]
   },
   "/vendors/$vendorId": {
     "name": "Vendor profile",
     "steps": [
-      "Search for the vendor and review their services and coverage.",
-      "Open their record to check status, contact details and supporting files."
+      "Review this vendor's services, coverage and contact details.",
+      "Check the available status, compliance and supporting records."
     ]
   },
   "/vendors": {
@@ -750,15 +725,15 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/auth": {
     "name": "Sign in",
     "steps": [
-      "Review the sign in record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Choose an available sign-in option and sign in to your account.",
+      "Use the password-reset option if you need a new password."
     ]
   },
   "/awaiting-access": {
     "name": "Awaiting access",
     "steps": [
-      "Review the awaiting access record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Your account is signed in but does not yet have access to a portal.",
+      "Use the available sign-out action if you need to sign in to another account."
     ]
   },
   "/guest-feedback/$token": {
@@ -778,8 +753,8 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/": {
     "name": "Resolve",
     "steps": [
-      "Review the  record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Sign in to open your available portals.",
+      "Choose the portal for the work you need."
     ]
   },
   "/oauth/sharepoint/return": {
@@ -792,16 +767,26 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/reset-password": {
     "name": "Choose a new password",
     "steps": [
-      "Review the choose a new password record and its latest information.",
-      "Open the related item to keep the next action and history together."
+      "Enter and confirm your new password.",
+      "Save the password, then sign in with it."
     ]
   }
 };
 
-export function pageGuideFor(pathname:string){
+export const DRAWER_GUIDES: Record<string, {name:string;steps:string[]}> = {
+ claim: {name:"Claim",steps:[
+  "Review Dates, Reported issues and Evidence before moving to the next step.",
+  "Use Add to save a requested line item or platform log entry. Amounts, reference and outcome reason save when you leave the field.",
+  "Check the saved confirmation or error before continuing. Record submission only after submitting on the platform, with proof attached.",
+  "The seven-step status shows what is still needed. Finance closes it out."
+ ]}
+};
+
+export function pageGuideFor(pathname:string,context?:string|null){
+ const drawer=context?DRAWER_GUIDES[context]:null;if(drawer)return drawer;
  const exact=PAGE_GUIDES[pathname.replace(/\/$/,'')||'/'];if(exact)return exact;
  const dynamic=Object.entries(PAGE_GUIDES).sort((a,b)=>b[0].length-a[0].length).find(([p])=>{
-  const pattern='^'+p.split('/').map(s=>s.startsWith('$')?'[^/]+':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('/')+'/?$';
+  const pattern='^'+p.split('/').map(s=>s==='$'?'.*':s.startsWith('$')?'[^/]+':s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('/')+'/?$';
   return new RegExp(pattern).test(pathname);
  });
  return dynamic?.[1]??{name:'Resolve',steps:['Read the current record and its latest update.','Keep the next action and supporting files with the record.']};

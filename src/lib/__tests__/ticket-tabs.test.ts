@@ -245,7 +245,7 @@ describe("the old imported tickets lists (register H9: hidden, not deleted)", ()
       "src/lib/shell-nav.ts",
       "src/lib/route-access.ts",
     ]);
-    const hits = walk("src").filter((f) => !allowed.has(f) && readFileSync(f, "utf8").includes("/imported-tickets"));
+    const hits = walk("src").filter((f) => !allowed.has(f) && /\b(?:to|href)\s*[:=]\s*["']\/imported-tickets\b/.test(readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
   });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
+import { liveOperationsTicket } from "@/lib/operations-queue";
 import { ticketCurrentAction, type CurrentActionInput } from "@/lib/ticket-current-action";
 
 const base: CurrentActionInput = {
@@ -49,24 +50,14 @@ describe("reply-clock wording in the ticket panel (Emily, Nov 25)", () => {
   });
 });
 
-describe("Oversight legacy sections stay hidden (Emily, Nov 25)", () => {
-  const src = readFileSync("src/routes/_authenticated/oversight.tsx", "utf8");
-
-  it("the legacy block is gated off, not deleted", () => {
-    expect(src).toContain("const SHOW_LEGACY_SECTIONS = false;");
-    expect(src).toContain("SHOW_LEGACY_SECTIONS ? (");
+describe("Oversight uses the approved live Operations population", () => {
+  const ticket = {id:"live",status:"open",priority:"p2",created_at:"2026-12-08T12:00:00Z"};
+  it("keeps ordinary current Operations work", () => expect(liveOperationsTicket(ticket)).toBe(true));
+  it("excludes archive, demo and held imports", () => {
+    for (const patch of [{archived_at:"2026-12-08"},{is_demo:true},{import_hold:"backlog_review"}])
+      expect(liveOperationsTicket({...ticket,...patch})).toBe(false);
   });
-
-  it("the older sections are still in the code behind the gate", () => {
-    expect(src).toContain("OnCallNowCard");
-    expect(src).toContain("Workload by person");
-    expect(src).toContain("oversight-table");
-    expect(src).toContain("Where the work sits");
-  });
-
-  it("the four new sections, arrival checks card and All open tickets are untouched", () => {
-    expect(src).toContain("<OversightSections");
-    expect(src).toContain("<OverdueArrivalChecksCard");
-    expect(src).toContain("AllOpenTicketsTable");
+  it("excludes onboarding work even when it has carryover provenance", () => {
+    expect(liveOperationsTicket({...ticket,external_source:"breezeway",properties:{lifecycle_status:"onboarding"},from_handoff:true})).toBe(false);
   });
 });

@@ -64,38 +64,40 @@ function pageContext(pathname: string, search: Record<string, unknown>) {
   return { propertyId, workItemId };
 }
 
-function useHelpSide(): "left" | "right" | null {
+function useHelpSide() {
   const [side, setSide] = useState<"left" | "right" | null>(null);
+  const [context, setContext] = useState<string | null>(null);
   useEffect(() => {
     const check = () => {
-      const open = [...document.querySelectorAll('[role="dialog"][data-state="open"]')]
-        .filter((el) => !el.closest("[data-help-dialog]"))
-        .map((el) => el.getBoundingClientRect())
+      const dialogs = [...document.querySelectorAll('[role="dialog"][data-state="open"]')]
+        .filter((el) => !el.closest("[data-help-dialog]"));
+      setContext(dialogs.slice().reverse().find(el => el.hasAttribute("data-page-guide"))?.getAttribute("data-page-guide") ?? null);
+      const open = dialogs.map((el) => el.getBoundingClientRect())
         .filter((r) => r.width > 0 && r.height > 0);
       setSide(helpSideFor(open, window.innerWidth));
     };
     check();
     const mo = new MutationObserver(check);
-    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state"] });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-state", "data-page-guide"] });
     window.addEventListener("resize", check);
     return () => {
       mo.disconnect();
       window.removeEventListener("resize", check);
     };
   }, []);
-  return side;
+  return {side,context};
 }
 
 export function HelpFeedbackButton() {
-  const helpSide = useHelpSide();
+  const {side:helpSide,context:guideContext} = useHelpSide();
   const loc = useRouterState({ select: (s) => s.location });
   const submit = useServerFn(submitHelpTicket);
   const { can } = useRole();
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [step, setStep] = useState(0);
-  const guide = pageGuideFor(loc.pathname);
-  useEffect(() => { setStep(0); setHelpOpen(false); }, [loc.pathname]);
+  const guide = pageGuideFor(loc.pathname,guideContext);
+  useEffect(() => { setStep(0); setHelpOpen(false); }, [loc.pathname,guideContext]);
   const [kind, setKind] = useState<"issue" | "suggestion" | null>(null);
   const [text, setText] = useState("");
   const [files, setFiles] = useState<File[]>([]);

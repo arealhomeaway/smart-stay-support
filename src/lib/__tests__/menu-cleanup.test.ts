@@ -31,19 +31,26 @@ describe("who sees what", () => {
     expect(shape(operationsMenu(accessFor(["tech"])))).toEqual([
       // Databases (Nov 8, register M1, M2); Guest Claims & Refunds back in My day (change 5 of 5).
       // Vendors left the menu (Nov 9, register M1): it opens from the Databases card.
-      ["My day", ["Home", "Team Queue", "Direct Bookings", "Databases", "Guest Claims & Refunds"]],
+      ["My day", ["Home", "Direct Bookings", "Databases"]],
+      ["Team A", ["Routine Work", "Leads · New from email", "Leads · Options sent", "Team A Queue"]],
+      ["Team B", ["Queue"]],
+      ["Both teams", ["Claims", "Handoffs"]],
       // Fix batch 2 (Nov 8): coordinators open the Team group read only.
-      ["Team", ["Team and Coverage", "Playbooks", "Guest-ready standards"]],
+      ["Team", ["Team and Coverage", "Playbooks"]],
       ["Homes and owners", ["Properties"]],
     ]);
   });
 
   it("a Supervisor", () => {
     expect(shape(operationsMenu(accessFor(["manager"])))).toEqual([
-      ["My day", ["Home", "Team Queue", "Direct Bookings", "Databases", "Oversight", "Guest Claims & Refunds"]],
-      ["Team", ["Team and Coverage", "Playbooks", "Guest-ready standards"]],
+      ["My day", ["Home", "Direct Bookings", "Databases"]],
+      ["Team A", ["Routine Work", "Leads · New from email", "Leads · Options sent", "Team A Queue"]],
+      ["Team B", ["Queue"]],
+      ["Both teams", ["Claims", "Handoffs"]],
+      ["Supervisors", ["Oversight", "Team & coverage", "Guest-ready standards"]],
+      ["Team", ["Playbooks"]],
       // Build 5 (Emily, Nov 9): the Supervisor sees Onboarding only through the read only Handoffs page.
-      ["Homes and owners", ["Properties", "Handoffs", "Active Owner"]],
+      ["Homes and owners", ["Properties", "Home handoffs", "Active Owner"]],
       ["Insight", ["Analytics"]],
       // Build 16 D: no Admin tools item for a Supervisor, who opens no Admin page.
     ]);
@@ -51,8 +58,12 @@ describe("who sees what", () => {
 
   it("an Admin", () => {
     expect(shape(operationsMenu(accessFor(["admin"])))).toEqual([
-      ["My day", ["Home", "Team Queue", "Direct Bookings", "Databases", "Oversight", "Guest Claims & Refunds"]],
-      ["Team", ["Team and Coverage", "Playbooks", "Guest-ready standards"]],
+      ["My day", ["Home", "Direct Bookings", "Databases"]],
+      ["Team A", ["Routine Work", "Leads · New from email", "Leads · Options sent", "Team A Queue"]],
+      ["Team B", ["Queue"]],
+      ["Both teams", ["Claims", "Handoffs"]],
+      ["Supervisors", ["Oversight", "Team & coverage", "Guest-ready standards"]],
+      ["Team", ["Playbooks"]],
       ["Homes and owners", ["Properties", "Onboarding", "Active Owner"]],
       ["Insight", ["Analytics"]],
       ["Admin", ["Admin tools"]],
@@ -94,7 +105,7 @@ describe("removed from the menu, pages kept", () => {
   for (const roles of [["tech"], ["manager"], ["admin"]] as AppRole[][]) {
     it(`${roles[0]}: no My Work, Work Orders, Work Map, Program oversight, Homeowners or old booking pages`, () => {
       const paths = allPaths(operationsMenu(accessFor(roles)));
-      for (const gone of ["/tickets", "/work-orders", "/map", "/owner-oversight", "/homeowners", "/leads", "/availability-finder", "/inquiry-sources"])
+      for (const gone of ["/tickets", "/work-orders", "/map", "/owner-oversight", "/homeowners", "/availability-finder", "/inquiry-sources"])
         expect(paths).not.toContain(gone);
       const labels = operationsMenu(accessFor(roles)).flatMap((g) => g.items.map((i) => i.label));
       for (const gone of ["My Work", "Work Orders", "Work Map", "Program Oversight", "Homeowners", "Lead Management", "Reports", "Bookings & Leads"])
@@ -146,10 +157,11 @@ describe("Vendors and Work Orders", () => {
     ]);
   });
 
-  it("turning work_orders_page on brings Work Orders back to the menu after Direct Bookings", () => {
-    const myDay = operationsMenu(accessFor(["tech"], ["work_orders_page"])).find((g) => g.label === "My day")!;
-    const labels = myDay.items.map((i) => i.label);
-    expect(labels.indexOf("Work Orders")).toBe(labels.indexOf("Direct Bookings") + 1);
+  it("Work Orders stays under Homes and owners when its own switch permits it", () => {
+    const menu = operationsMenu(accessFor(["tech"], ["work_orders_page"]));
+    const homes = menu.find((g) => g.label === "Homes and owners");
+    expect(homes?.items.find(i => i.key === "work-orders")?.to).toBe("/work-orders");
+    expect(menu.find(g => g.label === "My day")?.items.map(i => i.to)).not.toContain("/work-orders");
   });
 
   it("the Work Map tab on Properties waits behind work_map", () => {
