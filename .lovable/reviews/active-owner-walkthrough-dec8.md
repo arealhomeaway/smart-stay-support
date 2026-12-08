@@ -45,4 +45,4 @@ No hours or answers were written into Rachel's real program. Preview Save is cor
 | Repeat cards and meeting guidance | Built as written | Pricing opens; the two source-dependent cards are visible and wait for real sources. |
 | Year-round save walkthrough | Partly | Real yearly display and isolated saves checked; no browser save as a real owner. |
 | Full regression suite | Built as written | 585 files; 5,353 passed, zero failed, five skipped. |
-| Publish | Not built | Awaiting final regression and immediate safety recheck. |
+| Publish request | Built as written | Scheduled for https://smart-stay-support.lovable.app after passing tests and safety recheck. Deployment completion not confirmed. |

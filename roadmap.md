@@ -3,7 +3,7 @@
 ## Active Owner walkthrough and publishing (Emily, Dec 8)
 - [x] Walked Rachel's real-data read-only homeowner preview on desktop and phone: 19 maintenance records, no real stays/feedback, three repeat cards present, pricing/meeting panels open, 2026 total 87 submitted hours, back navigation and no overflow/runtime errors. Browser saving as Rachel was deliberately not performed; canonical saves/year correction checked in isolation.
 - [x] Full regression completed: 585 files, 5,353 passed, zero failed, five skipped. Fixed three first-run failures without weakening permission or photo-uniqueness checks; added three reader regressions.
-- [ ] Check current security results, preview build, applied prerequisites and in-flight email jobs, then request the explicitly approved publish and report its actual status.
+- [x] Fresh scan (two existing warnings, no Critical), automatic build OK, applied prerequisites and zero unfinished email jobs checked at 22:36 UTC. Explicitly approved publishing requested for smart-stay-support.lovable.app; deployment completion not confirmed. Existing dependency advisories remain unchanged.
 
 ## Active Owner year-round build (Emily, Dec 8)
 - [x] Emily approved `active-owner-year-round`. Rechecked live function hashes and absence of package objects. Corrected stay-reader projection, pricing-backfill membership/schema references, variable ambiguity, preflight hashing and release-notice suppression; no live application or publishing.
