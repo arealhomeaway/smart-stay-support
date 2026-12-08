@@ -38,7 +38,7 @@ async function canManageTeam({ supabase, userId }: Ctx) {
  * the same rule the save function applies, so the screen never offers a change the save refuses.
  */
 async function canManageProjectTeam({ supabase, userId }: Ctx) {
-  const rpc = supabase.rpc.bind(supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown }>;
+  const rpc = (supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{ data: unknown }>;
   const r = await rpc("can_manage_project_team", { _user_id: userId });
   return r.data === true;
 }
@@ -227,7 +227,7 @@ export const setProjectRoleAssignee = createServerFn({ method: "POST" })
     // Pending SQL, intentionally no separate-write fallback.
     type TeamRpc = (name: string, args: Record<string, unknown>) => Promise<{ data: { ok: true; changed?: boolean; moved: number } | null; error: { message: string } | null }>;
     // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as TeamRpc;
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as TeamRpc;
     const result = await rpc("set_onboarding_project_role", {
       _project_id: data.projectId, _role_code: data.roleCode,
       _user_id: data.userId,

@@ -9,7 +9,7 @@ export const getAutomationsOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = context.supabase;
-    const rpc = db.rpc.bind(db) as unknown as Rpc;
+    const rpc = (db.rpc as unknown as (...a: unknown[]) => unknown).bind(db) as unknown as Rpc;
     const [flags, health] = await Promise.all([
       db.from("feature_flags").select("key, label, enabled, updated_at"),
       rpc("automation_job_health"),
@@ -29,7 +29,7 @@ export const setAutomationSwitch = createServerFn({ method: "POST" })
     z.object({ key: z.string().min(1).max(80), enabled: z.boolean(), reason: z.string().max(500).optional() }).parse(d),
   )
   .handler(async ({ context, data }) => {
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as Rpc;
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as Rpc;
     const { data: out, error } = await rpc("set_automation_switch", { _key: data.key, _enabled: data.enabled, _reason: data.reason ?? null });
     if (error) {
       if (error.code === "PGRST202" || error.code === "42883") return { ok: false as const, message: "Switches can be changed here once the update is approved." };

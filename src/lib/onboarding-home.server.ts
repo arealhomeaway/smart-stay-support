@@ -404,7 +404,7 @@ type Rpc = (name: string, args: Record<string, unknown>) => Promise<{ data: unkn
 
 /** Calls a staged, caller-authenticated database function; refuses plainly until it is applied. */
 export async function callStaged<T>(supabase: Client, name: string, args: Record<string, unknown>): Promise<T> {
-  const rpc = supabase.rpc.bind(supabase) as unknown as Rpc;
+  const rpc = (supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(supabase) as unknown as Rpc;
   const { data, error } = await rpc(name, args);
   if (error) throw new Error(isMissingObject(error) ? PENDING_REFUSAL : error.message);
   return data as T;

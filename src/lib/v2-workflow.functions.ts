@@ -270,7 +270,7 @@ export const bulkUpdateTemplateStepsV2 = createServerFn({ method: "POST" })
       error: { message: string } | null;
     }>;
     // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as BulkRpc;
+    const rpc = (context.supabase.rpc as unknown as BulkRpc).bind(context.supabase);
     const result = await rpc("bulk_update_onboarding_template_steps", {
       _template_id: data.templateId,
       _step_ids: data.stepIds,
@@ -350,7 +350,7 @@ export const readHandoffV2 = createServerFn({ method: "POST" })
     const cover = await sb.rpc("seat_override_at", { _role_code: "director_ops" });
     fail(cover.error);
     const p = project.data;
-    const rpc = sb.rpc.bind(sb) as unknown as (name:string,args:Record<string,unknown>)=>Promise<{data:string[]|null;error:{code?:string;message:string}|null}>;
+    const rpc = (sb.rpc as unknown as (name:string,args:Record<string,unknown>)=>Promise<{data:string[]|null;error:{code?:string;message:string}|null}>).bind(sb);
     const duplicates = await rpc("handoff_duplicate_task_ids", {_property_id:data.propertyId});
     if(duplicates.error && !["PGRST202","42883"].includes(duplicates.error.code??"")) throw new Error(duplicates.error.message);
     const excluded = new Set(duplicates.data??[]);
@@ -788,7 +788,7 @@ export const templateBulkV2Ready = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as (n: string) => Promise<{ data: unknown; error: unknown }>;
+    const rpc = (context.supabase.rpc as unknown as (n: string) => Promise<{ data: unknown; error: unknown }>).bind(context.supabase);
     const { data, error } = await rpc("template_bulk_v2_ready");
     if (error) return { ready: false };
     return { ready: data === true };
@@ -808,7 +808,7 @@ export const bulkUpdateTemplateStepsV2b = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as (n: string, a: Record<string, unknown>) => Promise<{
       data: { changed: number; skipped: { stepId: string; title: string; reason: string }[]; auditRecorded: boolean } | null;
       error: { message: string } | null;
     }>;

@@ -367,7 +367,7 @@ export const markTaskStartedFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => z.object({ taskId: z.string().uuid() }).parse(data))
   .handler(async ({ context, data }) => {
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as (
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as (
       fn: string,
       args: Record<string, unknown>,
     ) => Promise<{ data: { started_at: string; changed: boolean } | null; error: { code?: string; message?: string } | null }>;
@@ -593,7 +593,7 @@ export const bulkUpdateHomeTasksFn = createServerFn({ method: "POST" })
       error: { message: string } | null;
     }>;
     // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as BulkRpc;
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as BulkRpc;
     const p = data.patch;
     const result = await rpc("bulk_update_onboarding_home_tasks", {
       _property_id: data.propertyId,

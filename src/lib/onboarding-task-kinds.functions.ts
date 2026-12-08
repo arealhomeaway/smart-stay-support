@@ -307,7 +307,7 @@ export const approvalReviewerFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ taskId: z.string().uuid() }).parse(d))
   .handler(async ({ context, data }) => {
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as Loose["rpc"];
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as Loose["rpc"];
     const r = await rpc("approval_task_reviewer", { _task_id: data.taskId });
     if (r.error) return { ready: false as const, reviewerId: null };
     return { ready: true as const, reviewerId: (r.data as string | null) ?? null };
@@ -318,7 +318,7 @@ export const approvalSendBackFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ taskId: z.string().uuid(), note: z.string().trim().min(5, "Write what needs to change.").max(2000) }).parse(d))
   .handler(async ({ context, data }) => {
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as Loose["rpc"];
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as Loose["rpc"];
     const r = await rpc("approval_task_send_back", { _task_id: data.taskId, _note: data.note });
     if (r.error) throw new Error(r.error.message || "This could not be sent back.");
     return r.data as { reopened: string[]; notified: number };

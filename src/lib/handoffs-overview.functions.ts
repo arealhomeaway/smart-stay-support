@@ -51,7 +51,7 @@ export const readHandoffsOverview = createServerFn({ method: "GET" })
       }),
     );
 
-    const rpc = sb.rpc.bind(sb) as unknown as (
+    const rpc = (sb.rpc as unknown as (...a: unknown[]) => unknown).bind(sb) as unknown as (
       n: string,
       a: object,
     ) => Promise<{ data: Standard | null; error: { message: string } | null }>;

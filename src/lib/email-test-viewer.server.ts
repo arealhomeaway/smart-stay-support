@@ -8,7 +8,7 @@ import { seesEmailTestRecords } from "@/lib/email-intake";
  * same database questions the app already asks for these roles. A failed read grants nothing.
  */
 export async function canSeeEmailTests(db: SupabaseClient, userId: string): Promise<boolean> {
-  const rpc = db.rpc.bind(db) as unknown as (
+  const rpc = (db.rpc as unknown as (...a: unknown[]) => unknown).bind(db) as unknown as (
     fn: string,
     args: Record<string, unknown>,
   ) => Promise<{ data: unknown; error: unknown }>;

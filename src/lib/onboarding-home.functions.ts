@@ -115,7 +115,7 @@ export const assignFromListFn = createServerFn({ method: "POST" })
     const previous =
       data.role === "pm" ? before.project_manager : data.role === "utilities" ? before.utility_manager : homeDesigner(assignments);
     type TeamRpc = (n: string, a: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as TeamRpc;
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as TeamRpc;
     const r = await rpc("set_onboarding_project_role", {
       _project_id: data.projectId,
       _role_code: ROLE_CODE[data.role],

@@ -36,7 +36,7 @@ describe("supabase rpc binding", () => {
   });
 
   it("a bound rpc reference gets past the client and only fails on the network", async () => {
-    const bound = client.rpc.bind(client) as unknown as (
+    const bound = (client.rpc as unknown as (...a: unknown[]) => unknown).bind(client) as unknown as (
       name: string,
       args: Record<string, unknown>,
     ) => Promise<{ error: { message: string } | null }>;

@@ -44,7 +44,7 @@ export function RecoveryDecisionBox({
       const amount = decisionAmount.trim() === "" ? null : Number(decisionAmount);
       // decide_recovery_approval checks the approver's role in the database.
       // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-      const rpc = supabase.rpc.bind(supabase) as unknown as (
+      const rpc = (supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(supabase) as unknown as (
         fn: string,
         args: Record<string, unknown>,
       ) => Promise<{ error: { message: string } | null }>;

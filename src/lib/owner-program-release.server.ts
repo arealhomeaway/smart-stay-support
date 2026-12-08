@@ -19,7 +19,7 @@ export async function programActivityRelease(
 ) {
   await assertActiveOwnerEnrollAuthority(supabase, userId);
   // Narrow adapter for approval-only SQL; generated types change only when it is applied.
-  const rpc = supabase.rpc.bind(supabase) as unknown as (
+  const rpc = (supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(supabase) as unknown as (
     name: "release_owner_program_activities",
     args: { _program_id: string; _expected_version: string; _preview: boolean; _expected_count: number | null },
   ) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;

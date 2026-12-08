@@ -53,7 +53,7 @@ export function ClaimApprovalBox({
   const amount = parseAmount(amountText);
   const needed = claimAuthority(amount);
   // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-  const rpc = supabase.rpc.bind(supabase) as unknown as Rpc;
+  const rpc = (supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(supabase) as unknown as Rpc;
 
   const ask = useMutation({
     mutationFn: async () => {

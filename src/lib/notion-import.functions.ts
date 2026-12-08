@@ -64,7 +64,7 @@ import { priorityMeta } from "@/lib/tickets";
 type Ctx = { supabase: SupabaseClient<Database>; userId: string };
 type LooseRpc = (fn: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
 // Bind: supabase-js rpc reads this.rest, so a detached reference crashes.
-const rpc = (ctx: Ctx) => ctx.supabase.rpc.bind(ctx.supabase) as unknown as LooseRpc;
+const rpc = (ctx: Ctx) => (ctx.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(ctx.supabase) as unknown as LooseRpc;
 
 const HOME_CACHE_KEY = "notion_import_home_cache";
 const NOT_READY = /could not find the function|does not exist|schema cache/i;

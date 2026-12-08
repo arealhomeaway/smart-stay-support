@@ -16,7 +16,7 @@ export const getMyTasksViewsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { isMissingObject } = await import("./onboarding-home.server");
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as Rpc;
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as Rpc;
     const { data, error } = await rpc("my_tasks_views");
     if (error) {
       if (isMissingObject(error)) return { pending: true, views: [] as MyTasksSavedView[], prefs: null as MyTasksViewSettings | null };
@@ -50,7 +50,7 @@ export const saveMyTasksPrefsFn = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ settings }).parse(d))
   .handler(async ({ context, data }) => {
     const { isMissingObject } = await import("./onboarding-home.server");
-    const rpc = context.supabase.rpc.bind(context.supabase) as unknown as Rpc;
+    const rpc = (context.supabase.rpc as unknown as (...a: unknown[]) => unknown).bind(context.supabase) as unknown as Rpc;
     const { error } = await rpc("save_my_tasks_prefs", { _settings: data.settings });
     if (error) {
       if (isMissingObject(error)) return { ok: false as const, pending: true };

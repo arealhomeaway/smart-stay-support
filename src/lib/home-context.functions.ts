@@ -32,7 +32,7 @@ export const readHandoffsWaitingForMe = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = context.supabase;
-    const rpc = db.rpc.bind(db) as unknown as (n: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>;
+    const rpc = (db.rpc as unknown as (...a: unknown[]) => unknown).bind(db) as unknown as (n: string, a: object) => Promise<{ data: unknown; error: { message: string } | null }>;
     const [holder, cover] = await Promise.all([
       rpc("seat_holder", { _code: "director_ops" }),
       rpc("seat_override_at", { _role_code: "director_ops" }),

@@ -463,7 +463,7 @@ export async function createOutboundTask(
 
   if (input.workOrderId) {
     // No direct-write fallback while the staged transactional guards are pending.
-    const rpc = db.rpc.bind(db) as unknown as (name: string) => Promise<{ data: unknown; error: unknown }>;
+    const rpc = (db.rpc as unknown as (name: string) => Promise<{ data: unknown; error: unknown }>).bind(db);
     const ready = await rpc("pilot_dispatch_ready");
     if (ready.error || ready.data !== true) return { ok: false, message: "Breezeway dispatch safeguards are not set up yet. Nothing was sent." };
     const { data: selected, error } = await db.from("work_orders").select("*").eq("id", input.workOrderId).maybeSingle();

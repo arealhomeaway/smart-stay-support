@@ -7,7 +7,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export async function runWorkOrderReopenPass(admin: SupabaseClient) {
-  const rpc = admin.rpc.bind(admin) as unknown as (name: string) => Promise<{ data: unknown; error: { code?: string; message: string } | null }>;
+  const rpc = (admin.rpc as unknown as (...a: unknown[]) => unknown).bind(admin) as unknown as (name: string) => Promise<{ data: unknown; error: { code?: string; message: string } | null }>;
   const r = await rpc("reopen_tasks_for_work_orders");
   if (r.error) {
     if (r.error.code === "PGRST202" || r.error.code === "42883") return { skipped: true, reason: "not_applied" };
