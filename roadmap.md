@@ -2,7 +2,7 @@
 
 ## Active Owner walkthrough and publishing (Emily, Dec 8)
 - [x] Walked Rachel's real-data read-only homeowner preview on desktop and phone: 19 maintenance records, no real stays/feedback, three repeat cards present, pricing/meeting panels open, 2026 total 87 submitted hours, back navigation and no overflow/runtime errors. Browser saving as Rachel was deliberately not performed; canonical saves/year correction checked in isolation.
-- [ ] Complete the full regression suite in memory-safe batches; resolve relevant failures without weakening tests.
+- [x] Full regression completed: 585 files, 5,353 passed, zero failed, five skipped. Fixed three first-run failures without weakening permission or photo-uniqueness checks; added three reader regressions.
 - [ ] Check current security results, preview build, applied prerequisites and in-flight email jobs, then request the explicitly approved publish and report its actual status.
 
 ## Active Owner year-round build (Emily, Dec 8)
@@ -13,7 +13,7 @@
 - [x] 2. Preview code and staged SQL for repeatable monthly guest, monthly pricing and after-stay reviews over canonical save/history; preserve one-time cards, actual hours, source context and explicit series close. Live card changes applied as 0410.
 - [x] 3. Preview code and staged owner-safe readers for Work at your home and Stay records; dedupe linked Ticket/work-order pairs, keep clean/review states distinct, guard membership/files and preserve home/back context. Live readers applied as 0410; browser verification remains incomplete.
 - [x] 4. Preview code and staged save/history changes keep optional logging open after Dec 31, allocate hours by actual work-date year and show separate yearly totals without resetting 2026 or inventing a later target. Live persistence applied as 0410.
-- [ ] Full regression suite remains incomplete; its background run was stopped before finishing. Signed-in Admin desktop/phone new-page checks reached the URLs but showed no linked home; real owner-page read/save walkthrough remains incomplete. Focused 34 checks and full synthetic package rehearsal passed; automatic build OK. No publishing without separate approval.
+- [x] Full regression completed with 5,353 passed, zero failed, five skipped. Rachel's actual read-only preview passed desktop/phone; canonical save/correction/undo tested in isolation. A browser save as a real homeowner remains unverified and was not performed on Rachel's records. Emily separately approved publishing after the suite passes.
 
 ## Active Owner meetings and opportunity hours (Emily, Dec 8)
 - [x] Audit Rachel Ramsey's 54-card portal view: all 57 released cards are on her plan; two are already covered and one internal setup card is hidden. Reconciled 35 completed cards, 86 actual hours, the 100-hour target and the 201-289 estimated library range.

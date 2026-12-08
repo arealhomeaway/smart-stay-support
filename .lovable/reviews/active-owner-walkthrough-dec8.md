@@ -32,7 +32,9 @@ No hours or answers were written into Rachel's real program. Preview Save is cor
 - Separate dependency advisory check reports High/Moderate advisories in existing dependencies, including undici, ws, source-map-js, js-yaml and zod. No dependency upgrades were requested or performed. Do not describe this release as security-clean. A deeper application security review remains available separately.
 - Applied reader prerequisites exist. Email job readback at 22:30 showed completed runs and zero unfinished jobs; recheck immediately before publishing.
 - Automatic preview build/typecheck passed after reader and image fixes.
-- Full-suite final results and publish status are recorded below once complete; requesting publish is not proof that deployment has completed.
+- Final full suite: 585 test files, 5,353 passed, zero failed, five skipped; two capped runners, complete batch logs under `/tmp/owner-year-round-full-suite/`. No test assertions were weakened. Reader fixes, fixture compatibility and the missing individual card photos resolved the three first-run failures.
+- December 8 at 22:36 UTC: fresh backend scan still has two warnings and no Critical findings; zero unfinished email jobs, last completed at 22:35:10 UTC; both readers and released A66 prerequisite present. Existing dependency advisories remain unchanged. Publishing is outside the prohibited Central-time window.
+- Requesting publish is not proof that deployment has completed.
 
 ## Status
 
@@ -42,5 +44,5 @@ No hours or answers were written into Rachel's real program. Preview Save is cor
 | Rachel's Stay records walkthrough | Built as written | Successful honest empty state; no real stays available. |
 | Repeat cards and meeting guidance | Built as written | Pricing opens; the two source-dependent cards are visible and wait for real sources. |
 | Year-round save walkthrough | Partly | Real yearly display and isolated saves checked; no browser save as a real owner. |
-| Full regression suite | Partly | First full run found three failures; corrections made and final full run underway. |
+| Full regression suite | Built as written | 585 files; 5,353 passed, zero failed, five skipped. |
 | Publish | Not built | Awaiting final regression and immediate safety recheck. |
