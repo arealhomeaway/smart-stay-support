@@ -1,9 +1,16 @@
 # Roadmap
 
+## Active Owner year-round work review (Emily, Dec 8)
+- [x] Checked all nine notices: eight held, demo skipped, no delivery/digest link; Rachel’s real read-only preview shows nine open and twelve locked. Desktop/phone detail checked; published owner saves unverified.
+- [x] Audited missing prerequisites: six real homes plus demo, not four. Recommended real essentials-list steps and existing-appliance verification for handed-off homes; alternate appliance rule awaits Emily’s decision.
+- [x] Planned repeatable guest/pricing/after-stay reviews over canonical save/history, without duplicate Tasks or one-time meeting changes.
+- [x] Planned owner-safe Tickets plus standalone mirrored maintenance, confirmed per-stay cleaning and actual-hour work. Rachel has 19 mirrored maintenance orders and no maintenance Tickets/cleaning records; clean-match store empty.
+- [ ] Year-round implementation waits for Emily’s decision on optional logging after Dec 31 with separate yearly totals; missing-prerequisite live repair waits for alternative appliance-rule approval and a named staged application. Full findings/plan: .lovable/reviews/active-owner-year-round.md. No live changes or publishing.
+
 ## Active Owner meetings and opportunity hours (Emily, Dec 8)
 - [x] Audit Rachel Ramsey's 54-card portal view: all 57 released cards are on her plan; two are already covered and one internal setup card is hidden. Reconciled 35 completed cards, 86 actual hours, the 100-hour target and the 201-289 estimated library range.
-- [ ] Six optional day-one meeting cards and the two predecessor replacements are built and staged; live replacement waits for `Approved: apply active-owner-meetings`.
-- [ ] Weekly repeat history, running count, total time, owner last-check-in choice and staff close are built and staged; live use waits for the same approval. No calendar end date.
+- [x] Six optional day-one meeting cards and the two predecessor replacements applied after approval; current live definitions and Rachel’s real read-only preview checked Dec 8.
+- [x] Weekly repeat history/count/time and explicit owner/staff end applied after approval. Rachel’s empty-series form checked read-only; no real owner save claimed. No calendar end date.
 - [x] Standard, Local and Acquisition meeting cards deferred at Emily's direction because those owner portals are not built.
 - [x] Stage `active-owner-meetings` with preflight, exact undo, isolated practice, post-apply audit and checksums; no live cards, hours, messages, schedules or publishing changed.
 - [x] Emily chose existing and future homes; include current programs without rewriting completed history.
@@ -271,5 +278,5 @@
 
 ## Rachel / Active Owner year-round work (Dec 8)
 - [x] Four card unlock rules applied for all Active Owners (Dec 8)
-- [ ] Repeatable ongoing cards (monthly guest review, pricing review, post-stay walkthrough) using the Weekly check-ins repeat pattern — staged, needs approval
-- [ ] Plan: owners see all maintenance tickets and cleaning records per stay; path for Rachel past 100 hours by Dec 31
+- [ ] Repeatable ongoing cards (monthly guest review, pricing review, post-stay walkthrough): design reviewed; SQL/code not staged. Year-round continuation and alternate appliance prerequisite need decisions before live application.
+- [x] Plan: owner-safe maintenance Tickets/work orders and confirmed per-stay cleaning; Rachel needs more than fourteen actual hours to pass 100. Prepared .lovable/reviews/active-owner-year-round.md; implementation not claimed.
