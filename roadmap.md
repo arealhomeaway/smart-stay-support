@@ -294,8 +294,8 @@
 - [x] Plan: owner-safe maintenance Tickets/work orders and confirmed per-stay cleaning; Rachel needs more than fourteen actual hours to pass 100. Prepared .lovable/reviews/active-owner-year-round.md; implementation not claimed.
 
 ## James Almario reports (Dec 9)
-- [ ] Arrival check: cleaning Requirements page not populated properly
-- [ ] Arrival check: previous clean shows not done when it is done
-- [ ] Arrival check: Smartlock says "connection not reported"
-- [ ] Arrival check: Guidebook link not populated
-- [ ] Leads: categorized Outlook emails not appearing in Resolve
+- [x] Arrival check: Requirements link now opens the clean before this stay (was a future turnover)
+- [x] Arrival check: previous clean now ignores cleans scheduled after the arrival
+- [x] Arrival check: removed "Connection not reported"; step says to check the lock app
+- [ ] Arrival check: Guidebook link — no home has one saved (0 of 174); link to add it added; links need entering
+- [ ] Leads: "Resolve: direct booking" emails do arrive as Direct Booking requests; P1-only tags create nothing; no "Resolve: lead" category exists in the mailbox. Waiting on Emily: where James expects to see them

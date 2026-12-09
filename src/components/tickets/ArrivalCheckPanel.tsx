@@ -33,7 +33,7 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
   if (q.isPending) return <p className="py-6 text-sm text-muted-foreground">Loading arrival check...</p>;
   if (q.error) return <p role="alert" className="py-6 text-sm text-destructive">Arrival check could not load. <Button variant="link" onClick={() => void q.refetch()}>Try again</Button></p>;
   if (!c) return <p className="py-6 text-sm text-muted-foreground">Arrival check is not available.</p>;
-  const clean = lastClean(mirror.data ?? []);
+  const clean = lastClean(mirror.data ?? [], c.arrival_on);
   const maintenance = openMaintenance(mirror.data ?? []);
   const done = c.status !== 'open';
   const blocked = readOnly || done || pending !== null;
@@ -130,8 +130,8 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
       <section className="p-4 sm:p-5">
         {heading('lock', '2. Smart lock ready')}
         <div className="ml-7 space-y-2 text-sm">
-          <Badge variant="outline" className={c.lock_connected === true ? 'border-success/30 text-success' : 'border-warning/30 text-warning'}>{c.lock_connected === true ? 'Connected' : c.lock_connected === false ? 'Not connected' : 'Connection not reported'}</Badge>
-          <p className="text-muted-foreground">{c.lock_brand ? `${c.lock_brand}. ` : ''}Battery not visible in Resolve; check the lock app.</p>
+          {c.lock_connected !== null && <Badge variant="outline" className={c.lock_connected ? 'border-success/30 text-success' : 'border-warning/30 text-warning'}>{c.lock_connected ? 'Connected' : 'Not connected'}</Badge>}
+          <p className="text-muted-foreground">{c.lock_brand ? `${c.lock_brand}. ` : ''}Open the lock app and check it shows connected with good battery.</p>
           {propertyId && <Link to="/property/$propertyId" params={{propertyId}} search={{tab: 'profile'}} hash="hp-entry" className="inline-flex min-h-11 items-center text-primary hover:underline">View lock</Link>}
         </div>
       </section>
@@ -157,7 +157,7 @@ export function ArrivalCheckPanel({ ticketId, propertyId, readOnly }: {ticketId:
           {guidebookUrl ? <div className="flex flex-wrap items-center gap-2">
             <a href={guidebookUrl} target="_blank" rel="noreferrer" className="min-w-0 break-all text-primary hover:underline">{guidebookUrl}</a>
             <Button variant="outline" className="min-h-11" onClick={() => void navigator.clipboard.writeText(guidebookUrl).then(() => toast.success('Guidebook link for this stay copied'), () => toast.error('Link could not copy.'))}><Copy className="size-4"/>Copy link</Button>
-          </div> : <p className="text-muted-foreground">Guidebook link not set.</p>}
+          </div> : <p className="text-muted-foreground">Guidebook link not saved for this home. {propertyId && <Link to="/property/$propertyId" params={{propertyId}} search={{tab: 'operations'}} className="inline-flex min-h-11 items-center text-primary hover:underline">Add it on the home page</Link>}</p>}
           <p className="text-xs text-muted-foreground">Pulled from Breezeway per stay. Send it in OwnerRez, then check this step.</p>
         </div>
       </section>

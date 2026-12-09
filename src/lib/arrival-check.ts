@@ -242,8 +242,10 @@ const isCleaning = (o: MirrorOrder) => dept(o) === "housekeeping" || dept(o) ===
 const isInspection = (o: MirrorOrder) => dept(o) === "inspection" || /inspection/i.test(o.name ?? "");
 
 /** The home's most recent cleaning work order, its done and approved state. */
-export function lastClean(orders: MirrorOrder[]): { order: MirrorOrder; done: boolean; approved: boolean } | null {
-  const cleans = orders.filter(isCleaning).sort((a, b) =>
+export function lastClean(orders: MirrorOrder[], arrivalOn?: string | null): { order: MirrorOrder; done: boolean; approved: boolean } | null {
+  // The clean before this arrival, never a future turnover already scheduled for a later stay.
+  const day = arrivalOn ? arrivalOn.slice(0, 10) : null;
+  const cleans = orders.filter(isCleaning).filter(o => !day || (o.scheduled_date ?? o.breezeway_created_at ?? "").slice(0, 10) <= day).sort((a, b) =>
     (b.scheduled_date ?? b.breezeway_created_at ?? "").localeCompare(a.scheduled_date ?? a.breezeway_created_at ?? ""));
   const o = cleans[0];
   if (!o) return null;

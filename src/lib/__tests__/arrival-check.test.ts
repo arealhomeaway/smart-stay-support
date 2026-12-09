@@ -166,6 +166,11 @@ describe("arrival check change 3", () => {
     expect(r?.order.breezeway_task_id).toBe(2);
     expect(r?.done).toBe(false);
   });
+  it("last clean ignores turnovers scheduled after this arrival", () => {
+    const r = lastClean([o({ breezeway_task_id: 1, department: "housekeeping", scheduled_date: "2026-12-07", status: "Finished", stage: "finished" }), o({ breezeway_task_id: 2, department: "housekeeping", scheduled_date: "2026-12-27" })], "2026-12-09");
+    expect(r?.order.breezeway_task_id).toBe(1);
+    expect(r?.done).toBe(true);
+  });
   it("open maintenance: last 30 days, not finished, no cleaning or inspection", () => {
     const r = openMaintenance([o({}), o({ breezeway_created_at: "2026-09-01T00:00:00Z" }), o({ department: "housekeeping" }), o({ department: "inspection" }), o({ stage: "finished" })], now);
     expect(r.shown.length).toBe(1);
