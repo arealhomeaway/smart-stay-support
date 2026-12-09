@@ -292,3 +292,10 @@
 - [x] Four card unlock rules applied for all Active Owners (Dec 8)
 - [x] Repeatable ongoing cards, owner records and work-date year totals applied in approved 0410. Real-source reviews remain unavailable until a home has feedback/stays. Six-home repairs are applied; genuine staff work and appliance evidence remain pending, not auto-completed.
 - [x] Plan: owner-safe maintenance Tickets/work orders and confirmed per-stay cleaning; Rachel needs more than fourteen actual hours to pass 100. Prepared .lovable/reviews/active-owner-year-round.md; implementation not claimed.
+
+## James Almario reports (Dec 9)
+- [ ] Arrival check: cleaning Requirements page not populated properly
+- [ ] Arrival check: previous clean shows not done when it is done
+- [ ] Arrival check: Smartlock says "connection not reported"
+- [ ] Arrival check: Guidebook link not populated
+- [ ] Leads: categorized Outlook emails not appearing in Resolve
