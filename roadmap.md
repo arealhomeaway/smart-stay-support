@@ -298,4 +298,4 @@
 - [x] Arrival check: previous clean now ignores cleans scheduled after the arrival
 - [x] Arrival check: removed "Connection not reported"; step says to check the lock app
 - [ ] Arrival check: Guidebook link — no home has one saved (0 of 174); link to add it added; links need entering
-- [ ] Leads: "Resolve: direct booking" emails do arrive as Direct Booking requests; P1-only tags create nothing; no "Resolve: lead" category exists in the mailbox. Waiting on Emily: where James expects to see them
+- [x] Leads: "Resolve: direct booking" emails stay in Direct Bookings (Emily, Dec 9); tell James to look there and tag with "Resolve: direct booking", not only P1
