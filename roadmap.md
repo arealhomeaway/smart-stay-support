@@ -1,7 +1,8 @@
 # Roadmap
 
 ## Full test suite (Emily, Dec 10, 00:28 UTC)
-- [ ] Run the complete current suite with isolated files and at most two workers; report all failures and skipped tests. Test execution only, no automatic fixes or publishing.
+- [x] Complete suite finished: 5,377 tests across 588 files, 5,371 passed, five skipped, one failed (442 seconds). The weekly-scorecard reminder test also fails alone: its date uses UTC Thursday while the production rule correctly waits for Thursday Central; the run was Wednesday Central. No app/test fixes or publishing.
+- [ ] Make the weekly-scorecard reminder fixture timezone-stable and rerun the complete suite only when requested. Current suite is not green.
 
 ## Trace deletion, duplicate prevention and auto-enroll (Emily, Dec 10)
 - [x] Checked Trace in code, live records and the signed-in canonical safety action. Exact target is Test 345 at 5253 Trace, not the live Tracey Jo Rd home. Existing delete fix is already applied; Help #88 is a current deletion blocker.
@@ -10,8 +11,8 @@
 - [ ] Native two-connection contention practice and exact approval of outlook-conversation-dedupe are still required before live application/publishing. PGlite tests do not prove native simultaneous transaction behavior.
 - [x] Revised ao-auto-enroll with protected transaction/home/input/actor/checkpoint context, eight narrowly scoped canonical allowances and no global Director-helper changes. Real nested canonical calls, missing email/date, identity, actor retry and undo pass in isolated captured table shapes.
 - [x] Applied ao-auto-enroll on Emily's Dec 10 exact approval (0411), plus inherited-grant restriction (0412) to match the approved server-only writes. All ten preflight checks, 40 focused tests and eight final live readback checks passed; Director helper and nine existing programs unchanged.
-- [ ] Verify automatic enrollment through a signed-in originating home save/readback before publishing. Full-production trigger/delivery practice and full regression remain unverified; no home/account/program/release was created for the application check.
-- [ ] Full regression remains incomplete: baseline reached 24 completed batches, with a date-sensitive manual-tracker failure and two outdated intake adapters; runs stopped, affected adapters corrected and focused tests rerun. No publishing.
+- [ ] Verify automatic enrollment through a signed-in originating home save/readback before publishing. Full-production trigger/delivery practice remains unverified; full regression completed with one failure. No home/account/program/release was created for the application check.
+- [x] Full regression completed on Dec 10: 5,371 passed, five skipped, one date-sensitive manual-tracker test failed; affected intake adapters now pass. No publishing; the remaining fixture failure is recorded above.
 
 ## Emily's duplicate-request and retirement review (Dec 9)
 - [x] Investigated Michelle Anton's two Direct Booking requests against live leads, mailbox events, indexes and intake code: different emails in the same Outlook conversation were claimed concurrently; the thread lookup only sees settled records. Root cause documented in .lovable/reviews/dec9-duplicates-and-retirements.md. No records merged or changed.
