@@ -6,7 +6,8 @@
 - [x] Built atomic Outlook creation/history/receipts and updated mailbox settlement; isolated same-thread, moved-message, crash/retry, history-rollback and category tests pass. No existing Michelle record was merged or changed.
 - [ ] Native two-connection contention practice and exact approval of outlook-conversation-dedupe are still required before live application/publishing. PGlite tests do not prove native simultaneous transaction behavior.
 - [x] Revised ao-auto-enroll with protected transaction/home/input/actor/checkpoint context, eight narrowly scoped canonical allowances and no global Director-helper changes. Real nested canonical calls, missing email/date, identity, actor retry and undo pass in isolated captured table shapes.
-- [ ] Apply ao-auto-enroll only on exact approval; then verify real originating save/readback. Full-production trigger/delivery practice remains unverified; no live account, program, release, schedule or email changed.
+- [x] Applied ao-auto-enroll on Emily's Dec 10 exact approval (0411), plus inherited-grant restriction (0412) to match the approved server-only writes. All ten preflight checks, 40 focused tests and eight final live readback checks passed; Director helper and nine existing programs unchanged.
+- [ ] Verify automatic enrollment through a signed-in originating home save/readback before publishing. Full-production trigger/delivery practice and full regression remain unverified; no home/account/program/release was created for the application check.
 - [ ] Full regression remains incomplete: baseline reached 24 completed batches, with a date-sensitive manual-tracker failure and two outdated intake adapters; runs stopped, affected adapters corrected and focused tests rerun. No publishing.
 
 ## Emily's duplicate-request and retirement review (Dec 9)
@@ -14,7 +15,7 @@
 - [ ] Prevent same-conversation concurrent creation through a reviewed atomic thread reservation, with isolated concurrency/retry tests; requested Dec 10 above. Repair Michelle's duplicate only under separately approved live-data changes.
 - [x] Drop the proposed Oversight on-time-credit button. Current Oversight has no such button; keep automatic timestamp-based scorecard capture unchanged.
 - [x] Withdraw the old ops-simplification package from future application. Keep its files/history; later Operations rebuild is the current direction, not another backlog migration.
-- [ ] Retain ao-auto-enroll pending: later one-step enrollment does NOT cover all roles/missing-details/safety-net cases. Live automatic wrapper and setup-items table are absent; no automatic-context function exists. Do not apply or discard without a new decision.
+- [x] Retained and finished the ao-auto-enroll database prerequisite under Dec 10 approval; automatic wrapper, protected context and setup-items table are installed. Originating-save verification remains open above.
 - [ ] 5253 Trace deletion requested Dec 10; exact target and protected live home checked above. Execution still requires the staged package's exact approval words.
 
 ## Leadership Home visual refresh (Emily, Dec 8)
@@ -263,7 +264,7 @@
 - [ ] 3a-3d Missing details never block; Needs you now items (3c waits on a decision: program cannot go live without a closing date)
 - [ ] 4 Staged ao-module-sync for 3400 N Fern Ave and 624 Daniel Court (waiting on "Approved: apply ao-module-sync")
 - [x] 5 Tests, practice on demo data, read-only check of the 8 live homes, AGENTS.md rule
-- [ ] Staged ao-auto-enroll database change (needed for 1-3), waiting on "Approved: apply ao-auto-enroll"
+- [x] ao-auto-enroll database prerequisite applied on Dec 10 approval (0411/0412); signed-in originating save verification remains open in the Dec 10 section.
 
 - [x] property-delete-fix applied (0373); 123 test deleted.
 - [ ] property-delete-fix2: 5253 Trace deletion is ON HOLD per Emily Dec 9. A working deletion fix is not approval to delete this home; explain the original request first.

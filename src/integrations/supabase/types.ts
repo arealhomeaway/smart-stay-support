@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      active_owner_enrollment_contexts: {
+        Row: {
+          account_id: string | null
+          actor_id: string
+          input: NonNullable<Json>
+          property_id: string
+          request_id: string
+          step: string
+          transaction_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          actor_id: string
+          input: NonNullable<Json>
+          property_id: string
+          request_id: string
+          step: string
+          transaction_id: number
+        }
+        Update: {
+          account_id?: string | null
+          actor_id?: string
+          input?: NonNullable<Json>
+          property_id?: string
+          request_id?: string
+          step?: string
+          transaction_id?: number
+        }
+        Relationships: []
+      }
       active_owner_enrollment_runs: {
         Row: {
           account_id: string | null
@@ -50,6 +81,94 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      active_owner_setup_items: {
+        Row: {
+          actor_id: string | null
+          assigned_to: string | null
+          attempts: number
+          audience: string
+          close_reason: string | null
+          closed_at: string | null
+          created_at: string
+          detail: string | null
+          id: string
+          is_demo: boolean
+          kind: string
+          last_attempt_at: string | null
+          link_path: string
+          property_id: string
+          request_id: string | null
+          request_input: Json | null
+          route_reason: string | null
+          source: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          assigned_to?: string | null
+          attempts?: number
+          audience: string
+          close_reason?: string | null
+          closed_at?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: string
+          is_demo?: boolean
+          kind: string
+          last_attempt_at?: string | null
+          link_path: string
+          property_id: string
+          request_id?: string | null
+          request_input?: Json | null
+          route_reason?: string | null
+          source: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          assigned_to?: string | null
+          attempts?: number
+          audience?: string
+          close_reason?: string | null
+          closed_at?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: string
+          is_demo?: boolean
+          kind?: string
+          last_attempt_at?: string | null
+          link_path?: string
+          property_id?: string
+          request_id?: string | null
+          request_input?: Json | null
+          route_reason?: string | null
+          source?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "active_owner_setup_items_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "guest_recovery_ledger"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "active_owner_setup_items_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       after_handoff_plan_events: {
         Row: {
@@ -20711,6 +20830,16 @@ export type Database = {
           _started_on: string
         }
         Returns: string
+      }
+      active_owner_auto_enrollment_step: {
+        Args: {
+          _account_id?: string
+          _actor_id: string
+          _input: Json
+          _request_id: string
+          _step: string
+        }
+        Returns: Json
       }
       active_owner_enrollment_step: {
         Args: {

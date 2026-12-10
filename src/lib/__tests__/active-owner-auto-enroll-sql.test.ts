@@ -34,7 +34,10 @@ beforeAll(async()=>{
  GRANT USAGE ON SCHEMA public,auth TO authenticated,service_role;
  `);
  for(const name of ['is_onboarding_director','create_owner_program','owner_lifecycle_program','change_owner_program','activate_owner_program','staff_link_owner_account','owner_release_summary','enroll_active_owner','active_owner_enrollment_step'])await db.exec(read('live-capture/'+name+'.sql'));
+ // Mirror live public-schema defaults rather than assuming new tables start private.
+ await db.exec(`ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon,authenticated;`);
  await db.exec(read('apply.sql'));
+ await db.exec(read('access-hardening.sql'));
 });
 afterAll(async()=>{await db.close()});
 async function claims(actor:string|null=PM,role='service_role'){
@@ -98,6 +101,20 @@ it('owner/vendor/disabled actors and a home not selected for setup are refused',
  await db.query(`UPDATE onboarding_projects SET owner_type='Standard DFY',modules='{}' WHERE property_id=$1`,[input.propertyId]);
  await db.query(`UPDATE properties SET created_by=$1 WHERE id=$2`,[OTHER,input.propertyId]);
  await expect(step(input,'prepare')).rejects.toThrow('not been selected');
+});
+it('inherited public table grants cannot permit browser enrollment writes or truncation',async()=>{
+ for(const role of ['anon','authenticated']) {
+  for(const permission of ['SELECT','INSERT','UPDATE','DELETE','TRUNCATE']) {
+   const row=(await db.query<{allowed:boolean}>(`SELECT has_table_privilege($1,'public.active_owner_enrollment_contexts',$2) allowed`,[role,permission])).rows[0];
+   expect(row?.allowed).toBe(false);
+  }
+  for(const permission of ['INSERT','UPDATE','DELETE','TRUNCATE']) {
+   const row=(await db.query<{allowed:boolean}>(`SELECT has_table_privilege($1,'public.active_owner_setup_items',$2) allowed`,[role,permission])).rows[0];
+   expect(row?.allowed).toBe(false);
+  }
+ }
+ expect((await db.query<{allowed:boolean}>(`SELECT has_table_privilege('authenticated','public.active_owner_setup_items','SELECT') allowed`)).rows[0]?.allowed).toBe(true);
+ expect((await db.query<{allowed:boolean}>(`SELECT has_table_privilege('service_role','public.active_owner_enrollment_contexts','INSERT') allowed`)).rows[0]?.allowed).toBe(true);
 });
 it('service-only grants block browser calls and undo restores canonical bodies while keeping successful records',async()=>{
  await claims();const before=(await db.query('SELECT 1 FROM owner_programs')).rows.length;
