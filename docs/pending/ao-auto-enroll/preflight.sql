@@ -1,24 +1,10 @@
--- ao-auto-enroll preflight (read only). Every row must say ok = true before apply.
-SELECT 'enrollment step is the reviewed version' AS check_name,
-  md5(pg_get_functiondef('public.active_owner_enrollment_step'::regproc)) = '8842731f0f948c76cc877236b24d7a32' AS ok
-UNION ALL SELECT 'Director check is the reviewed version',
-  md5(pg_get_functiondef('public.is_onboarding_director'::regproc)) = '0949edaf9adffa4dd89fb0280f3d517d'
-UNION ALL SELECT 'wrapper not there yet',
-  NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'active_owner_auto_enrollment_step')
-UNION ALL SELECT 'setup items table not there yet',
-  to_regclass('public.active_owner_setup_items') IS NULL
-UNION ALL SELECT 'no app setting already uses the flag name',
-  NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-    WHERE n.nspname IN ('public','private') AND p.prokind = 'f' AND pg_get_functiondef(p.oid) LIKE '%ao_auto_enroll_actor%')
-UNION ALL SELECT 'the 8 live Active Owner homes are all enrolled with a login',
-  (SELECT count(*) FROM public.owner_program_properties opp JOIN public.owner_programs p ON p.id = opp.program_id
-    JOIN public.properties h ON h.id = opp.property_id
-   WHERE opp.inclusion_status = 'included' AND NOT h.is_demo AND p.archived_at IS NULL AND p.status = 'active'
-     AND p.owner_user_id IS NOT NULL) = 8
-UNION ALL SELECT 'no live home is labelled Active Owner without a live program (first 5 minute check enrolls 0)',
-  NOT EXISTS (SELECT 1 FROM public.onboarding_projects op JOIN public.properties h ON h.id = op.property_id
-   WHERE op.status <> 'cancelled' AND NOT h.is_demo AND h.archived_at IS NULL
-     AND (op.owner_type = 'Active Owner' OR 'active_owner' = ANY(op.modules))
-     AND NOT EXISTS (SELECT 1 FROM public.owner_program_properties opp JOIN public.owner_programs p ON p.id = opp.program_id
-       WHERE opp.property_id = h.id AND opp.inclusion_status = 'included' AND p.archived_at IS NULL
-         AND p.status NOT IN ('draft','closed','completed','complete')));
+SELECT 'active_owner_enrollment_step definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.active_owner_enrollment_step(uuid,text,jsonb,uuid)'::regprocedure))='8842731f0f948c76cc877236b24d7a32' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.active_owner_enrollment_step(uuid,text,jsonb,uuid)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'create_owner_program definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.create_owner_program(uuid)'::regprocedure))='a0850a90bb9df977cc447357213da30b' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.create_owner_program(uuid)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'owner_lifecycle_program definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('private.owner_lifecycle_program(uuid,uuid,boolean)'::regprocedure))='012d4fc97ae784f7c7488c28b4aaee18' AND (SELECT proacl::text FROM pg_proc WHERE oid='private.owner_lifecycle_program(uuid,uuid,boolean)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres}' AS ok
+UNION ALL SELECT 'change_owner_program definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.change_owner_program(uuid,uuid,text,uuid,date,jsonb,text,text,text)'::regprocedure))='d7004154f1ebd910986c171cd4dde3a7' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.change_owner_program(uuid,uuid,text,uuid,date,jsonb,text,text,text)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'activate_owner_program definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.activate_owner_program(uuid,uuid,date)'::regprocedure))='cadc5bb46beeb1ba2090eda941a28c14' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.activate_owner_program(uuid,uuid,date)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'staff_link_owner_account definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.staff_link_owner_account(uuid,uuid)'::regprocedure))='7bf03cf5b669e7972122f8e1ee89408f' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.staff_link_owner_account(uuid,uuid)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'owner_release_summary definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.owner_release_summary(uuid,integer,uuid[])'::regprocedure))='c569b0312a7bb018ebf0936cd77f26db' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.owner_release_summary(uuid,integer,uuid[])'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'enroll_active_owner definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.enroll_active_owner(uuid,uuid)'::regprocedure))='bd8807b28b1b98e623cc7edb76908d48' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.enroll_active_owner(uuid,uuid)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'is_onboarding_director definition and ACL unchanged' AS check_name, md5(pg_get_functiondef('public.is_onboarding_director(uuid)'::regprocedure))='4791f3fbefd1e2342938da324524f754' AND (SELECT proacl::text FROM pg_proc WHERE oid='public.is_onboarding_director(uuid)'::regprocedure) IS NOT DISTINCT FROM '{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}' AS ok
+UNION ALL SELECT 'new objects absent',to_regclass('public.active_owner_enrollment_contexts') IS NULL AND to_regclass('public.active_owner_setup_items') IS NULL AND to_regprocedure('public.active_owner_auto_enrollment_step(uuid,uuid,text,jsonb,uuid)') IS NULL AND to_regprocedure('private.auto_enrollment_scope(uuid,uuid,text[])') IS NULL;

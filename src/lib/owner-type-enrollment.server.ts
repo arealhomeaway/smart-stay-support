@@ -37,6 +37,7 @@ export async function enrollForOwnerType(
   try {
     const db = deps.db ?? (await import("@/integrations/supabase/client.server")).supabaseAdmin;
     const project = await db.from("onboarding_projects").select("property_id").eq("id", input.projectId).maybeSingle();
+    if (project.error) return { kind: 'needs_attention', detail: "This home's project could not be read." };
     const propertyId = (project.data as { property_id: string } | null)?.property_id;
     if (!propertyId) return { kind: "needs_attention", detail: "This home's project could not be read." };
     const { autoEnrollHome } = await import("./active-owner-auto-enroll.server");

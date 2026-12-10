@@ -207,7 +207,7 @@ describe("missing details never block", () => {
     openItems(t)[0].last_attempt_at = "2026-11-23T13:00:00Z";
     await runActiveOwnerSafetyNet(db, deps);
     expect(calls.enroll).toHaveLength(2);
-    expect(calls.enroll[1].requestId).toBe(calls.enroll[0].requestId); // same details resume the same run
+    expect(calls.enroll[1].requestId).not.toBe(calls.enroll[0].requestId); // the Director cannot impersonate the earlier Project Manager's request
     expect(openItems(t)).toHaveLength(1);
   });
 });

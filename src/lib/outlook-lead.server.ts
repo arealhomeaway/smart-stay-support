@@ -10,8 +10,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { deriveLeadFromEmail, type OutlookSource } from "./outlook-email";
-import { isMissingColumn } from "./direct-bookings";
 import { findPortalLink } from "./portal-requests";
+import { z } from "zod";
 
 type Db = SupabaseClient<Database>;
 type LeadSource = Database["public"]["Enums"]["lead_source"];
@@ -30,7 +30,7 @@ const KNOWN_SOURCES: LeadSource[] = [
   "other",
 ];
 
-export type LeadIntakeResult = { leadId: string; contactName: string; source: LeadSource };
+export type LeadIntakeResult = { leadId: string; contactName: string; source: LeadSource; created: boolean };
 
 export async function createLeadFromEmail(
   db: Db,
@@ -105,34 +105,19 @@ export async function createLeadFromEmail(
   // The partner's request link, from the link addresses in the HTML (a button
   // such as View Details) as well as the text. Only a listed partner host is kept.
   const portalLink = findPortalLink({ content: input.raw?.content, contentType: input.raw?.contentType, text: input.body });
-  // Every tagged partner email is now a Direct Booking request. Until the
-  // staged Direct Bookings columns are applied, the old lead row is written
-  // exactly as before so intake never stops.
+  // Creation, reply history and durable message receipt share one transaction.
+  // Never fall back to a direct insert: concurrent messages in one Outlook
+  // conversation must take the same database lock before choosing a record.
   const request = { ...row, kind: input.kind === null ? null : "direct_booking", subject: input.source.subject };
-  let result = await db
-    .from("leads")
-    .insert((portalLink ? { ...request, portal_link: portalLink } : request) as never)
-    .select("id, contact_name, source")
-    .single();
-  if (portalLink && result.error && isMissingColumn(result.error)) {
-    result = await db.from("leads").insert(request as never).select("id, contact_name, source").single();
-  }
-  if (result.error && isMissingColumn(result.error)) {
-    result = await db.from("leads").insert(row as never).select("id, contact_name, source").single();
-  }
+  const result = await db.rpc("ingest_outlook_lead" as never, {
+    _input: {
+      row: portalLink ? { ...request, portal_link: portalLink } : request,
+      note: [`Created from an Outlook email: ${input.source.subject}`, input.body.slice(0, 3000)]
+        .filter(Boolean).join("\n\n"),
+    },
+  } as never);
   const { data, error } = result;
   if (error || !data) throw new Error(error?.message ?? "The request could not be saved.");
-
-  await db.from("lead_activity").insert({
-    lead_id: data.id,
-    channel: "email",
-    outcome: "Created from Outlook",
-    note: [`Created from an Outlook email: ${input.source.subject}`, input.body.slice(0, 3000)]
-      .filter(Boolean)
-      .join("\n\n"),
-    to_stage: "new",
-    occurred_at: input.source.receivedAt ?? new Date().toISOString(),
-  });
-
-  return { leadId: data.id, contactName: data.contact_name ?? derived.contact_name, source: data.source as LeadSource };
+  const saved = z.object({ leadId: z.string().min(1), contactName: z.string(), source: z.enum(KNOWN_SOURCES as [LeadSource, ...LeadSource[]]), created: z.boolean() }).parse(data);
+  return saved;
 }

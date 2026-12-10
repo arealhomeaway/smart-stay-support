@@ -11,6 +11,10 @@ const source:OutlookSource={mailbox:'test@example.com',messageId:'new-message',i
 async function intake(categories:string[]){
  const rows:Record<string,unknown>[]=[];
  const fake={rpc:async(name:string,args:Record<string,unknown>)=>{
+  if(name==='ingest_outlook_lead'){
+   const input=args['_input'] as {row:Record<string,unknown>};rows.push(input.row);
+   return {data:{leadId:'saved-lead',contactName:'Practice contact',source:'insurance',created:true},error:null};
+  }
   expect(name).toBe('coordinator_for');expect(args['_team']).toBe('guest_experience');
   return {data:[{user_id:'scheduled-coordinator'}],error:null};
  },from:(table:string)=>({insert:(row:Record<string,unknown>)=>{

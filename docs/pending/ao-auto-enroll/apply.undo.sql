@@ -1,21 +1,4 @@
--- ao-auto-enroll undo. Restores both functions exactly as they were (md5 checked in preflight),
--- removes the wrapper and keeps the setup items as a copy in one audit line before removing the table.
-INSERT INTO public.audit_log(actor_id, actor_label, action, entity_type, entity_label, reason, before_value)
-SELECT '98bd6696-4018-4965-b645-0471c5ae3925', 'Admin', 'ao_auto_enroll.undo', 'function', 'automatic Active Owner enrollment',
-  'Undo of ao-auto-enroll. Setup items copied here before the table is removed.',
-  jsonb_build_object('setup_items', coalesce((SELECT jsonb_agg(to_jsonb(i)) FROM public.active_owner_setup_items i), '[]'::jsonb));
-DROP TABLE public.active_owner_setup_items;
-DROP FUNCTION public.active_owner_auto_enrollment_step(uuid,uuid,text,jsonb,uuid);
-CREATE OR REPLACE FUNCTION public.is_onboarding_director(_user_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-  SELECT EXISTS (SELECT 1 FROM public.functional_roles
-    WHERE code IN ('onboarding_director','director_onboarding') AND current_seat_holder = _user_id)
-$function$;
-
+-- Approval-only undo: restores exact captured canonical bodies and retains all setup/history rows.
 CREATE OR REPLACE FUNCTION public.active_owner_enrollment_step(_request_id uuid, _step text, _input jsonb, _account_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -139,3 +122,347 @@ BEGIN
  UPDATE active_owner_enrollment_runs SET checkpoints=checkpoints||jsonb_build_object(_step,receipt),updated_at=now() WHERE id=run.id;
  RETURN receipt;
 END $function$;
+
+CREATE OR REPLACE FUNCTION public.create_owner_program(_property_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE actor uuid:=private.owner_lifecycle_staff(true); home public.properties; owner public.property_owners;
+ program public.owner_programs; included_program uuid; result jsonb;
+BEGIN
+ IF NOT private.is_active_owner_authority(actor) THEN RAISE EXCEPTION 'Only the Onboarding Director or a Platform Owner can enroll a home in Active Owner.'; END IF;
+ IF coalesce(private.is_synthetic_account(),false) AND NOT EXISTS(SELECT 1 FROM public.properties WHERE id=_property_id AND is_demo IS TRUE) THEN RAISE EXCEPTION 'Test accounts can only enroll demo homes.'; END IF;
+ SELECT * INTO home FROM public.properties WHERE id=_property_id;
+ IF NOT FOUND OR home.owner_record_id IS NULL OR home.archived_at IS NOT NULL THEN RAISE EXCEPTION 'Link this current Property to its canonical Owner before enrolling it.'; END IF;
+ SELECT * INTO owner FROM public.property_owners WHERE id=home.owner_record_id FOR UPDATE NOWAIT;
+ IF NOT FOUND OR NOT owner.active THEN RAISE EXCEPTION 'Enrollment requires an active canonical Owner.'; END IF;
+ SELECT * INTO program FROM public.owner_programs p WHERE p.owner_record_id=owner.id AND p.is_demo=home.is_demo AND p.archived_at IS NULL AND p.status NOT IN('closed','completed','complete') FOR UPDATE NOWAIT;
+ SELECT h.* INTO home FROM public.properties h WHERE h.id=_property_id AND h.owner_record_id=owner.id AND h.is_demo=home.is_demo AND h.archived_at IS NULL FOR SHARE NOWAIT;
+ IF NOT FOUND THEN RAISE EXCEPTION 'The Property Owner or demo mode changed. Review enrollment again.'; END IF;
+ IF home.is_demo AND NOT (coalesce(public.has_role(actor,'admin'),false) OR coalesce(public.is_onboarding_director(actor),false)) THEN RAISE EXCEPTION 'Only an administrator or the Onboarding Director can create a demo owner program.'; END IF;
+ SELECT e.program_id INTO included_program FROM public.owner_program_properties e WHERE e.property_id=home.id AND e.inclusion_status='included';
+ IF included_program IS NOT NULL THEN
+  IF NOT EXISTS(SELECT 1 FROM public.owner_programs p WHERE p.id=included_program AND p.owner_record_id=owner.id AND p.is_demo=home.is_demo) THEN RAISE EXCEPTION 'This Property has conflicting enrollment. Preserve its history and reconcile the canonical Owner.'; END IF;
+  RETURN jsonb_build_object('programId',included_program,'alreadyExists',true);
+ END IF;
+ IF program.id IS NOT NULL THEN
+  result:=public.change_owner_program(program.id,program.report_version,'add_property',home.id,home.actual_closing_on);
+  RETURN jsonb_build_object('programId',program.id,'alreadyExists',true);
+ END IF;
+ INSERT INTO public.owner_programs(property_id,owner_record_id,owner_name,owner_email,status,started_on,ends_on,target_hours,operating_target_hours,
+  onboarding_target_hours,ongoing_target_hours,created_by,is_demo)
+ VALUES(home.id,owner.id,owner.name,owner.email,'draft',NULL,NULL,100,105,60,40,actor,home.is_demo) RETURNING * INTO program;
+ INSERT INTO public.owner_program_properties(program_id,property_id,added_by,is_demo) VALUES(program.id,home.id,actor,home.is_demo);
+ INSERT INTO public.owner_program_events(program_id,property_id,kind,summary,actor_id,detail)
+ VALUES(program.id,home.id,'program_created','Program created as a draft.',actor,jsonb_build_object('ownerId',owner.id));
+ RETURN jsonb_build_object('programId',program.id,'alreadyExists',false);
+EXCEPTION WHEN lock_not_available THEN RAISE EXCEPTION 'The canonical Owner or program is being updated. Refresh and try enrollment again.';
+END $function$;
+
+CREATE OR REPLACE FUNCTION private.owner_lifecycle_program(_program_id uuid, _expected_version uuid, _supervisor boolean DEFAULT true)
+ RETURNS owner_programs
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE program public.owner_programs; actor uuid:=private.owner_lifecycle_staff(_supervisor); BEGIN
+ SELECT * INTO program FROM public.owner_programs WHERE id=_program_id FOR UPDATE NOWAIT;
+ IF NOT FOUND OR _expected_version IS NULL OR program.report_version IS DISTINCT FROM _expected_version THEN
+  RAISE EXCEPTION 'The program changed. Review the current details before saving; your draft can be kept.';
+ END IF;
+ IF program.archived_at IS NOT NULL OR program.status IN('closed','completed','complete') THEN RAISE EXCEPTION 'This program is no longer open for changes.'; END IF;
+ IF program.is_demo AND NOT (coalesce(public.has_role(actor,'admin'),false) OR coalesce(public.is_onboarding_director(actor),false)) THEN RAISE EXCEPTION 'Only an administrator or the Onboarding Director can change a demo owner program.'; END IF;
+ PERFORM 1 FROM public.property_owners WHERE id=program.owner_record_id AND active FOR SHARE NOWAIT;
+ IF NOT FOUND THEN RAISE EXCEPTION 'This program requires an active canonical Owner.'; END IF;
+ RETURN program;
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.change_owner_program(_program_id uuid, _expected_version uuid, _action text, _property_id uuid DEFAULT NULL::uuid, _closing_date date DEFAULT NULL::date, _settings jsonb DEFAULT NULL::jsonb, _status text DEFAULT NULL::text, _reason text DEFAULT NULL::text, _phase text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE program public.owner_programs; home public.properties; owner public.property_owners; enrollment public.owner_program_properties; lead_ids uuid[];
+ template public.owner_task_templates; property_ids uuid[]; target_id uuid; review_id uuid; added integer:=0; kind text; summary text;
+ previous_value text; new_value text; detail jsonb:='{}'::jsonb; actor uuid:=auth.uid(); allowed boolean;
+BEGIN
+ IF _action='add_property' AND NOT private.is_active_owner_authority(auth.uid()) THEN RAISE EXCEPTION 'Only the Onboarding Director or a Platform Owner can enroll a home in Active Owner.'; END IF;
+ IF _action='add_property' AND coalesce(private.is_synthetic_account(),false) AND NOT EXISTS(SELECT 1 FROM public.properties WHERE id=_property_id AND is_demo IS TRUE) THEN RAISE EXCEPTION 'Test accounts can only add demo homes.'; END IF;
+ program:=private.owner_lifecycle_program(_program_id,_expected_version,true);
+ IF _action IN('add_property','remove_property','confirm_closing') THEN
+  SELECT * INTO home FROM public.properties WHERE id=_property_id FOR SHARE NOWAIT;
+  IF NOT FOUND THEN RAISE EXCEPTION 'The Property is not available.'; END IF;
+  SELECT * INTO enrollment FROM public.owner_program_properties WHERE program_id=program.id AND property_id=home.id FOR UPDATE NOWAIT;
+  IF _action='add_property' THEN
+   IF home.archived_at IS NOT NULL OR home.owner_record_id IS DISTINCT FROM program.owner_record_id OR home.is_demo IS DISTINCT FROM program.is_demo THEN
+    RAISE EXCEPTION 'This Property and program must have the same current canonical Owner and demo mode.';
+   END IF;
+   IF EXISTS(SELECT 1 FROM public.owner_program_properties e WHERE e.property_id=home.id AND e.inclusion_status='included') THEN
+    RAISE EXCEPTION 'That Property is already part of a participation program.';
+   END IF;
+   IF enrollment.program_id IS NOT NULL THEN RAISE EXCEPTION 'This Property already has retained enrollment history. Review that record before changing enrollment.'; END IF;
+   IF _closing_date IS NOT NULL AND (NOT isfinite(_closing_date) OR _closing_date>current_date) THEN RAISE EXCEPTION 'Choose a confirmed closing date no later than today.'; END IF;
+   IF program.started_on IS NOT NULL AND NOT private.is_active_owner_authority(actor) THEN
+    RAISE EXCEPTION 'Adding a Property after activation requires an administrator and its confirmed closing date.';
+   END IF;
+   INSERT INTO public.owner_program_properties(program_id,property_id,closing_date,closing_confirmed,added_by,added_on,is_demo)
+    VALUES(program.id,home.id,_closing_date,_closing_date IS NOT NULL,actor,current_date,program.is_demo);
+   kind:='property_added'; summary:=CASE WHEN program.started_on IS NULL THEN 'Property added to the program.' ELSE 'Property added after activation. The 90-day timeline and combined target are unchanged.' END;
+   detail:=jsonb_build_object('closingDate',_closing_date);
+  ELSIF _action='remove_property' THEN
+   IF enrollment.program_id IS NULL OR enrollment.inclusion_status<>'included' OR enrollment.archived_at IS NOT NULL THEN RAISE EXCEPTION 'This Property is not currently included in the program.'; END IF;
+   IF length(trim(coalesce(_reason,''))) NOT BETWEEN 3 AND 500 THEN RAISE EXCEPTION 'Explain why this Property is being removed.'; END IF;
+   IF (SELECT count(*) FROM public.owner_program_properties e WHERE e.program_id=program.id AND e.inclusion_status='included' AND e.archived_at IS NULL)<=1 THEN
+    RAISE EXCEPTION 'Keep at least one included Property in this program.';
+   END IF;
+   UPDATE public.owner_program_properties SET inclusion_status='removed' WHERE program_id=program.id AND property_id=home.id;
+   kind:='property_removed'; summary:='Property removed from the program. Its history is preserved.'; previous_value:='included'; new_value:='removed';
+  ELSE
+   IF enrollment.program_id IS NULL OR enrollment.inclusion_status<>'included' OR enrollment.archived_at IS NOT NULL
+    OR home.archived_at IS NOT NULL OR home.owner_record_id IS DISTINCT FROM program.owner_record_id OR home.is_demo IS DISTINCT FROM program.is_demo THEN
+    RAISE EXCEPTION 'Confirm closing only for a current canonical Property included in this program.';
+   END IF;
+   IF _closing_date IS NULL OR NOT isfinite(_closing_date) OR _closing_date>current_date OR (program.started_on IS NOT NULL AND _closing_date>program.started_on) THEN
+    RAISE EXCEPTION 'Choose a confirmed closing date no later than today or the existing program start.';
+   END IF;
+   previous_value:=enrollment.closing_date::text; new_value:=_closing_date::text;
+   UPDATE public.owner_program_properties SET closing_date=_closing_date,closing_confirmed=true WHERE program_id=program.id AND property_id=home.id;
+   kind:='closing_confirmed'; summary:='Property closing confirmed.';
+  END IF;
+ ELSIF _action='settings' THEN
+  IF _settings IS NULL OR jsonb_typeof(_settings)<>'object' OR NOT(_settings ? 'dfyConfirmed') OR jsonb_typeof(_settings->'dfyConfirmed')<>'boolean'
+   OR EXISTS(SELECT 1 FROM jsonb_object_keys(_settings) key WHERE key NOT IN('onboardingLead','operationsLead','dfyConfirmed','internalNotes'))
+   OR length(coalesce(_settings->>'onboardingLead',''))>120 OR length(coalesce(_settings->>'operationsLead',''))>120 OR length(coalesce(_settings->>'internalNotes',''))>4000 THEN
+   RAISE EXCEPTION 'Provide valid program leads, DFY confirmation and internal notes. Owner identity comes from the canonical Owner record.';
+  END IF;
+  IF EXISTS(SELECT 1 FROM jsonb_each(_settings) value WHERE key IN('onboardingLead','operationsLead') AND value<>'null'::jsonb
+   AND (jsonb_typeof(value)<>'string' OR (value#>>'{}') !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')) THEN RAISE EXCEPTION 'Choose leads from the current staff account list.'; END IF;
+  lead_ids:=ARRAY[nullif(_settings->>'onboardingLead','')::uuid,nullif(_settings->>'operationsLead','')::uuid];
+  PERFORM a.id FROM auth.users a WHERE a.id=ANY(lead_ids) ORDER BY a.id FOR SHARE NOWAIT;
+  PERFORM 1 FROM public.user_roles WHERE user_id=ANY(lead_ids) FOR SHARE NOWAIT;
+  IF EXISTS(SELECT 1 FROM unnest(lead_ids) chosen WHERE chosen IS NOT NULL AND NOT EXISTS(SELECT 1 FROM auth.users a WHERE a.id=chosen AND a.deleted_at IS NULL
+   AND (a.banned_until IS NULL OR a.banned_until<=now()) AND public.is_internal_staff(a.id))) THEN RAISE EXCEPTION 'Program leads must be current enabled staff accounts.'; END IF;
+  SELECT * INTO owner FROM public.property_owners WHERE id=program.owner_record_id;
+  UPDATE public.owner_programs SET owner_name=owner.name,owner_email=owner.email,
+   onboarding_lead=nullif(trim(_settings->>'onboardingLead'),'')::uuid,operations_lead=nullif(trim(_settings->>'operationsLead'),'')::uuid,
+   dfy_confirmed=(_settings->>'dfyConfirmed')::boolean,
+   dfy_confirmed_at=CASE WHEN (_settings->>'dfyConfirmed')::boolean THEN coalesce(dfy_confirmed_at,now()) ELSE NULL END,
+   internal_notes=nullif(trim(_settings->>'internalNotes'),'') WHERE id=program.id;
+  kind:='program_updated'; summary:='Program details updated.';
+  detail:=jsonb_build_object('dfyConfirmed',(_settings->>'dfyConfirmed')::boolean,'priorDfyConfirmed',program.dfy_confirmed);
+ ELSIF _action='status' THEN
+  allowed:=((program.status IN('draft','pending','waiting_for_closing','ready_for_onboarding') AND program.started_on IS NULL
+    AND _status IN('draft','pending','waiting_for_closing','ready_for_onboarding'))
+   OR (program.status IN('active','target_reached') AND _status='paused')
+   OR (program.status='paused' AND program.started_on IS NOT NULL AND _status='active'));
+  IF NOT coalesce(allowed,false) THEN RAISE EXCEPTION 'Use the activation or completion checklist for this lifecycle change.'; END IF;
+  UPDATE public.owner_programs SET status=_status WHERE id=program.id;
+  kind:='status_changed'; summary:='Program status changed.'; previous_value:=program.status; new_value:=_status;
+ ELSIF _action='seed_roadmap' THEN
+  IF _phase IS NULL OR _phase NOT IN('onboarding','ongoing','all') THEN RAISE EXCEPTION 'Choose a roadmap phase.'; END IF;
+  PERFORM 1 FROM public.owner_program_properties e WHERE e.program_id=program.id ORDER BY e.property_id FOR SHARE NOWAIT;
+  PERFORM h.id FROM public.properties h JOIN public.owner_program_properties e ON e.property_id=h.id AND e.program_id=program.id
+   WHERE e.inclusion_status='included' ORDER BY h.id FOR SHARE OF h NOWAIT;
+  IF EXISTS(SELECT 1 FROM public.owner_program_properties e LEFT JOIN public.properties h ON h.id=e.property_id WHERE e.program_id=program.id AND e.inclusion_status='included'
+   AND (e.archived_at IS NOT NULL OR e.is_demo IS DISTINCT FROM program.is_demo OR h.id IS NULL OR h.archived_at IS NOT NULL OR h.owner_record_id IS DISTINCT FROM program.owner_record_id OR h.is_demo IS DISTINCT FROM program.is_demo)) THEN
+   RAISE EXCEPTION 'Every included Property must match the current canonical Owner and demo mode before releasing activities.';
+  END IF;
+  SELECT array_agg(e.property_id ORDER BY e.property_id) INTO property_ids FROM public.owner_program_properties e WHERE e.program_id=program.id AND e.inclusion_status='included';
+  FOR template IN SELECT * FROM public.owner_task_templates t WHERE t.active AND (_phase='all' OR t.phase=_phase) ORDER BY t.sort_order,t.id FOR SHARE NOWAIT LOOP
+   FOREACH target_id IN ARRAY CASE WHEN template.phase='onboarding' AND cardinality(property_ids)>0 THEN property_ids ELSE ARRAY[NULL::uuid] END LOOP
+    IF EXISTS(SELECT 1 FROM public.owner_reviews r WHERE r.program_id=program.id AND r.template_id=template.id AND r.property_id IS NOT DISTINCT FROM target_id) THEN CONTINUE; END IF;
+    INSERT INTO public.owner_reviews(program_id,template_id,property_id,task_type,phase,stage,title,business_question,recommendation,impact,decision_path,
+     owner_action_type,respond_by,status,sort_order,created_by,is_demo)
+    VALUES(program.id,template.id,target_id,CASE WHEN target_id IS NULL THEN 'program_wide' ELSE 'property_specific' END,template.phase,template.stage,template.title,
+     template.summary,template.summary,template.owner_action,template.decision_path,template.owner_action_type,
+     coalesce(program.started_on,current_date)+template.respond_within_days,'prepared',template.sort_order,actor,program.is_demo) RETURNING id INTO review_id;
+    IF target_id IS NOT NULL THEN INSERT INTO public.owner_review_properties(review_id,property_id) VALUES(review_id,target_id); END IF;
+    added:=added+1;
+   END LOOP;
+  END LOOP;
+  IF added=0 THEN RETURN jsonb_build_object('programId',program.id,'added',0,'reportVersion',program.report_version); END IF;
+  kind:='roadmap_seeded'; summary:=added||' owner activities released.'; detail:=jsonb_build_object('phase',_phase,'added',added);
+ ELSE RAISE EXCEPTION 'Unknown program action.';
+ END IF;
+ INSERT INTO public.owner_program_events(program_id,property_id,kind,summary,actor_id,previous_value,new_value,reason,detail)
+ VALUES(program.id,CASE WHEN _action IN('add_property','remove_property','confirm_closing') THEN _property_id END,kind,summary,actor,previous_value,new_value,
+  CASE WHEN _action='remove_property' THEN trim(_reason) END,detail||jsonb_build_object('reviewedVersion',_expected_version));
+ RETURN jsonb_build_object('programId',program.id,'added',added,'reportVersion',(SELECT report_version FROM public.owner_programs WHERE id=program.id));
+EXCEPTION WHEN lock_not_available THEN RAISE EXCEPTION 'This program or Property is being updated. Refresh and review the current details before saving.';
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.activate_owner_program(_program_id uuid, _expected_version uuid, _started_on date)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE program public.owner_programs; enrollment public.owner_program_properties; home public.properties;
+ confirmed_count integer:=0; first_close date; last_close date; closing_snapshot jsonb:='[]'::jsonb;
+BEGIN
+ IF auth.uid() IS NULL OR NOT (coalesce(public.has_role(auth.uid(),'admin'),false) OR coalesce(public.has_role(auth.uid(),'manager'),false) OR coalesce(public.is_onboarding_director(auth.uid()),false)) THEN
+  RAISE EXCEPTION 'Only a supervisor or the Onboarding Director can enable owner participation.';
+ END IF;
+ SELECT * INTO program FROM public.owner_programs WHERE id=_program_id FOR UPDATE NOWAIT;
+ IF NOT FOUND OR _expected_version IS NULL OR program.report_version IS DISTINCT FROM _expected_version THEN
+  RAISE EXCEPTION 'The program or its properties changed. Review current details first.';
+ END IF;
+ IF program.is_demo AND NOT (coalesce(public.has_role(auth.uid(),'admin'),false) OR coalesce(public.is_onboarding_director(auth.uid()),false)) THEN
+  RAISE EXCEPTION 'Only an administrator or the Onboarding Director can enable a demo owner program.';
+ END IF;
+ IF program.archived_at IS NOT NULL OR program.status NOT IN ('draft','pending','waiting_for_closing','ready_for_onboarding')
+  OR program.started_on IS NOT NULL OR program.ends_on IS NOT NULL OR program.activated_at IS NOT NULL OR program.activated_by IS NOT NULL OR program.completed_at IS NOT NULL THEN
+  RAISE EXCEPTION 'Participation is already enabled for this program.';
+ END IF;
+ PERFORM 1 FROM public.property_owners WHERE id=program.owner_record_id AND active FOR SHARE NOWAIT;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Participation requires an active canonical Owner.'; END IF;
+ FOR enrollment IN SELECT * FROM public.owner_program_properties WHERE program_id=program.id AND inclusion_status='included' AND archived_at IS NULL
+  ORDER BY property_id FOR SHARE NOWAIT LOOP
+  IF enrollment.is_demo IS DISTINCT FROM program.is_demo THEN
+   RAISE EXCEPTION 'Every included Property must match the program demo mode.';
+  END IF;
+  SELECT * INTO home FROM public.properties WHERE id=enrollment.property_id FOR SHARE NOWAIT;
+  IF NOT FOUND OR home.archived_at IS NOT NULL OR home.owner_record_id IS DISTINCT FROM program.owner_record_id OR home.is_demo IS DISTINCT FROM program.is_demo THEN
+   RAISE EXCEPTION 'Every included Property must reference this active canonical Owner and match the program demo mode.';
+  END IF;
+  IF enrollment.closing_date IS NOT NULL AND isfinite(enrollment.closing_date) THEN
+   confirmed_count:=confirmed_count+1;
+   first_close:=least(coalesce(first_close,enrollment.closing_date),enrollment.closing_date);
+   last_close:=greatest(coalesce(last_close,enrollment.closing_date),enrollment.closing_date);
+   closing_snapshot:=closing_snapshot||jsonb_build_array(jsonb_build_object('propertyId',home.id,'closingDate',enrollment.closing_date));
+  END IF;
+ END LOOP;
+ IF confirmed_count=0 THEN RAISE EXCEPTION 'Record the expected or actual closing date of an included home first.'; END IF;
+ UPDATE public.owner_programs SET started_on=first_close,ends_on=make_date(extract(year from last_close)::int,12,31),status='active',
+  activated_at=now(),activated_by=auth.uid() WHERE id=program.id;
+ INSERT INTO public.owner_program_events(program_id,kind,summary,actor_id,previous_value,new_value,detail)
+ VALUES(program.id,'program_activated','Participation enabled. Each home counts from its confirmed closing through December 31.',auth.uid(),program.status,first_close::text,
+  jsonb_build_object('ownerId',program.owner_record_id,'closings',closing_snapshot,'startedOn',first_close,
+   'endsOn',make_date(extract(year from last_close)::int,12,31),'reviewedVersion',_expected_version,'rule','per_property_closing_to_dec31'));
+ RETURN program.id;
+EXCEPTION WHEN lock_not_available THEN
+ RAISE EXCEPTION 'This program or Property is being updated. Refresh and try again.';
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.staff_link_owner_account(_program_id uuid, _user_id uuid)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE account auth.users; program public.owner_programs; included uuid[];
+BEGIN
+ IF coalesce(private.is_synthetic_account(),false) THEN RAISE EXCEPTION 'Test accounts cannot link homeowner accounts to real programs.'; END IF;
+ IF auth.uid() IS NULL OR NOT (coalesce(public.has_role(auth.uid(),'admin'),false) OR coalesce(public.has_role(auth.uid(),'manager'),false) OR coalesce(public.is_onboarding_director(auth.uid()),false)) THEN
+  RAISE EXCEPTION 'Only a supervisor or the Onboarding Director can link a homeowner account.';
+ END IF;
+ SELECT * INTO account FROM auth.users WHERE id=_user_id FOR UPDATE NOWAIT;
+ IF NOT FOUND OR account.deleted_at IS NOT NULL OR (account.banned_until IS NOT NULL AND account.banned_until>now()) THEN
+  RAISE EXCEPTION 'Choose an enabled homeowner account.';
+ END IF;
+ SELECT * INTO program FROM public.owner_programs WHERE id=_program_id FOR UPDATE NOWAIT;
+ IF NOT FOUND OR program.archived_at IS NOT NULL OR program.completed_at IS NOT NULL THEN
+  RAISE EXCEPTION 'This program is not available for account linking.';
+ END IF;
+ IF program.is_demo THEN RAISE EXCEPTION 'Link demo programs through the demo owner action.'; END IF;
+ IF program.owner_user_id IS NOT NULL THEN
+  IF program.owner_user_id=_user_id THEN RETURN program.id; END IF;
+  RAISE EXCEPTION 'This program is already linked to another owner account.';
+ END IF;
+ PERFORM 1 FROM public.property_owners WHERE id=program.owner_record_id AND active FOR SHARE NOWAIT;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Confirm the active canonical Owner first.'; END IF;
+ IF EXISTS(SELECT 1 FROM public.owner_programs WHERE owner_user_id=_user_id AND id<>program.id AND archived_at IS NULL) THEN
+  RAISE EXCEPTION 'This account is already linked to another program. Add the home to that program instead.';
+ END IF;
+ IF EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=_user_id AND role::text<>'owner') THEN
+  RAISE EXCEPTION 'This account has staff access. Homeowner accounts must be separate.';
+ END IF;
+ SELECT coalesce(array_agg(property_id ORDER BY property_id),'{}') INTO included FROM public.owner_program_properties
+  WHERE program_id=program.id AND inclusion_status='included' AND archived_at IS NULL;
+ UPDATE public.owner_programs SET owner_user_id=_user_id WHERE id=program.id;
+ INSERT INTO public.user_roles(user_id,role) VALUES(_user_id,'owner') ON CONFLICT(user_id,role) DO NOTHING;
+ INSERT INTO public.owner_program_events(program_id,kind,summary,actor_id,detail)
+ VALUES(program.id,'owner_linked','Staff linked the homeowner''s account to this program.',auth.uid(),
+  jsonb_build_object('source','staff_link','linkedUserId',_user_id,'ownerId',program.owner_record_id,'propertyIds',to_jsonb(included)));
+ RETURN program.id;
+EXCEPTION WHEN lock_not_available THEN RAISE EXCEPTION 'This account or program is being updated. Refresh and try again.';
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.owner_release_summary(_program_id uuid, _count integer, _property_ids uuid[])
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE prog record; names text[]; homes text; nid uuid;
+BEGIN
+ PERFORM set_config('resolve.owner_release_batch','off',true);
+ IF auth.uid() IS NULL OR NOT (public.has_role(auth.uid(),'admin') OR public.is_onboarding_director(auth.uid())) THEN
+  RAISE EXCEPTION 'Only an Admin or Onboarding Director can release Opportunities.';
+ END IF;
+ IF coalesce(_count,0)<=0 THEN RETURN NULL; END IF;
+ SELECT p.* INTO prog FROM owner_programs p JOIN property_owners o ON o.id=p.owner_record_id AND o.active
+ WHERE p.id=_program_id AND (p.status = 'pending' OR private.owner_program_live(p.status)) AND p.archived_at IS NULL AND NOT p.is_demo;
+ IF NOT FOUND OR prog.owner_user_id IS NULL THEN RETURN NULL; END IF;
+ SELECT array_agg(public.format_property_label(to_jsonb(h))->>'primary' ORDER BY h.name) INTO names
+ FROM properties h JOIN owner_program_properties e ON e.property_id=h.id AND e.program_id=prog.id AND e.inclusion_status='included'
+ WHERE NOT h.is_demo AND (_property_ids IS NULL OR h.id=ANY(_property_ids));
+ homes := CASE WHEN coalesce(array_length(names,1),0)=0 THEN 'your home'
+               WHEN array_length(names,1)=1 THEN names[1]
+               ELSE array_to_string(names[1:array_length(names,1)-1],', ')||' and '||names[array_length(names,1)] END;
+ INSERT INTO owner_notifications(program_id,owner_user_id,review_id,ticket_id,kind,priority,title,body,action_path,email_status,sms_status)
+ VALUES(prog.id,prog.owner_user_id,NULL,NULL,'review_batch_ready','p3','Your Active Owner activities are ready',
+   format('We added %s %s to your portal for %s. Open your portal to see what''s next. You can work them anytime.',
+           _count, CASE WHEN _count=1 THEN 'activity' ELSE 'activities' END, homes),
+   '/owner',CASE WHEN prog.notify_email THEN 'pending' ELSE 'skipped' END,'skipped')
+ RETURNING id INTO nid;
+ RETURN nid;
+END $function$;
+
+CREATE OR REPLACE FUNCTION public.enroll_active_owner(_property_id uuid, _owner_user_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE r jsonb; pid uuid; program public.owner_programs; account_email text; activated boolean := false;
+  welcome_id uuid;
+BEGIN
+  IF NOT private.is_active_owner_authority(auth.uid()) THEN
+    RAISE EXCEPTION 'Only the Onboarding Director or a Platform Owner can set up an Active Owner.';
+  END IF;
+  IF coalesce(private.is_synthetic_account(), false)
+     AND NOT EXISTS (SELECT 1 FROM public.properties WHERE id=_property_id AND is_demo IS TRUE) THEN
+    RAISE EXCEPTION 'Test accounts can only set up Active Owner on demo homes.';
+  END IF;
+  SELECT email INTO account_email FROM auth.users WHERE id=_owner_user_id AND deleted_at IS NULL;
+  IF account_email IS NULL THEN RAISE EXCEPTION 'Choose an enabled homeowner account.'; END IF;
+  r := public.create_owner_program(_property_id);
+  pid := (r->>'programId')::uuid;
+  SELECT * INTO program FROM public.owner_programs WHERE id=pid;
+  IF program.owner_user_id IS DISTINCT FROM _owner_user_id THEN
+    IF program.is_demo THEN
+      PERFORM public.link_demo_owner_account(pid, _owner_user_id, 'Active Owner setup');
+    ELSE
+      PERFORM public.staff_link_owner_account(pid, _owner_user_id);
+    END IF;
+    SELECT * INTO program FROM public.owner_programs WHERE id=pid;
+  END IF;
+  INSERT INTO public.owner_welcome_messages(program_id, owner_user_id, property_id, recipient, status, queued_by, is_demo)
+  VALUES (pid, _owner_user_id, _property_id, account_email, CASE WHEN program.is_demo THEN 'held_demo' ELSE 'queued' END, auth.uid(), program.is_demo)
+  ON CONFLICT (program_id, owner_user_id) DO NOTHING RETURNING id INTO welcome_id;
+  IF welcome_id IS NOT NULL THEN
+    INSERT INTO public.owner_program_events(program_id, property_id, kind, summary, actor_id, detail)
+    VALUES (pid, _property_id, 'welcome_queued', 'Welcome email queued after Active Owner setup.', auth.uid(),
+      jsonb_build_object('welcomeId', welcome_id, 'demo', program.is_demo));
+  END IF;
+  RETURN jsonb_build_object('programId', pid, 'alreadyEnrolled', coalesce((r->>'alreadyExists')::boolean,false),
+    'participationOpen', coalesce((public.owner_hours_eligibility(pid)->>'eligible')::boolean,false), 'activatedNow', activated, 'welcomeQueued', welcome_id IS NOT NULL);
+END $function$;
+
+REVOKE ALL ON FUNCTION public.active_owner_auto_enrollment_step(uuid,uuid,text,jsonb,uuid) FROM service_role;
+REVOKE ALL ON public.active_owner_setup_items FROM authenticated;
+INSERT INTO audit_log(actor_id,actor_label,action,entity_type,entity_label,reason) VALUES('98bd6696-4018-4965-b645-0471c5ae3925','Admin','ao_auto_enroll.undo','function','automatic Active Owner enrollment','Restored canonical definitions and disabled automatic adapter; all setup items, receipts and history retained. Restore matching app code before resuming automatic setup.');

@@ -97,12 +97,12 @@ export function realAutoEnrollDeps(db: Db): AutoEnrollDeps {
 }
 
 // ------------------------------------------------------------------ setup items
-type OpenItem = { id: string; kind: SetupItemKind; request_id: string | null; request_input: Row | null; attempts: number; last_attempt_at: string | null };
+type OpenItem = { id: string; kind: SetupItemKind; actor_id: string | null; request_id: string | null; request_input: Row | null; attempts: number; last_attempt_at: string | null };
 
 async function readOpenItems(db: Db, propertyId: string): Promise<OpenItem[] | null> {
   const r = await db
     .from("active_owner_setup_items" as never)
-    .select("id, kind, request_id, request_input, attempts, last_attempt_at")
+    .select("id, kind, actor_id, request_id, request_input, attempts, last_attempt_at")
     .eq("property_id", propertyId)
     .eq("status", "open");
   if (isMissing(r.error)) return null;
@@ -264,6 +264,7 @@ export async function autoEnrollHome(db: Db, input: AutoEnrollInput, deps: AutoE
     .limit(1)
     .maybeSingle();
   const project = (projectRead.data as Project | null) ?? null;
+  if (projectRead.error) return { kind: 'needs_attention', detail: "This home's project could not be read." };
   const items = await readOpenItems(db, propertyId);
   let actorId = input.actorId;
   const fail = async (detail: string, extra: { requestId?: string | null; requestInput?: Row | null; receipt?: EnrollmentReceipt; attempted?: boolean } = {}) => {
@@ -342,7 +343,7 @@ export async function autoEnrollHome(db: Db, input: AutoEnrollInput, deps: AutoE
       notes: (input.overrides?.notes ?? existing?.internal_notes ?? "").slice(0, 4000),
     };
     // A retry with the same details resumes the same run; changed details start a new one.
-    const prior = items?.find((i) => i.request_id && i.request_input && sameInput(i.request_input, base));
+    const prior = items?.find((i) => i.actor_id === actorId && i.request_id && i.request_input && sameInput(i.request_input, base));
     const requestId = prior?.request_id ?? deps.newId();
     const enrollInput: AutoEnrollmentInput = { requestId, ...base };
 

@@ -1,0 +1,3 @@
+SELECT 'reader absent' AS check_name,to_regprocedure('public.ingest_outlook_lead(jsonb)') IS NULL AS ok
+UNION ALL SELECT 'receipt table absent',to_regclass('public.outlook_lead_receipts') IS NULL
+UNION ALL SELECT 'required booking columns exist',(SELECT count(*)=3 FROM information_schema.columns WHERE table_schema='public' AND table_name='leads' AND column_name IN ('kind','subject','portal_link'));

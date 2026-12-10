@@ -68,6 +68,12 @@ describe("1. the partner portal link, per partner", () => {
   it("intake stores the link on the request, and nothing when the host is not listed", async () => {
     const inserts: Record<string, unknown>[] = [];
     const fake = {
+      rpc: async (name: string, args: Record<string, unknown>) => {
+        expect(name).toBe('ingest_outlook_lead');
+        const input=args['_input'] as {row:Record<string,unknown>};
+        inserts.push(input.row);
+        return {data:{leadId:'lead-1',contactName:'Owl',source:'email',created:true},error:null};
+      },
       from: (table: string) => ({
         insert: (row: Record<string, unknown>) => {
           if (table === "leads") inserts.push(row);

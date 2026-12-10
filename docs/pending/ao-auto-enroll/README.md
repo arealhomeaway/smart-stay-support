@@ -1,42 +1,19 @@
-# ao-auto-enroll: Active Owner enrollment fully automatic on every path (Nov 23)
+# Automatic Active Owner enrollment, revised Dec 10
 
-Requested by the Admin (Emily), Nov 23. Staged only. Apply only on "Approved: apply ao-auto-enroll".
-The screen and server code is in preview; without this change every automatic enrollment stops at the
-first step and is shown as "Active Owner setup will finish once the update is turned on."
+Staged only. Apply only on **Approved: apply ao-auto-enroll**. The old Nov 23 implementation is replaced, not applied.
 
-## Why a database change is needed
-The existing enrollment step refuses anyone who is not an Admin or the Director of Onboarding, needs an email,
-and needs a closing date. The rule now is: whoever sets a home to Active Owner, it enrolls; missing details never block.
+## What changes
+- Every authorized originating save keeps using `autoEnrollHome` and the existing durable `active_owner_enrollment_step` checkpoints.
+- A service-only adapter validates enabled staff, the exact home and saved Active Owner selection (or the caller's newly added onboarding home). A protected context binds transaction, actor, property, request, exact input, account and checkpoint. Context is deleted before return and rolls back on failure.
+- **No global Director, role or authorization helper is broadened.** Eight canonical functions receive only target/checkpoint-bound allowances needed for setup. Their existing identity, date, version, lifecycle, history, notification and welcome rules remain intact. Manual enrollment remains Admin/Director-only.
+- Missing email skips login/welcome; missing closing date retains enrollment and a visible follow-up but never invents a date or activates early. Later saves and the existing five-minute pass finish it. No switch or schedule is changed.
+- Caller target reads happen under existing access rules before privileged Add property setup. Different actors cannot reuse each other's request receipts.
+- Setup follow-ups are service-written, with caller-scoped reads. Existing enrolled homes remain untouched. Welcome delivery still requires its separate wording approval.
 
-## What apply.sql does (one transaction, additive, one audit row `ao_auto_enroll.apply`)
-1. `is_onboarding_director`: unchanged for every caller, plus true for exactly one person only inside the
-   server-only automatic setup (a transaction-local flag that no app request can set).
-2. `active_owner_enrollment_step`: unchanged for every current caller (manual Enroll window, Add property by
-   Director/Admin). Only inside automatic setup: no email means no login and no welcome yet (the program still
-   goes live and activities open); no closing date stops before the closing step.
-3. New `active_owner_auto_enrollment_step(actor, ...)`: server-only (service role); refuses unless the actor is an
-   enabled staff account (never owner or vendor); runs the existing step as that person, recorded as them.
-4. New table `active_owner_setup_items`: Needs you now items (add the homeowner's email, add the closing date,
-   needs attention). Written only by the server; staff read their own, Admin all, the Director the shared ones.
+## Verification and application
+`live-capture/` contains current canonical bodies captured Dec 10. `preflight.sql` verifies definitions, ACLs and absent objects; the stale eight-home assertion is removed. Run preflight immediately before one-transaction application of `apply.sql` after approval. SQL practice runs only in the isolated test `src/lib/__tests__/active-owner-auto-enroll-sql.test.ts`; no live practice writes or sends are permitted.
 
-## Preflight (read only, Nov 23): 7 of 7 true
-Function versions are the reviewed ones (md5 8842731f... and 0949edaf...); wrapper and table not there yet;
-flag name unused; the 8 live Active Owner homes are enrolled with a login; no live home is labelled Active Owner
-without a live program, so the first 5 minute check enrolls 0 homes.
+Without the approved database package, automatic setup is not live. Do not publish this implementation until its prerequisites are applied and a signed-in save/readback is checked.
 
-## Practice (live database, rolled back, Nov 23, demo homes only)
-Wrapper refuses a signed-in caller; a Project Manager calling the enrollment step directly is refused and is not
-treated as the Director outside automatic setup; no-email demo home: program active, no login, 30 activities open,
-no welcome, repeat run adds nothing; no-closing demo home: program and link made, stops before closing
-("A closing date is required."); the normal Director path without a closing date or email is still refused;
-staff notices 0, owner notices 0, emails 0; real homes unchanged. Verified afterwards nothing persisted.
-
-## Known difference from the request (item 3c)
-A home with no closing date is enrolled and linked (and gets its login when the email exists), but the program
-cannot go live and cards cannot open until a date is saved: the existing activation requires a closing date,
-and the Active Owner window is counted from closing. A Needs you now item asks for the date; once saved
-(any screen), the save or the 5 minute check finishes setup. Changing this needs a decision on what date to use.
-
-## Undo (apply.undo.sql)
-Copies every setup item into one audit row, removes the wrapper and the table, and restores both functions
-byte for byte from original_*.sql.
+## Undo
+`apply.undo.sql` restores all eight captured canonical bodies and disables the adapter and staff follow-up reads, retaining context/setup tables, successful programs, accounts, receipts and history. Director helpers are never changed or restored. Restore matching app code before resuming automatic setup. Already-created accounts or sent emails cannot be undone by reverting definitions.

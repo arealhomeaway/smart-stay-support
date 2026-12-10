@@ -712,7 +712,7 @@ export async function processMessage(
       });
       const tagged = await setCategories(msg.id, categoriesAfterCreate(msg.categories));
       await settleClaim(db, messageIds, {
-        status: "created",
+        status: lead.created ? "created" : "linked",
         entityType: "lead",
         entityId: lead.leadId,
         error: tagged ? null : CATEGORY_PENDING,
@@ -722,9 +722,9 @@ export async function processMessage(
       return {
         subject,
         from,
-        outcome: "lead",
+        outcome: lead.created ? "lead" : "skipped",
         recategorised: tagged,
-        ...(isTest ? { reason: "test record" } : {}),
+        ...(!lead.created ? { reason: "thread linked" } : isTest ? { reason: "test record" } : {}),
       };
     }
 

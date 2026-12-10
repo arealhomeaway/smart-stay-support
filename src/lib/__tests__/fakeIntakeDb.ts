@@ -138,7 +138,26 @@ export function createFakeIntakeDb(seed: Record<string, Row[]> = {}) {
     return api;
   }
 
-  const db = { from, rpc: async () => ({ data: null, error: null }) } as never;
+  const db = { from, rpc: async (name: string, args?: Record<string, unknown>) => {
+    if (name !== "ingest_outlook_lead") return { data: null, error: null };
+    const input = args?.['_input'] as { row: Row; note: string };
+    const source = input.row['source_detail'] as Row;
+    const receipt = rows('outlook_lead_receipts').find((r) => r['mailbox'] === source['mailbox'] &&
+      (r['message_id'] === source['message_id'] || (source['internet_message_id'] && r['internet_message_id'] === source['internet_message_id'])));
+    let existing = receipt ? rows('leads').find((r) => r['id'] === receipt['lead_id']) : null;
+    existing ??= rows('leads').find((r) => {
+      const detail = r['source_detail'] as Row;
+      return source['conversation_id'] && detail?.['conversation_id'] === source['conversation_id'] && detail?.['mailbox'] === source['mailbox'] && r['kind'] === input.row['kind'] && r['is_demo'] === input.row['is_demo'];
+    });
+    const created = !existing;
+    const saved: Row | undefined = existing ?? insertRows('leads', input.row).data?.[0];
+    if (!saved) return { data: null, error: { message: 'Save failed' } };
+    if (!receipt) {
+      insertRows('outlook_lead_receipts', { ...source, lead_id: saved['id'] });
+      insertRows('lead_activity', { lead_id: saved['id'], channel: 'email', outcome: created ? 'Created from Outlook' : 'Reply from Outlook', note: input.note, to_stage: created ? 'new' : null });
+    }
+    return { data: { leadId: saved['id'], contactName: saved['contact_name'], source: saved['source'], created }, error: null };
+  } } as never;
   return {
     db,
     tables,

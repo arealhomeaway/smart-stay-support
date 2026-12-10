@@ -1,0 +1,4 @@
+SELECT 'exact old test home' AS check_name,EXISTS(SELECT 1 FROM properties WHERE id='ac28468b-02a2-44ef-b167-a9783b73936b' AND name='Test 345' AND address_line1='5253 Trace' AND lifecycle_status='onboarding' AND ownerrez_property_id IS NULL) AS ok
+UNION ALL SELECT 'separate live home preserved',EXISTS(SELECT 1 FROM properties WHERE id='908cc8ce-268b-402c-a2aa-8c7aefb67975' AND address_line1='5253 Tracey Jo Rd' AND ownerrez_property_id='470695' AND lifecycle_status='active_operations')
+UNION ALL SELECT 'Help ticket retained, current link matches',EXISTS(SELECT 1 FROM help_tickets WHERE id='54e50aec-205b-4b40-8a9f-877127f4e137' AND property_id='ac28468b-02a2-44ef-b167-a9783b73936b')
+UNION ALL SELECT 'reviewed canonical delete installed',md5(pg_get_functiondef('public.delete_onboarding_property'::regproc))='fb3592d23d74ac31b78cd64313a85090';

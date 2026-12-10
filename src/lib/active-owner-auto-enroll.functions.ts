@@ -50,10 +50,14 @@ export const autoEnrollFromAddProperty = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const actor = context.supabase as never as import("@supabase/supabase-js").SupabaseClient;
     const roles = await actor.from("user_roles").select("role").eq("user_id", context.userId);
+    if (roles.error) throw new Error("Your access could not be checked.");
     const list = ((roles.data ?? []) as { role: string }[]).map((r) => r.role);
     const director = await actor.rpc("is_onboarding_director" as never, { _user_id: context.userId } as never);
+    if (director.error) throw new Error("Your access could not be checked.");
     const { canAddHome } = await import("./property-page");
     if (!canAddHome({ roles: list, onboardingDirector: director.data === true })) throw new Error("Only the onboarding team can add a home.");
+    const { assertAutoEnrollmentTarget } = await import('./active-owner-auto-enroll-target.server');
+    await assertAutoEnrollmentTarget(actor, data.propertyId, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { autoEnrollHome } = await import("./active-owner-auto-enroll.server");
     const { ownerTypeMessage } = await import("./owner-type-enrollment");

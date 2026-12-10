@@ -1,12 +1,21 @@
 # Roadmap
 
+## Trace deletion, duplicate prevention and auto-enroll (Emily, Dec 10)
+- [x] Checked Trace in code, live records and the signed-in canonical safety action. Exact target is Test 345 at 5253 Trace, not the live Tracey Jo Rd home. Existing delete fix is already applied; Help #88 is a current deletion blocker.
+- [ ] Apply Trace removal only after the staged transaction's explicit approval, complete-scope backup and isolated deletion practice. The proposed transaction preserves/unlinks Help #88, then rechecks canonical safety; it is not ready to apply yet.
+- [x] Built atomic Outlook creation/history/receipts and updated mailbox settlement; isolated same-thread, moved-message, crash/retry, history-rollback and category tests pass. No existing Michelle record was merged or changed.
+- [ ] Native two-connection contention practice and exact approval of outlook-conversation-dedupe are still required before live application/publishing. PGlite tests do not prove native simultaneous transaction behavior.
+- [x] Revised ao-auto-enroll with protected transaction/home/input/actor/checkpoint context, eight narrowly scoped canonical allowances and no global Director-helper changes. Real nested canonical calls, missing email/date, identity, actor retry and undo pass in isolated captured table shapes.
+- [ ] Apply ao-auto-enroll only on exact approval; then verify real originating save/readback. Full-production trigger/delivery practice remains unverified; no live account, program, release, schedule or email changed.
+- [ ] Full regression remains incomplete: baseline reached 24 completed batches, with a date-sensitive manual-tracker failure and two outdated intake adapters; runs stopped, affected adapters corrected and focused tests rerun. No publishing.
+
 ## Emily's duplicate-request and retirement review (Dec 9)
 - [x] Investigated Michelle Anton's two Direct Booking requests against live leads, mailbox events, indexes and intake code: different emails in the same Outlook conversation were claimed concurrently; the thread lookup only sees settled records. Root cause documented in .lovable/reviews/dec9-duplicates-and-retirements.md. No records merged or changed.
-- [ ] Prevent same-conversation concurrent creation through a reviewed atomic thread reservation, with isolated concurrency/retry tests; repair Michelle's duplicate only under separately approved live-data changes. Investigation complete; implementation not requested in this pass.
+- [ ] Prevent same-conversation concurrent creation through a reviewed atomic thread reservation, with isolated concurrency/retry tests; requested Dec 10 above. Repair Michelle's duplicate only under separately approved live-data changes.
 - [x] Drop the proposed Oversight on-time-credit button. Current Oversight has no such button; keep automatic timestamp-based scorecard capture unchanged.
 - [x] Withdraw the old ops-simplification package from future application. Keep its files/history; later Operations rebuild is the current direction, not another backlog migration.
 - [ ] Retain ao-auto-enroll pending: later one-step enrollment does NOT cover all roles/missing-details/safety-net cases. Live automatic wrapper and setup-items table are absent; no automatic-context function exists. Do not apply or discard without a new decision.
-- [ ] 5253 Trace deletion ON HOLD at Emily's request; no deletion authorized. Explain the original removal request before considering it again.
+- [ ] 5253 Trace deletion requested Dec 10; exact target and protected live home checked above. Execution still requires the staged package's exact approval words.
 
 ## Leadership Home visual refresh (Emily, Dec 8)
 - [x] Matched Onboarding Home's daily real-home photo and slim banner; three distinct health summaries, clearer Operations/team split, side-by-side Onboarding and Active Owner detail, and existing completion progress. All information, access and calculations preserved.
