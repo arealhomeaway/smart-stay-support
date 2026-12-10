@@ -316,3 +316,7 @@
 - [x] Arrival check: removed "Connection not reported"; step says to check the lock app
 - [ ] Arrival check: Guidebook link — no home has one saved (0 of 174); link to add it added; links need entering
 - [x] Leads: "Resolve: direct booking" emails stay in Direct Bookings (Emily, Dec 9); tell James to look there and tag with "Resolve: direct booking", not only P1
+
+## Dec 10: Owner-managed service cards (A67 to A72)
+- Staged docs/pending/ao-owner-managed-services; waits on "Approved: apply ao-owner-managed-services". Isolated practice not yet run.
+- Open decisions: P05/N13 wording and onboarding pest/lawn staff steps for Active Owner homes; vendor+deals one card; garden yearly or once.

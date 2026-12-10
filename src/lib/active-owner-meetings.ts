@@ -15,7 +15,7 @@ export function isMeetingCard(card: MeetingCard): boolean {
   return MEETING_TYPE_OPTIONS.some((option) => option.value === card.meeting_type);
 }
 
-export const REPEAT_RULES = ["weekly_manual_close", "monthly_manual_close", "stay_manual_close"] as const;
+export const REPEAT_RULES = ["weekly_manual_close", "monthly_manual_close", "stay_manual_close", "service_manual_close"] as const;
 export type RepeatRule = (typeof REPEAT_RULES)[number];
 
 export function isWeeklyCheckIn(card: MeetingCard): boolean {
@@ -38,6 +38,7 @@ export function meetingSeriesTotals(entries: { minutes: number; superseded?: boo
 export function repeatEntryName(rule: string | null | undefined): { singular: string; plural: string } {
   if (rule === "weekly_manual_close") return { singular: "check-in", plural: "check-ins" };
   if (rule === "stay_manual_close") return { singular: "stay review", plural: "stay reviews" };
+  if (rule === "service_manual_close") return { singular: "visit", plural: "visits" };
   return { singular: "review", plural: "reviews" };
 }
 
@@ -55,12 +56,14 @@ export function meetingSeriesLine(entries: { minutes: number; superseded?: boole
 export function repeatCloseLabel(rule: string | null | undefined): string {
   if (rule === "weekly_manual_close") return "This was our last check-in";
   if (rule === "stay_manual_close") return "This was my last after-stay review";
+  if (rule === "service_manual_close") return "I stopped this service";
   return "This was my last monthly review";
 }
 
 export function repeatGuidance(rule: string | null | undefined): string {
   if (rule === "weekly_manual_close") return "Log each check-in here. This card stays open until you or the team closes the series.";
   if (rule === "stay_manual_close") return "Log each stay separately. This card stays open until you or the team closes the series.";
+  if (rule === "service_manual_close") return "Log your setup, then each visit. This card stays open until you or the team closes it.";
   return "Log each month separately. This card stays open until you or the team closes the series.";
 }
 
