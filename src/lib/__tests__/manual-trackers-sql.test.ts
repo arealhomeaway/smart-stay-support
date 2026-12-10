@@ -429,7 +429,10 @@ describe("manual trackers (01)", () => {
   });
 
   it("Needs you now: the Supervisor's records and scorecard, the Director's review and double checks", async () => {
-    const due = (await one(`SELECT (current_date - ((extract(isodow FROM current_date)::int - 4 + 7) % 7))::date::text AS d`)).d;
+    // Thursday UTC can still be Wednesday Central. Use the latest Thursday
+    // that has actually opened in the reminder's business timezone.
+    const due = (await one(`WITH local_day AS (SELECT (now() AT TIME ZONE 'America/Chicago')::date AS d)
+      SELECT (d - ((extract(isodow FROM d)::int - 4 + 7) % 7))::date::text AS d FROM local_day`)).d;
     await db.query(`UPDATE public.app_settings SET value = jsonb_build_object('first_due', $1::text) WHERE key = 'weekly_scorecard_settings'`, [due]);
     await as(SUP);
     let items = (await one(`SELECT public.trackers_waiting() AS w`)).w;
@@ -440,6 +443,19 @@ describe("manual trackers (01)", () => {
     expect(items.find((i) => i.kind === "weekly_submitted").title).toBe("Weekly scorecard submitted by the Operations Supervisor. Review it.");
     await as(PC1);
     expect((await one(`SELECT public.trackers_waiting() AS w`)).w).toEqual([]);
+  });
+
+  it("weekly scorecards open on Thursday Central, not Thursday UTC, in winter and summer", async () => {
+    await db.exec(`UPDATE public.app_settings SET value = '{"first_due":"2026-01-01"}'::jsonb
+      WHERE key = 'weekly_scorecard_settings'`);
+    for (const [at, expected] of [
+      ["2026-12-10 00:47+00", "2026-12-03"], // Wednesday Central, Thursday UTC
+      ["2026-12-10 06:00+00", "2026-12-10"], // midnight Central, standard time
+      ["2026-09-17 04:59+00", "2026-09-10"], // Wednesday Central, daylight time
+      ["2026-09-17 05:00+00", "2026-09-17"], // midnight Central, daylight time
+    ]) {
+      expect((await one(`SELECT private.mt_current_due($1::timestamptz)::text AS d`, [at])).d).toBe(expected);
+    }
   });
 
   it("the Monday job draws only on Monday from 6 AM Central", async () => {

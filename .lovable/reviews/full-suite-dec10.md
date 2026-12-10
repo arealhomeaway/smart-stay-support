@@ -1,8 +1,15 @@
 # Full test suite: December 10, 2026
 
-Requested by Emily through the workspace assistant. Test execution only.
+Requested by Emily through the workspace assistant. Initial execution, then the approved test-fixture correction and rerun.
 
-## Result
+## Approved correction and rerun
+- Changed only `src/lib/__tests__/manual-trackers-sql.test.ts`: the reminder fixture now derives its latest Thursday from Central time instead of UTC. Existing reminder/role assertions are retained.
+- Added fixed winter and summer boundary cases asserting the exact previous/current Thursday around Central midnight; no production SQL or reminder schedule changed.
+- Focused verification: all 17 tests passed, zero failed, 127 assertions.
+- Full rerun started with the same two-worker isolated command below; results pending. Output and JUnit report are under `/tmp/dec10-full-suite-fixed/`.
+- Updated `roadmap.md` to track the correction and pending rerun. No live database changes or publishing.
+
+## Initial result (before correction)
 | Item | Result |
 |---|---|
 | Complete run | Built as written: all 588 files, 5,377 tests, 442 seconds |

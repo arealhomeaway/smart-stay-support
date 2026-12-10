@@ -2,7 +2,8 @@
 
 ## Full test suite (Emily, Dec 10, 00:28 UTC)
 - [x] Complete suite finished: 5,377 tests across 588 files, 5,371 passed, five skipped, one failed (442 seconds). The weekly-scorecard reminder test also fails alone: its date uses UTC Thursday while the production rule correctly waits for Thursday Central; the run was Wednesday Central. No app/test fixes or publishing.
-- [ ] Make the weekly-scorecard reminder fixture timezone-stable and rerun the complete suite only when requested. Current suite is not green.
+- [x] Correct the weekly-scorecard reminder fixture to the most recent Thursday in Central time; retain the reminder assertions and add explicit winter/summer midnight boundary checks. Production rules unchanged.
+- [ ] Rerun the complete suite at Emily's Dec 10 request; record the fresh result before claiming the suite is green. No publishing requested.
 
 ## Trace deletion, duplicate prevention and auto-enroll (Emily, Dec 10)
 - [x] Checked Trace in code, live records and the signed-in canonical safety action. Exact target is Test 345 at 5253 Trace, not the live Tracey Jo Rd home. Existing delete fix is already applied; Help #88 is a current deletion blocker.
