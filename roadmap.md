@@ -1,5 +1,13 @@
 # Roadmap
 
+## Emily's duplicate-request and retirement review (Dec 9)
+- [x] Investigated Michelle Anton's two Direct Booking requests against live leads, mailbox events, indexes and intake code: different emails in the same Outlook conversation were claimed concurrently; the thread lookup only sees settled records. Root cause documented in .lovable/reviews/dec9-duplicates-and-retirements.md. No records merged or changed.
+- [ ] Prevent same-conversation concurrent creation through a reviewed atomic thread reservation, with isolated concurrency/retry tests; repair Michelle's duplicate only under separately approved live-data changes. Investigation complete; implementation not requested in this pass.
+- [x] Drop the proposed Oversight on-time-credit button. Current Oversight has no such button; keep automatic timestamp-based scorecard capture unchanged.
+- [x] Withdraw the old ops-simplification package from future application. Keep its files/history; later Operations rebuild is the current direction, not another backlog migration.
+- [ ] Retain ao-auto-enroll pending: later one-step enrollment does NOT cover all roles/missing-details/safety-net cases. Live automatic wrapper and setup-items table are absent; no automatic-context function exists. Do not apply or discard without a new decision.
+- [ ] 5253 Trace deletion ON HOLD at Emily's request; no deletion authorized. Explain the original removal request before considering it again.
+
 ## Leadership Home visual refresh (Emily, Dec 8)
 - [x] Matched Onboarding Home's daily real-home photo and slim banner; three distinct health summaries, clearer Operations/team split, side-by-side Onboarding and Active Owner detail, and existing completion progress. All information, access and calculations preserved.
 - [x] Real signed-in Home checked at desktop and 390px phone: real counts, loaded photo, refresh, Onboarding and return navigation, no overflow or runtime errors. Full suite 5,353 pass, zero fail, five skipped; six leadership tests pass; automatic build OK. Unpublished, no database changes.
@@ -40,7 +48,7 @@
 - [x] Continuation code: restore shared Oversight table, PC email-lead entries, reviewed page guides and claim-drawer help.
 - [x] Final layout: Claims scroll is contained within the table; signed-in desktop (1280px) and phone (390px) show no page overflow and real claims open/close correctly.
 - [ ] Acceptance: live incoming email needs publishing approval; Claims/Coverage/lead browser saves and real-PC walkthrough remain for Roms and a Supervisor tomorrow. Checklist prepared; no calendar booking.
-- [ ] Oversight on-time bulk credit: blocked by dated completion evidence and an approved accurate-capture replacement (BN10).
+- [x] Oversight on-time bulk credit: dropped by Emily Dec 9; no button to build. Preserve automatic completion evidence and scorecard capture (BN10).
 - [x] Applied operations-november-backlog: 674 archived, two restarted preserved, retained-field fingerprint and 674 history lines verified.
 - [x] Applied operations-immediate-shift-handoff, operations-inspection-reviews and operations-email-leads as 0408; exact approved function bodies and ACLs read back.
 - [x] Remove duplicate ticket action and Claims/Oversight sub-tabs; compact Coverage with one Dates input; retain people management without tabs.
@@ -139,14 +147,7 @@
 - [x] Record the empty changed-ID list, exact no-op undo, preflight, isolated no-op practice and counts in docs/pending/quiet-hold-backlog. No switches changed or publish.
 
 ## Operations simplification (Emily, Nov 25, approved ops-simplification)
-- [ ] Notion correction staged: 24 pure tests/7 focused isolated checks pass; fresh counts reported. No live moves, assignment or all-screen wiring until full package practice passes.
-- [ ] Part 1 stopped as instructed: open-only markers/no restrictive policies staged; 47 real dependencies captured; practice failed on generated vendor qualification score represented as DEFAULT. No apply, schedule or live-reader changes.
-- [ ] Separate old backlog from live tickets, maintenance/lawn reviews and Direct Booking requests; stop backlog counts and clocks
-- [ ] ops-simplification staged but NOT ready to apply: isolated schema reconstruction failed; behavior/undo/preflight execution incomplete
-- [ ] Route all new live tickets/reviews through existing schedule routing; one-time assignment tomorrow 8 AM Central
-- [ ] Team Queue: Team A, Team B, Mine; subject tabs, four due filters, one combined table
-- [ ] Home: compact leader line; personal live Needs you now, seven rows maximum, no bookings older than 24 hours
-- [ ] Verify before/after counts, Team A mapping, full-suite comparison and signed-in preview; 69 focused tests passed, baseline 527 files attempted with timed-out batches
+- [x] Withdrawn by Emily Dec 9. Do not apply this old package or resume its failed practice. Retain staged files and historical checks; later Operations rebuild governs the current backlog, Queue and Home work. This does not claim every remaining Operations-spec item is finished.
 - [x] Keep guest-ready-type-links, database-priority-words and reported-issue-order-links on hold; none applied, no switches changed, no publish
 
 ## Operations cleanup (Emily, Nov 25)
@@ -256,7 +257,7 @@
 - [ ] Staged ao-auto-enroll database change (needed for 1-3), waiting on "Approved: apply ao-auto-enroll"
 
 - [x] property-delete-fix applied (0373); 123 test deleted.
-- [ ] property-delete-fix2: staged; delete step skips work items moved by a trigger. Waiting on "Approved: apply property-delete-fix2", then delete 5253 Trace.
+- [ ] property-delete-fix2: 5253 Trace deletion is ON HOLD per Emily Dec 9. A working deletion fix is not approval to delete this home; explain the original request first.
 
 ## Change 1 of 5 (Nov 24): Guest-ready standards, locked due dates, ticket panel, New ticket
 - [x] Preview build (page, lock UI, P1-P3 words, Ticket type, panel buttons, New ticket)

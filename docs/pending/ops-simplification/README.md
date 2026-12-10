@@ -1,5 +1,8 @@
 # ops-simplification
 
+## WITHDRAWN by Emily, Dec 9, 2026
+Do not apply this package or resume its practice. The later Operations rebuild replaces this old implementation direction. Files are retained as history; this withdrawal makes no live changes and does not retire the remaining Operations-spec checks. The earlier approval below is historical, not current authorization.
+
 Approved by Emily Nov 25: Approved: apply ops-simplification. Earlier guest-ready-type-links, database-priority-words and reported-issue-order-links stay on hold.
 
 ## Scope
