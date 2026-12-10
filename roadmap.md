@@ -3,7 +3,8 @@
 ## Full test suite (Emily, Dec 10, 00:28 UTC)
 - [x] Complete suite finished: 5,377 tests across 588 files, 5,371 passed, five skipped, one failed (442 seconds). The weekly-scorecard reminder test also fails alone: its date uses UTC Thursday while the production rule correctly waits for Thursday Central; the run was Wednesday Central. No app/test fixes or publishing.
 - [x] Correct the weekly-scorecard reminder fixture to the most recent Thursday in Central time; retain the reminder assertions and add explicit winter/summer midnight boundary checks. Production rules unchanged.
-- [ ] Rerun the complete suite at Emily's Dec 10 request; record the fresh result before claiming the suite is green. No publishing requested.
+- [x] Reran the complete suite twice after the Central-time fixture correction. Each covered 5,378 tests across 588 files: 5,372 passed, five skipped, one failed. Reminder tests passed in both. First run had a portal test's five-second timeout (all 11 portal tests pass alone); second run with a 15-second timeout had an unrelated history-order assertion fail (all 20 scorecard tests pass alone). Suite is not green; no publishing.
+- [ ] Stabilize the unrelated scorecard history-order fixture if requested; timestamps can tie and its alphabetical secondary sort does not preserve event order. No production behavior or additional test was changed.
 
 ## Trace deletion, duplicate prevention and auto-enroll (Emily, Dec 10)
 - [x] Checked Trace in code, live records and the signed-in canonical safety action. Exact target is Test 345 at 5253 Trace, not the live Tracey Jo Rd home. Existing delete fix is already applied; Help #88 is a current deletion blocker.
