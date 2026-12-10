@@ -1,5 +1,8 @@
 # Roadmap
 
+## Full test suite (Emily, Dec 10, 00:28 UTC)
+- [ ] Run the complete current suite with isolated files and at most two workers; report all failures and skipped tests. Test execution only, no automatic fixes or publishing.
+
 ## Trace deletion, duplicate prevention and auto-enroll (Emily, Dec 10)
 - [x] Checked Trace in code, live records and the signed-in canonical safety action. Exact target is Test 345 at 5253 Trace, not the live Tracey Jo Rd home. Existing delete fix is already applied; Help #88 is a current deletion blocker.
 - [ ] Apply Trace removal only after the staged transaction's explicit approval, complete-scope backup and isolated deletion practice. The proposed transaction preserves/unlinks Help #88, then rechecks canonical safety; it is not ready to apply yet.
