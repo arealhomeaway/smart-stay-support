@@ -30,10 +30,11 @@ INSERT INTO public.ao_library_cards(id,version,title,what_text,why_text,how_text
   code,status,card_group,event_triggered,opens_text,deadline_text,deadline_business_days,
   deadline_calendar_days,cutoff_rule,cutoff_business_days,takeover_text,output_fields,
   once_per_owner,owner_needed,meeting_type,repeat_rule) VALUES (
-  'a6800000-0000-4000-8000-000000000068',1,'Set up quarterly pest control in your name','Choose a pest control provider, open the account in your name and keep quarterly service running.','Regular treatment keeps guests comfortable and protects the home between stays.',E'1. Compare two providers.
-2. Open the account in your name and schedule the first visit.
-3. Share the provider, schedule and door access needs with ARHA so visits fit around guests.
-4. Log each visit with its date, notes and report or invoice.','Saved answers and files','Keep real records only.',
+  'a6800000-0000-4000-8000-000000000068',1,'Add extra pest coverage in your name','ARHA already handles quarterly pest control. If you want coverage beyond ours, such as termites, mosquitoes, rodents or wildlife, choose a provider, open the account in your name and keep it running.','Extra coverage protects the home from pests our quarterly service does not treat.',E'1. Check what ARHA''s quarterly service covers and decide what extra coverage you want.
+2. Compare two providers for that coverage.
+3. Open the account in your name and schedule the first visit.
+4. Share the provider, schedule and door access needs with ARHA so visits fit around guests.
+5. Log each visit with its date, notes and report or invoice.','Saved answers and files','Keep real records only.',
   NULL,NULL,'flexible','anytime',false,'none','{}','A68','released','Guide activity',false,'Open on day one',
   '',NULL,NULL,'none',1,'','[{"key":"provider","label":"Provider and contact","type":"short_text"},{"key":"account","label":"Account holder","type":"short_text"},{"key":"schedule","label":"Start date and visit schedule","type":"short_text"},{"key":"cost","label":"Cost per visit and contract terms","type":"long_text"},{"key":"access","label":"Door access needed","type":"short_text"},{"key":"files","label":"Report or invoice","type":"files"}]',false,false,NULL,'service_manual_close');
 INSERT INTO public.ao_library_cards(id,version,title,what_text,why_text,how_text,required_output,documentation_note,
@@ -41,9 +42,9 @@ INSERT INTO public.ao_library_cards(id,version,title,what_text,why_text,how_text
   code,status,card_group,event_triggered,opens_text,deadline_text,deadline_business_days,
   deadline_calendar_days,cutoff_rule,cutoff_business_days,takeover_text,output_fields,
   once_per_owner,owner_needed,meeting_type,repeat_rule) VALUES (
-  'a6900000-0000-4000-8000-000000000069',1,'Set up quarterly lawn fertilization and weed control in your name','Choose a lawn treatment provider, open the account in your name and keep quarterly fertilization and weed control running.','A healthy yard is the first thing guests see.',E'1. Compare two providers.
+  'a6900000-0000-4000-8000-000000000069',1,'Set up seasonal lawn treatment in your name','ARHA handles mowing and weeding. Choose a lawn treatment provider, open the account in your name and keep seasonal fertilization and weed prevention running.','A healthy yard is the first thing guests see.',E'1. Compare two lawn treatment providers and their seasonal programs.
 2. Open the account in your name and schedule the first treatment.
-3. Share the provider and schedule with ARHA so visits fit around guests.
+3. Share the provider and schedule with ARHA so visits fit around guests and our mowing.
 4. Log each visit with its date, notes and report or invoice.','Saved answers and files','Keep real records only.',
   NULL,NULL,'flexible','anytime',false,'none','{}','A69','released','Guide activity',false,'Open on day one',
   '',NULL,NULL,'none',1,'','[{"key":"provider","label":"Provider and contact","type":"short_text"},{"key":"account","label":"Account holder","type":"short_text"},{"key":"schedule","label":"Start date and visit schedule","type":"short_text"},{"key":"cost","label":"Cost per visit and contract terms","type":"long_text"},{"key":"access","label":"Door access needed","type":"short_text"},{"key":"files","label":"Report or invoice","type":"files"}]',false,false,NULL,'service_manual_close');
@@ -63,13 +64,15 @@ INSERT INTO public.ao_library_cards(id,version,title,what_text,why_text,how_text
   code,status,card_group,event_triggered,opens_text,deadline_text,deadline_business_days,
   deadline_calendar_days,cutoff_rule,cutoff_business_days,takeover_text,output_fields,
   once_per_owner,owner_needed,meeting_type,repeat_rule) VALUES (
-  'a7100000-0000-4000-8000-000000000071',1,'Design your spring garden','Research plants that thrive in your region, choose a flower garden style and create a mock up for a landscaping team to plant in spring.','A planned garden adds curb appeal guests remember.',E'1. Research plants suited to your region, sun and season.
-2. Choose a garden style.
-3. Pick your plants and quantities.
-4. Create a mock up of the layout by sketch, photo markup or a design app.
-5. Save it. ARHA plans the planting with a landscaping team in spring.','Saved answers and files','Keep real records only.',
+  'a7100000-0000-4000-8000-000000000071',1,'Upgrade your garden','Plan a garden upgrade from measurements to a full planting plan that a landscaping team can install at the right time of year.','A well planned garden adds curb appeal guests remember and holds up between stays.',E'1. Measure each flower bed and planting area, and photograph it.
+2. Look up your plant hardiness zone and note sun and shade for each bed.
+3. Research plants that thrive in your zone, including care needs and best planting season.
+4. Check how big each plant grows, in height and spread, and how far apart to plant it.
+5. Decide which plants fit where, and draw a layout of each bed by sketch, photo markup or a design app.
+6. List plants, quantities, soil, mulch and edging, with a budget.
+7. Save it. ARHA plans the install with a landscaping team in the right season.','Saved answers and files','Keep real records only.',
   NULL,NULL,'flexible','anytime',false,'none','{}','A71','released','Guide activity',false,'Open on day one',
-  '',NULL,NULL,'none',1,'','[{"key":"style","label":"Garden style","type":"short_text"},{"key":"plants","label":"Plants: name, quantity, sun, bloom season","type":"long_text"},{"key":"budget","label":"Budget","type":"short_text"},{"key":"files","label":"Mock up and area photos","type":"files"}]',false,false,NULL,'once');
+  '',NULL,NULL,'none',1,'','[{"key":"beds","label":"Beds: name, size, sun or shade","type":"long_text"},{"key":"zone","label":"Hardiness zone","type":"short_text"},{"key":"plants","label":"Plants: name, quantity, mature height and spread, spacing, where it goes, planting season","type":"long_text"},{"key":"materials","label":"Soil, mulch and edging","type":"long_text"},{"key":"budget","label":"Budget","type":"short_text"},{"key":"files","label":"Bed photos and layout","type":"files"}]',false,false,NULL,'once');
 INSERT INTO public.ao_library_cards(id,version,title,what_text,why_text,how_text,required_output,documentation_note,
   est_hours_min,est_hours_max,lane,stage_window,team_needs_this,lock_rule,linked_template_task_ids,
   code,status,card_group,event_triggered,opens_text,deadline_text,deadline_business_days,
@@ -81,8 +84,18 @@ INSERT INTO public.ao_library_cards(id,version,title,what_text,why_text,how_text
 4. Decide who restocks it and save your choice with a photo.','Saved answers and files','Keep real records only.',
   NULL,NULL,'flexible','anytime',false,'none','{}','A72','released','Guide activity',false,'Open on day one',
   '',NULL,NULL,'none',1,'','[{"key":"gift","label":"Gift and items","type":"long_text"},{"key":"source","label":"Where to buy","type":"short_text"},{"key":"cost","label":"Cost per stay","type":"short_text"},{"key":"restock","label":"Who restocks","type":"short_text"},{"key":"files","label":"Photo","type":"files"}]',false,false,NULL,'once');
+DO $rw$ DECLARE n int; BEGIN
+  UPDATE public.ao_library_cards SET version=version+1,updated_at=now(),
+    what_text=replace(what_text,'Steps:','ARHA already handles mowing, weeding and quarterly pest control, so research only other services or extra coverage.
+
+Steps:'),
+    how_text='ARHA already handles mowing, weeding and quarterly pest control, so research only other services or extra coverage.
+'||how_text
+  WHERE code IN ('P05','N13') AND position('ARHA already handles mowing' IN how_text)=0 AND position('Steps:' IN what_text)>0;
+  GET DIAGNOSTICS n=ROW_COUNT; IF n<>2 THEN RAISE EXCEPTION 'Expected to reword P05 and N13, got %',n; END IF;
+END $rw$;
 INSERT INTO public.ao_library_card_history(card_id,version,snapshot,changed_by)
-SELECT id,version,to_jsonb(c),NULL FROM public.ao_library_cards c WHERE code IN ('A67','A68','A69','A70','A71','A72');
+SELECT id,version,to_jsonb(c),NULL FROM public.ao_library_cards c WHERE code IN ('A67','A68','A69','A70','A71','A72','P05','N13');
 DO $add$ DECLARE p record; c record; prev text:=current_setting('resolve.owner_release_batch',true); BEGIN
   PERFORM set_config('resolve.owner_release_batch','on',true);
   FOR p IN SELECT DISTINCT pc.property_id, pc.program_id FROM public.ao_home_plan_cards pc
