@@ -13,3 +13,6 @@ DO $u$ DECLARE a record; f text; BEGIN
   END LOOP;
   PERFORM set_config('resolve.ao_engine_item_update',coalesce(f,''),true);
 END $u$;
+
+-- 3) Put the Fern SOP index back on its step (still staff-only).
+UPDATE public.documents d SET archived_at=NULL FROM public.audit_log a WHERE a.action='document_archived' AND a.reason='Not about this home; removed from the step before files become visible.' AND a.entity_id=d.id;

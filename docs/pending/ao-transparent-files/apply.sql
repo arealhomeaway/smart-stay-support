@@ -34,12 +34,24 @@ REVOKE ALL ON FUNCTION private.share_step_files_on_enroll() FROM PUBLIC;
 CREATE TRIGGER enrollment_share_step_files AFTER INSERT ON public.owner_program_properties
   FOR EACH ROW EXECUTE FUNCTION private.share_step_files_on_enroll();
 
--- Share the 4 staff-only step files on current Active Owner homes.
+-- Not about her home: take ARHA_Verified_SOP_Export_Index.docx off Rachel's estimate step (archived, kept in history, never shown).
+DO $a$
+DECLARE d public.documents;
+BEGIN
+  SELECT * INTO d FROM public.documents WHERE id='3d354fe0-4579-43a6-964a-7e039fbec9a2' AND visibility='internal' AND archived_at IS NULL AND deleted_at IS NULL FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'ao-transparent-files: Fern SOP index not in captured state'; END IF;
+  UPDATE public.documents SET archived_at=now() WHERE id=d.id;
+  INSERT INTO public.audit_log(actor_id, actor_label, action, entity_type, entity_id, entity_label, reason, before_value, after_value)
+  VALUES (NULL,'Admin approved data change','document_archived','document',d.id,d.title,'Not about this home; removed from the step before files become visible.',
+    jsonb_build_object('archivedAt',NULL), jsonb_build_object('archived',true));
+END $a$;
+
+-- Share the 3 staff-only step files on current Active Owner homes.
 DO $b$
 DECLARE ids uuid[] := ARRAY(SELECT d.id FROM public.documents d JOIN public.onboarding_tasks t ON t.id=d.entity_id
    JOIN public.owner_program_properties e ON e.property_id=t.property_id AND e.archived_at IS NULL
    JOIN public.owner_programs p ON p.id=e.program_id AND p.archived_at IS NULL AND p.status <> 'closed'
-   WHERE d.entity_type='onboarding_task' AND d.visibility='internal' AND coalesce(d.requested_from,'')<>'owner' AND d.deleted_at IS NULL);
+   WHERE d.entity_type='onboarding_task' AND d.visibility='internal' AND coalesce(d.requested_from,'')<>'owner' AND d.deleted_at IS NULL AND d.archived_at IS NULL);
   d record; n int := 0;
 BEGIN
   FOR d IN SELECT * FROM public.documents WHERE id = ANY(ids) FOR UPDATE LOOP
@@ -49,7 +61,7 @@ BEGIN
       jsonb_build_object('visibility','internal'), jsonb_build_object('visibility','owner_shared','ownerNoticeCreated',false));
     n := n + 1;
   END LOOP;
-  IF n <> 4 THEN RAISE EXCEPTION 'ao-transparent-files: expected 4 files, found %', n; END IF;
+  IF n <> 3 THEN RAISE EXCEPTION 'ao-transparent-files: expected 3 files, found %', n; END IF;
 END $b$;
 
 -- Open the 624 Daniel Court floor plan card (A26) quietly, the same way the engine adds an open card.
