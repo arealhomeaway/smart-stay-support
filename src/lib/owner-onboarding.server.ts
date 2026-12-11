@@ -116,6 +116,37 @@ export function cardFilesByReview(
   return out;
 }
 
+/** Shared step files per Active Owner card, the same for the homeowner and the staff preview. */
+async function cardFilesForProgram(admin: Client, programId: string): Promise<Record<string, OwnerOnboardingFile[]>> {
+  const cardReviews = await admin
+    .from("owner_reviews")
+    .select("id, status, onboarding_task_id")
+    .eq("program_id", programId)
+    .is("archived_at", null);
+  if (cardReviews.error) throw cardReviews.error;
+  const cardRows = (cardReviews.data ?? []) as {
+    id: string;
+    status: string | null;
+    onboarding_task_id: string | null;
+  }[];
+  // Steps each card was sent from; a missing or different direct link never hides their files.
+  const sends = cardRows.length
+    ? await admin.from("owner_item_task_sends").select("review_id, task_id").in("review_id", cardRows.map((r) => r.id))
+    : { data: [], error: null };
+  if (sends.error) throw sends.error;
+  const sentTasksByReview = new Map<string, string[]>();
+  for (const s of (sends.data ?? []) as { review_id: string; task_id: string }[]) {
+    sentTasksByReview.set(s.review_id, [...(sentTasksByReview.get(s.review_id) ?? []), s.task_id]);
+  }
+  const cardTaskIds = [
+    ...new Set([
+      ...cardRows.map((r) => r.onboarding_task_id),
+      ...[...sentTasksByReview.values()].flat(),
+    ].filter((x): x is string => Boolean(x))),
+  ];
+  return cardFilesByReview(cardRows, await sharedFiles(admin, cardTaskIds, false), sentTasksByReview);
+}
+
 /** Photo cards (P14, P15, P20 and others using marketing photos) for this program. Missing engine = none. */
 async function photoCardsFor(admin: Client, programId: string): Promise<Record<string, string>> {
   const { isPhotoCard } = await import("./marketing-photos");
@@ -362,33 +393,7 @@ export async function loadOwnerOnboarding(
     participation: participation.get(taskByApproval.get(a.id) ?? "") ?? null,
   }));
 
-  const cardReviews = await admin
-    .from("owner_reviews")
-    .select("id, status, onboarding_task_id")
-    .eq("program_id", programId)
-    .is("archived_at", null);
-  if (cardReviews.error) throw cardReviews.error;
-  const cardRows = (cardReviews.data ?? []) as {
-    id: string;
-    status: string | null;
-    onboarding_task_id: string | null;
-  }[];
-  // Steps each card was sent from; a missing or different direct link never hides their files.
-  const sends = cardRows.length
-    ? await admin.from("owner_item_task_sends").select("review_id, task_id").in("review_id", cardRows.map((r) => r.id))
-    : { data: [], error: null };
-  if (sends.error) throw sends.error;
-  const sentTasksByReview = new Map<string, string[]>();
-  for (const s of (sends.data ?? []) as { review_id: string; task_id: string }[]) {
-    sentTasksByReview.set(s.review_id, [...(sentTasksByReview.get(s.review_id) ?? []), s.task_id]);
-  }
-  const cardTaskIds = [
-    ...new Set([
-      ...cardRows.map((r) => r.onboarding_task_id),
-      ...[...sentTasksByReview.values()].flat(),
-    ].filter((x): x is string => Boolean(x))),
-  ];
-  const cardFiles = cardFilesByReview(cardRows, await sharedFiles(admin, cardTaskIds, false), sentTasksByReview);
+  const cardFiles = await cardFilesForProgram(admin, programId);
   const photoCards = await photoCardsFor(admin, programId);
 
   return {
@@ -485,7 +490,7 @@ export async function loadOwnerOnboardingPreview(
     programId,
     ...splitDecided(actions),
     homes,
-    cardFiles: {},
+    cardFiles: await cardFilesForProgram(admin, programId),
     photoCards: {},
   };
 }

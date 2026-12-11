@@ -4,8 +4,8 @@
 - [x] Applied ao-no-auto-close (0415): 12 cards reopened.
 - [x] Checked documents on the 12 reopened cards: none shared with homeowners.
 - [x] Applied ao-linked-step-files (0416).
-- [ ] Daniel Court floor plan card (A26) points at a step that doesn't exist; fix its link before it opens.
-- [ ] Look at the shared files in the homeowner portal preview for E 153rd St.
+- [ ] Daniel Court floor plan card (A26): link is fine; card was skipped as already covered. Waiting on Emily: open it for the owner or leave it.
+- [x] E 153rd St files show and open in the preview, phone and desktop (preview now reads card files).
 - [ ] Waiting on files: New House Assessment reports for Fern and E 153rd St.
 - [ ] Apply docs/pending/ao-no-auto-close (waits on "Approved: apply ao-no-auto-close"): rule fix + reopen Rachel's guest-ready assessment card.
 - [x] Other homes' closed cards added to the package (Emily: reopen all).
