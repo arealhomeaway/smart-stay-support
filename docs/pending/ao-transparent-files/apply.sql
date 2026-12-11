@@ -21,7 +21,7 @@ BEGIN
   IF NEW.archived_at IS NOT NULL THEN RETURN NEW; END IF;
   FOR d IN SELECT doc.id, doc.title FROM public.documents doc JOIN public.onboarding_tasks t ON t.id = doc.entity_id
     WHERE doc.entity_type = 'onboarding_task' AND t.property_id = NEW.property_id AND doc.visibility = 'internal'
-      AND coalesce(doc.requested_from,'') <> 'owner' AND doc.deleted_at IS NULL FOR UPDATE OF doc
+      AND coalesce(doc.requested_from,'') <> 'owner' AND doc.deleted_at IS NULL AND doc.archived_at IS NULL FOR UPDATE OF doc
   LOOP
     UPDATE public.documents SET visibility = 'owner_shared' WHERE id = d.id;
     INSERT INTO public.audit_log(actor_id, actor_label, action, entity_type, entity_id, entity_label, reason, before_value, after_value)
