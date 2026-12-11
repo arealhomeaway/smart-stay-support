@@ -398,3 +398,26 @@ export async function editCardAnswer(planCardId: string, values: Record<string, 
   if (r.error) throw new Error((r.error as { message?: string }).message ?? "Your change could not be saved.");
   return r.data as string;
 }
+
+/**
+ * Checklist progress on a plan card, saved before the card is finished so an owner can leave and come back.
+ * Reads null until the staged ao_card_progress functions exist; progress then is simply not kept.
+ */
+export async function loadCardProgress(planCardId: string): Promise<Record<string, boolean> | null> {
+  const r = await db.rpc("ao_card_progress_get", { _plan_card: planCardId });
+  if (r.error) {
+    const { isMissingDbObject } = await import("@/lib/ao-ui");
+    if (isMissingDbObject(r.error)) return null;
+    throw new Error((r.error as { message?: string }).message ?? "Could not load");
+  }
+  return (r.data ?? null) as Record<string, boolean> | null;
+}
+export async function saveCardProgress(planCardId: string, values: Record<string, boolean>): Promise<boolean> {
+  const r = await db.rpc("ao_card_progress_save", { _plan_card: planCardId, _values: values });
+  if (r.error) {
+    const { isMissingDbObject } = await import("@/lib/ao-ui");
+    if (isMissingDbObject(r.error)) return false;
+    throw new Error((r.error as { message?: string }).message ?? "Could not save");
+  }
+  return true;
+}

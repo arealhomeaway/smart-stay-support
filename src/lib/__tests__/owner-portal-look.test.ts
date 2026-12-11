@@ -22,8 +22,8 @@ describe("portal groups by card code", () => {
   it("Marketing and social is exactly P07 P08 P12 P13 P14 P15 P19 P20", () => {
     expect(PORTAL_GROUPS.find((g) => g.id === "marketing")!.codes).toEqual(["P07", "P08", "P12", "P13", "P14", "P15", "P19", "P20"]);
   });
-  it("Research and relationships is exactly N05 N06 N07 N08 N09 N12 P10 P16 P17 P18 P09 N16 A67", () => {
-    expect(PORTAL_GROUPS.find((g) => g.id === "research")!.codes).toEqual(["N05", "N06", "N07", "N08", "N09", "N12", "P10", "P16", "P17", "P18", "P09", "N16", "A67"]);
+  it("Research and relationships is exactly N05 N06 N07 N08 N09 N12 P10 P16 P17 P18 P09 N16 A67 A73", () => {
+    expect(PORTAL_GROUPS.find((g) => g.id === "research")!.codes).toEqual(["N05", "N06", "N07", "N08", "N09", "N12", "P10", "P16", "P17", "P18", "P09", "N16", "A67", "A73"]);
   });
   it("Home care is exactly N01 N02 N03 N04 N11 N13 P05 A68 A69 A70 A71", () => {
     expect(PORTAL_GROUPS.find((g) => g.id === "home_care")!.codes).toEqual(["N01", "N02", "N03", "N04", "N11", "N13", "P05", "A68", "A69", "A70", "A71"]);

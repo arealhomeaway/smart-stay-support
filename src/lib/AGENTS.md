@@ -134,3 +134,5 @@
 - Operations Claims is a projection of existing seven-step claim records; recovered work stays until canonical closure. Why: no duplicate workflow or hidden Finance work.
 - Current-page help guides live in page-guides.ts and render only in the single HelpFeedback control, without navigation. Why: one guide entry point across portals.
 - Oversight bulk due moves skip locked rows both in the selection and server; single-ticket reason exceptions remain unchanged. Why: stale selections cannot bypass locked dates.
+
+- Active Owner card output_fields may hold display rows (heading, link, callout) and checklist items (check, optional flag); rules in ao-ui.ts (checklistComplete gates Save), progress saved via ao_card_progress RPCs. Why: admins edit resources and checklists as data, no per-card code.

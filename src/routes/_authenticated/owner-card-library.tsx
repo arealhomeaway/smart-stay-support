@@ -218,7 +218,8 @@ function CardEditor({ card, canEdit, onDone }: { card: LibraryCardRow; canEdit: 
       <div className="space-y-2">
         <p className="text-sm font-medium">Homeowner answers</p>
         {fields.map((fl, i) => (
-          <div key={fl.key} className="flex items-center gap-2">
+          <div key={fl.key} className="space-y-2">
+          <div className="flex items-center gap-2">
             <Input aria-label="Answer label" value={fl.label} disabled={!canEdit} onChange={(e) => setFields(fields.map((x) => x.key === fl.key ? { ...x, label: e.target.value } : x))} />
             <Select value={fl.type} disabled={!canEdit} onValueChange={(v) => setFields(fields.map((x) => x.key === fl.key ? { ...x, type: v as FieldType } : x))}>
               <SelectTrigger className="w-36" aria-label="Answer type"><SelectValue /></SelectTrigger>
@@ -227,6 +228,19 @@ function CardEditor({ card, canEdit, onDone }: { card: LibraryCardRow; canEdit: 
             <Button size="icon" variant="ghost" aria-label="Move up" disabled={!canEdit || i === 0} onClick={() => setFields(moveField(fields, fl.key, -1))}><ArrowUp className="size-4" /></Button>
             <Button size="icon" variant="ghost" aria-label="Move down" disabled={!canEdit || i === fields.length - 1} onClick={() => setFields(moveField(fields, fl.key, 1))}><ArrowDown className="size-4" /></Button>
             <Button size="icon" variant="ghost" aria-label="Remove" disabled={!canEdit} onClick={() => setFields(removeField(fields, fl.key))}><Trash2 className="size-4" /></Button>
+          </div>
+          {fl.type === "link" ? (
+            <div className="grid gap-2 pl-2 sm:grid-cols-2">
+              <Input aria-label="Link address" placeholder="https://" value={fl.url ?? ""} disabled={!canEdit} onChange={(e) => setFields(fields.map((x) => x.key === fl.key ? { ...x, url: e.target.value } : x))} />
+              <Input aria-label="Link note" placeholder="Short note (optional)" value={fl.note ?? ""} disabled={!canEdit} onChange={(e) => setFields(fields.map((x) => x.key === fl.key ? { ...x, note: e.target.value } : x))} />
+            </div>
+          ) : null}
+          {fl.type === "check" ? (
+            <div className="flex items-center gap-2 pl-2">
+              <Switch id={`opt-${fl.key}`} checked={fl.optional === true} disabled={!canEdit} onCheckedChange={(v) => setFields(fields.map((x) => x.key === fl.key ? { ...x, optional: v } : x))} />
+              <Label htmlFor={`opt-${fl.key}`}>Optional, does not block finishing</Label>
+            </div>
+          ) : null}
           </div>
         ))}
         {canEdit ? (

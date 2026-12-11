@@ -34,14 +34,28 @@ export const canViewHomePlan = (w: Who) => Boolean(w.isStaff) || canEditCardLibr
 /** Every staff member reads homeowner answers (Admin approval, Nov 17); homeowners and vendors do not. */
 export const canViewContributions = (w: Who) => w.isAdmin || w.isOnboardingDirector || Boolean(w.isOpsDirector) || Boolean(w.isStaff);
 
-export type FieldType = "text" | "long_text" | "number" | "date" | "yes_no";
-export type OutputField = { key: string; label: string; type: FieldType };
+export type FieldType = "text" | "long_text" | "number" | "date" | "yes_no" | "check" | "heading" | "link" | "callout";
+/** url and note apply to link rows; optional applies to checklist items (never blocks Save). */
+export type OutputField = { key: string; label: string; type: FieldType; url?: string; note?: string; optional?: boolean };
+/** Display-only rows: shown on the card, never answered or stored. */
+export const DISPLAY_FIELD_TYPES: readonly FieldType[] = ["heading", "link", "callout"];
+export const isDisplayField = (f: Pick<OutputField, "type">) => DISPLAY_FIELD_TYPES.includes(f.type);
+/** Every required checklist item is ticked (optional items never block). */
+export function checklistComplete(fields: OutputField[], values: Record<string, unknown>): boolean {
+  return fields.filter((f) => f.type === "check" && !f.optional).every((f) => values[f.key] === true);
+}
+/** Only http(s) links open from a card. */
+export const safeCardUrl = (u: string | undefined) => (u && /^https:\/\//i.test(u.trim()) ? u.trim() : null);
 export const FIELD_TYPES: { value: FieldType; label: string }[] = [
   { value: "text", label: "Short text" },
   { value: "long_text", label: "Long text" },
   { value: "number", label: "Number" },
   { value: "date", label: "Date" },
   { value: "yes_no", label: "Yes or no" },
+  { value: "check", label: "Checklist item" },
+  { value: "heading", label: "Heading" },
+  { value: "link", label: "Link" },
+  { value: "callout", label: "Highlighted note" },
 ];
 
 export function parseOutputFields(raw: unknown): OutputField[] {
@@ -51,7 +65,12 @@ export function parseOutputFields(raw: unknown): OutputField[] {
     if (f && typeof f === "object" && typeof (f as OutputField).label === "string") {
       const o = f as Partial<OutputField>;
       const type = FIELD_TYPES.some((t) => t.value === o.type) ? (o.type as FieldType) : "text";
-      return [{ key: o.key || slug(o.label!) || `field_${i + 1}`, label: o.label!, type }];
+      return [{
+        key: o.key || slug(o.label!) || `field_${i + 1}`, label: o.label!, type,
+        ...(typeof o.url === "string" ? { url: o.url } : {}),
+        ...(typeof o.note === "string" ? { note: o.note } : {}),
+        ...(o.optional === true ? { optional: true } : {}),
+      }];
     }
     return [];
   });
@@ -131,6 +150,7 @@ export function portalCardView(c: PortalPlanCard): PortalView {
 /** Required: every field must have a value. Numbers must be numbers. */
 export function validateSubmission(fields: OutputField[], values: Record<string, string>): string | null {
   for (const f of fields) {
+    if (isDisplayField(f) || f.type === "check") continue;
     const v = (values[f.key] ?? "").trim();
     if (!v) return `Please fill in ${f.label}`;
     if (f.type === "number" && !Number.isFinite(Number(v))) return `${f.label} must be a number`;
@@ -138,9 +158,9 @@ export function validateSubmission(fields: OutputField[], values: Record<string,
   return null;
 }
 export function submissionValues(fields: OutputField[], values: Record<string, string>): Record<string, string | number | boolean> {
-  return Object.fromEntries(fields.map((f) => {
+  return Object.fromEntries(fields.filter((f) => !isDisplayField(f)).map((f) => {
     const v = (values[f.key] ?? "").trim();
-    return [f.key, f.type === "number" ? Number(v) : f.type === "yes_no" ? v === "yes" : v];
+    return [f.key, f.type === "number" ? Number(v) : f.type === "yes_no" ? v === "yes" : f.type === "check" ? v === "true" : v];
   }));
 }
 
