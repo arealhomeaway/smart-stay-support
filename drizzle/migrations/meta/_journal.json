@@ -2899,6 +2899,13 @@
       "when": 1796948952853,
       "tag": "0413_ao_owner_managed_services",
       "breakpoints": true
+    },
+    {
+      "idx": 414,
+      "version": "7",
+      "when": 1796950610050,
+      "tag": "0414_ao_ownerrez_portal_card",
+      "breakpoints": true
     }
   ]
 }

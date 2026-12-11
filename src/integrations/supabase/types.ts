@@ -557,6 +557,36 @@ export type Database = {
         }
         Relationships: []
       }
+      ao_card_progress: {
+        Row: {
+          checks: NonNullable<Json>
+          owner_user_id: string
+          plan_card_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          checks?: NonNullable<Json>
+          owner_user_id: string
+          plan_card_id: string
+          updated_at?: string
+        }
+        Update: {
+          checks?: NonNullable<Json>
+          owner_user_id?: string
+          plan_card_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ao_card_progress_plan_card_id_fkey"
+            columns: ["plan_card_id"]
+            isOneToOne: false
+            referencedRelation: "ao_home_plan_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ao_card_step_link_suggestions: {
         Row: {
           card_code: string
@@ -20959,6 +20989,11 @@ export type Database = {
       ao_card_item_map_decide: {
         Args: { _id: string; _status: string }
         Returns: string
+      }
+      ao_card_progress_get: { Args: { _plan_card: string }; Returns: Json }
+      ao_card_progress_save: {
+        Args: { _plan_card: string; _values: Json }
+        Returns: undefined
       }
       ao_card_save: {
         Args: { _card_id: string; _patch: Json }
