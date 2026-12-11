@@ -162,6 +162,7 @@ export function OwnerOpportunityBoard({
   // Plan cards (automatic), with the owner item each one created.
   const plan = useQuery({ queryKey: ["ao-owner-plan", programId, "portal"], queryFn: () => loadOwnerPortalPlan(programId), retry: false });
   const planRows: OwnerPortalPlanRow[] = plan.data?.available ? plan.data.data : [];
+  const planPending = plan.isPending;
   // Item 2: cards for work done outside Resolve say where to look instead of asking for an upload.
   const outside = useOutsideLines(programId, programLive);
   const planTitles = useMemo(() => {
@@ -236,7 +237,8 @@ export function OwnerOpportunityBoard({
     }
 
     for (const r of reviews) {
-      if (planReviews.has(r.id)) continue;
+      // Until the plan list arrives, its cards cannot be told apart from other owner items; show none yet.
+      if (planPending || planReviews.has(r.id)) continue;
       const p = ownerReviewPresentation(r as never);
       const speaker = speakers.data?.get(r.id) ?? null;
       const newReply = speaker === "staff";
@@ -370,7 +372,7 @@ export function OwnerOpportunityBoard({
     // Fix 5: ARHA's setup step never shows as owner work.
     return mergeOncePerOwner(out.filter((i) => !isArhaSetupStep(i.title)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [planRows, reviews, onboarding.data, approvals.data, opp, speakers.data, homes, outside]);
+  }, [planRows, planPending, reviews, onboarding.data, approvals.data, opp, speakers.data, homes, outside]);
 
   // Which tab is showing.
   const homeIds = homes.map((h) => h.propertyId);
