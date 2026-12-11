@@ -1,7 +1,4 @@
--- Read only. Expect: rachel_card=1, review_closed=1, upcoming_cutoffs=0.
-SELECT
- (SELECT count(*) FROM public.ao_home_plan_cards WHERE id='d9161664-bb36-444f-be5a-ce8b06e2fbc1'
-   AND owner_review_id='07ef0c42-afbd-4607-a9b3-b886118bc3af' AND expired_at='2026-12-01 15:00:24.82981+00') rachel_card,
- (SELECT count(*) FROM public.owner_reviews WHERE id='07ef0c42-afbd-4607-a9b3-b886118bc3af' AND status='closed'
-   AND outcome='Owner opportunity expired, ARHA completed' AND archived_at IS NULL) review_closed,
+-- Read only. Expect: closed_cards=12, upcoming_cutoffs=0.
+SELECT (SELECT count(*) FROM public.ao_home_plan_cards x JOIN public.owner_reviews r ON r.id=x.owner_review_id
+  WHERE x.id = ANY(ARRAY['d9161664-bb36-444f-be5a-ce8b06e2fbc1','92cef9da-1f17-4b97-abcf-dc135b54bc83','523c8339-dac0-4772-a837-3db2330b0cdc','220d8b5c-046a-460d-b59c-837c9d78d727','0b5c9439-d088-4bf7-861b-84f5db582a2e','9c4fb539-fee9-47f5-98f9-b2d42e106408','11ac8592-d56e-4595-9e71-0c2748e4d164','f2aaf160-7818-435a-bb13-16e1d9871ba8','ba8335dc-dd57-4ae2-8f95-673fd15fd1a7','30068475-47d6-491c-b209-e0f8ff5809cc','6d883a7d-72e8-4993-8217-e315666921b3','16932195-775b-498f-ac3e-a4693dc5a9c6']::uuid[]) AND x.expired_at IS NOT NULL AND r.status='closed' AND r.archived_at IS NULL) closed_cards,
  (SELECT count(*) FROM public.ao_home_plan_cards WHERE cutoff_at IS NOT NULL AND expired_at IS NULL AND owner_completed_at IS NULL) upcoming_cutoffs;
