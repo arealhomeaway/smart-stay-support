@@ -138,6 +138,25 @@ async function cardFilesForProgram(admin: Client, programId: string): Promise<Re
   for (const s of (sends.data ?? []) as { review_id: string; task_id: string }[]) {
     sentTasksByReview.set(s.review_id, [...(sentTasksByReview.get(s.review_id) ?? []), s.task_id]);
   }
+  // The card's own plan step, then files pointed in from other steps (step file links).
+  const extra = (id: string, t: string | null | undefined) => {
+    if (t) sentTasksByReview.set(id, [...(sentTasksByReview.get(id) ?? []), t]);
+  };
+  const plan = cardRows.length
+    ? await admin.from("ao_home_plan_cards").select("owner_review_id, linked_task_id").in("owner_review_id", cardRows.map((r) => r.id))
+    : { data: [], error: null };
+  if (plan.error) throw plan.error;
+  for (const r of (plan.data ?? []) as { owner_review_id: string; linked_task_id: string | null }[]) extra(r.owner_review_id, r.linked_task_id);
+  const stepsByReview = new Map<string, string[]>();
+  for (const r of cardRows) stepsByReview.set(r.id, [r.onboarding_task_id, ...(sentTasksByReview.get(r.id) ?? [])].filter((x): x is string => Boolean(x)));
+  const receiving = [...new Set([...stepsByReview.values()].flat())];
+  const links = receiving.length
+    ? await admin.from("onboarding_task_file_links").select("receiving_task_id, source_task_id").in("receiving_task_id", receiving).is("removed_at", null)
+    : { data: [], error: null };
+  if (links.error) throw links.error;
+  for (const [id, steps] of stepsByReview) {
+    for (const l of (links.data ?? []) as { receiving_task_id: string; source_task_id: string }[]) if (steps.includes(l.receiving_task_id)) extra(id, l.source_task_id);
+  }
   const cardTaskIds = [
     ...new Set([
       ...cardRows.map((r) => r.onboarding_task_id),
