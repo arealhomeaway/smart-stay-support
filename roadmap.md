@@ -4,6 +4,7 @@
 - [x] Applied ao-no-auto-close (0415): 12 cards reopened.
 - [x] Checked documents on the 12 reopened cards: none shared with homeowners.
 - [x] Applied ao-linked-step-files (0416).
+- [ ] Waiting on Emily: close the remaining file-sharing gaps (files uploaded before a card exists, files moved between steps, staff-only files on owner-relevant steps).
 - [ ] Daniel Court floor plan card (A26): link is fine; card was skipped as already covered. Waiting on Emily: open it for the owner or leave it.
 - [x] E 153rd St files show and open in the preview, phone and desktop (preview now reads card files).
 - [ ] Waiting on files: New House Assessment reports for Fern and E 153rd St.
