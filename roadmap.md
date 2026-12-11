@@ -318,5 +318,5 @@
 - [x] Leads: "Resolve: direct booking" emails stay in Direct Bookings (Emily, Dec 9); tell James to look there and tag with "Resolve: direct booking", not only P1
 
 ## Dec 10: Owner-managed service cards (A67 to A72)
-- Staged docs/pending/ao-owner-managed-services; waits on "Approved: apply ao-owner-managed-services". Revised Dec 11 with Emily's answers (extra pest, seasonal lawn, Upgrade your garden, P05/N13 reworded); isolated practice passed.
+- ao-owner-managed-services APPLIED Dec 11 (0413); verified, no notices; publish not done.
 - Open decisions: P05/N13 wording and onboarding pest/lawn staff steps for Active Owner homes; vendor+deals one card; garden yearly or once.
