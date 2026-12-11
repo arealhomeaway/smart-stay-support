@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Cards never close by themselves (Emily, Dec 11): only the homeowner closes a card
+- [x] Applied ao-no-auto-close (0415): 12 cards reopened.
+- [x] Checked documents on the 12 reopened cards: none shared with homeowners.
+- [ ] Waiting on Emily: share the E 153rd St design and estimate PDFs with the homeowner, and send the New House Assessment reports for Fern and E 153rd St.
 - [ ] Apply docs/pending/ao-no-auto-close (waits on "Approved: apply ao-no-auto-close"): rule fix + reopen Rachel's guest-ready assessment card.
 - [x] Other homes' closed cards added to the package (Emily: reopen all).
 

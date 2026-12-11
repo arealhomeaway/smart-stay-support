@@ -2906,6 +2906,13 @@
       "when": 1796950610050,
       "tag": "0414_ao_ownerrez_portal_card",
       "breakpoints": true
+    },
+    {
+      "idx": 415,
+      "version": "7",
+      "when": 1796951983759,
+      "tag": "0415_ao_no_auto_close",
+      "breakpoints": true
     }
   ]
 }
