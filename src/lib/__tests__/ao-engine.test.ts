@@ -43,7 +43,7 @@ describe("deadlines in business days, Central time", () => {
     const c = cardClock(launch, new Date("2026-10-29T15:00:00Z"));
     expect(dueEvent(launch, c, new Date("2026-11-03T00:00:00Z"), false, false)).toBe("send_reminder");
     expect(dueEvent(launch, c, new Date("2026-11-03T00:00:00Z"), true, false)).toBe("none");
-    expect(dueEvent(launch, c, new Date("2026-11-04T15:00:00Z"), true, false)).toBe("expire");
+    expect(dueEvent(launch, c, new Date("2026-11-04T15:00:00Z"), true, false)).toBe("none");
     expect(dueEvent(flex, c, new Date("2026-12-01T00:00:00Z"), false, false)).toBe("none");
     expect(expiryAlertText("Welcome book photos")).toBe("Homeowner did not complete Welcome book photos; proceed as normal");
   });

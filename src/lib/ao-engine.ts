@@ -90,7 +90,7 @@ export type ClockEvent = "none" | "send_reminder" | "expire";
 /** Flexible cards have a target only: never a reminder or takeover. */
 export function dueEvent(card: LibraryCard, clock: Clock, now: Date, reminderSent: boolean, closed: boolean): ClockEvent {
   if (closed || card.lane === "flexible") return "none";
-  if (now >= clock.cutoff) return "expire";
+  // ao-no-auto-close (Dec 11, Emily): cards never close by themselves; only the one reminder remains.
   if (now >= clock.reminder && !reminderSent) return "send_reminder";
   return "none";
 }

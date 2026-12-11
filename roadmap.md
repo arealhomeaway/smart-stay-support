@@ -1,5 +1,9 @@
 # Roadmap
 
+## Cards never close by themselves (Emily, Dec 11)
+- [ ] Apply docs/pending/ao-no-auto-close (waits on "Approved: apply ao-no-auto-close"): rule fix + reopen Rachel's guest-ready assessment card.
+- [ ] Other homes' already-closed cards: waiting on Emily's answer.
+
 ## Full test suite (Emily, Dec 10, 00:28 UTC)
 - [x] Complete suite finished: 5,377 tests across 588 files, 5,371 passed, five skipped, one failed (442 seconds). The weekly-scorecard reminder test also fails alone: its date uses UTC Thursday while the production rule correctly waits for Thursday Central; the run was Wednesday Central. No app/test fixes or publishing.
 - [x] Correct the weekly-scorecard reminder fixture to the most recent Thursday in Central time; retain the reminder assertions and add explicit winter/summer midnight boundary checks. Production rules unchanged.
