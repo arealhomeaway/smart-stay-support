@@ -272,7 +272,7 @@ describe("ticket receipt time and history time", () => {
     await db.query(`UPDATE public.tickets SET next_review_at=now() + interval '2 days' WHERE id=$1`, [t]);
     await db.query(`UPDATE public.tickets SET status='in_progress', waiting_on=NULL, next_review_at=NULL WHERE id=$1`, [t]);
     await db.query(`UPDATE public.tickets SET next_action=NULL WHERE id=$1`, [t]);
-    const rows = (await db.query(`SELECT field, change, waiting_on, actor_id FROM public.ticket_state_log WHERE ticket_id=$1 ORDER BY recorded_at, field, change`, [t])).rows;
+    const rows = (await db.query(`SELECT field, change, waiting_on, actor_id FROM public.ticket_state_log WHERE ticket_id=$1 ORDER BY recorded_at, field, CASE change WHEN 'set' THEN 1 WHEN 'started' THEN 1 WHEN 'changed' THEN 2 WHEN 'updated' THEN 2 ELSE 3 END`, [t])).rows;
     const pairs = rows.map((r) => `${r.field}:${r.change}`);
     expect(pairs.filter((p) => p.startsWith("next_action"))).toEqual(["next_action:set", "next_action:changed", "next_action:completed"]);
     expect(pairs.filter((p) => p.startsWith("waiting"))).toEqual(["waiting:started", "waiting:updated", "waiting:ended"]);
