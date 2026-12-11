@@ -1,6 +1,6 @@
 # Roadmap
 
-## Cards never close by themselves (Emily, Dec 11)
+## Cards never close by themselves (Emily, Dec 11): only the homeowner closes a card
 - [ ] Apply docs/pending/ao-no-auto-close (waits on "Approved: apply ao-no-auto-close"): rule fix + reopen Rachel's guest-ready assessment card.
 - [x] Other homes' closed cards added to the package (Emily: reopen all).
 
