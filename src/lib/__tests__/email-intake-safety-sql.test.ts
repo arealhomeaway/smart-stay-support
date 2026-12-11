@@ -140,7 +140,7 @@ describe("1 and 2: the switch is real and turning it on sets the start line", ()
     await db.exec(`SELECT public.set_email_intake(false)`);
     expect(await line()).toBe(onLine);
     expect((await one(`SELECT enabled FROM public.feature_flags WHERE key='email_intake'`)).enabled).toBe(false);
-    const rows = (await db.query(`SELECT status FROM public.integration_events WHERE operation='email_intake_switch' ORDER BY created_at, status DESC`)).rows;
+    const rows = (await db.query(`SELECT status FROM public.integration_events WHERE operation='email_intake_switch' ORDER BY created_at, ctid`)).rows;
     expect(rows.map((x) => x.status).sort()).toEqual(["off", "on"]);
   });
 

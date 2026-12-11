@@ -71,7 +71,7 @@ describe("project chat", () => {
     await post(HOME, "owner", "Hi, the paint samples are in");
     await as(OWNER);
     await post(HOME, "owner", "Thanks, I will look tonight");
-    const msgs = await asReader(OWNER, "SELECT body FROM public.home_chat_messages ORDER BY created_at");
+    const msgs = await asReader(OWNER, "SELECT body FROM public.home_chat_messages ORDER BY created_at, ctid");
     expect(msgs.map((m) => m.body)).toEqual(["Hi, the paint samples are in", "Thanks, I will look tonight"]);
     expect((await asReader(OWNER, "SELECT kind FROM public.home_chats")).map((c) => c.kind)).toEqual(["owner"]);
     expect((await asReader(OWNER, "SELECT kind FROM public.my_home_chat_inbox()")).every((r) => r.kind === "owner")).toBe(true);
@@ -156,7 +156,7 @@ describe("Good to know and logged calls", () => {
     await one("SELECT public.set_owner_team_notes($1, 'Prefers texts after 6 PM')", [OWNER_REC]);
     await as(DIRECTOR);
     await one("SELECT public.set_owner_team_notes($1, 'Prefers texts after 6 PM. Has a dog.')", [OWNER_REC]);
-    const h = await all("SELECT before_text, after_text, actor_id FROM public.property_owner_team_note_events ORDER BY created_at, after_text");
+    const h = await all("SELECT before_text, after_text, actor_id FROM public.property_owner_team_note_events ORDER BY created_at, ctid");
     expect(h.map((x) => x.actor_id)).toEqual([PM, DIRECTOR]);
     expect(h[1].before_text).toBe("Prefers texts after 6 PM");
     await as(DESIGNER);

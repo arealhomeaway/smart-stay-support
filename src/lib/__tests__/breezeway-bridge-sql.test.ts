@@ -185,7 +185,7 @@ describe("T15 the bridge switch is real (E1 pattern)", () => {
     const l = await line();
     await turn(false);
     expect(await flag("breezeway_bridge")).toBe(false);
-    expect((await all(`SELECT status FROM public.integration_events WHERE operation='bridge_switch' ORDER BY created_at`)).map((r) => r.status)).toEqual(["on", "off"]);
+    expect((await all(`SELECT status FROM public.integration_events WHERE operation='bridge_switch' ORDER BY created_at, ctid`)).map((r) => r.status)).toEqual(["on", "off"]);
     expect(String(await line())).toBe(String(l));
   });
 

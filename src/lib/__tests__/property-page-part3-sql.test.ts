@@ -116,7 +116,7 @@ describe("followed homes (3.5)", () => {
     await db.query("UPDATE public.onboarding_projects SET handoff_state = 'ready' WHERE id = $1", [PROJECT]);
     await db.query("INSERT INTO public.owner_request_messages(property_id, author_id, author_type, body) VALUES ($1, $2, 'owner', 'Any news?')", [HOME, "00000000-0000-4000-8000-0000000000c1"]);
     await db.query("INSERT INTO public.onboarding_project_events(project_id, property_id, kind, summary, new_value, actor) VALUES ($1, $2, 'project_detail_changed', 'Owner Type changed', 'Standard', $3)", [PROJECT, HOME, PM]);
-    const rows = (await db.query("SELECT user_id, kind, title, email_status FROM public.staff_notifications ORDER BY created_at, kind, user_id")).rows;
+    const rows = (await db.query("SELECT user_id, kind, title, email_status FROM public.staff_notifications ORDER BY created_at, ctid")).rows;
     expect(rows.filter((r) => r.kind === "followed_home_stage").map((r) => r.user_id)).toEqual([OTHER_PM]);
     expect(rows.filter((r) => r.kind === "followed_home_handoff")).toHaveLength(2);
     expect(rows.filter((r) => r.kind === "followed_home_owner_waiting")).toHaveLength(2);

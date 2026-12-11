@@ -84,7 +84,7 @@ const as = (uid: string | null) => db.exec(`SELECT set_config('test.uid', '${uid
 const run = async () => (await db.query<{ n: number }>("SELECT public.run_ticket_timed_alerts() AS n")).rows[0]!.n;
 const alerts = async (kind?: string) =>
   (await db.query<{ user_id: string; kind: string; link_path: string; title: string; email_status: string; body: string }>(
-    `SELECT user_id, kind, link_path, title, email_status, body FROM public.staff_notifications ${kind ? "WHERE kind = $1" : ""} ORDER BY created_at, kind`,
+    `SELECT user_id, kind, link_path, title, email_status, body FROM public.staff_notifications ${kind ? "WHERE kind = $1" : ""} ORDER BY created_at, ctid`,
     kind ? [kind] : [],
   )).rows;
 async function ticket(extra: Record<string, unknown> = {}) {
