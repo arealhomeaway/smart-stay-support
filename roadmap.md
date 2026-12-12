@@ -7,7 +7,7 @@
 - [x] Built canonical guest-review linking and independent progress/close; isolated practice passes. Waits for Approved: apply guest-review-ticket-linking before real browser saves.
 - [x] Added Owner Target in the existing condition/snapshot model; both generation paths covered and isolated practice passes. Waits for Approved: apply onboarding-owner-target.
 - [x] Extended shared #79 display formatting; live seven alert functions already formatted. Fern/Daniel module mismatch confirmed; existing ao-module-sync remains approval-gated. Date-less legacy projections still need separate completion.
-- [ ] Clean up the two approved demo homes and their retained setup/program records through the signed-in app; temporary Admin cleanup access requested. Remove all temporary test access afterwards.
+- [ ] Clean up the two approved demo homes and their retained setup/program records. Emily approved cleanup access Dec 12; the app's deletion check refused removal because linked records must be kept. A fresh test session also explicitly requires leaving earlier test-user rows unchanged. No safeguard bypass or shared demo reset; needs an authorized retained-record cleanup path.
 - [ ] Finish final full-suite run against current code (running); baseline run overlapped edits and reported six transitional failures, not a stable pre-change baseline.
 
 ## Cards never close by themselves (Emily, Dec 11): only the homeowner closes a card

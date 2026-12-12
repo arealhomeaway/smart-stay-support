@@ -105,6 +105,8 @@ Nothing published. Only specifically approved temporary test access and test hom
 ## Latest verification
 Focused practice: 21 tests passed in the four new/changed rule files. Expanded affected regression: 109 passed and one new display assertion used the wrong surrounding existing clock name; corrected it to assert the exact requested reference without changing production wording. The final full suite is running against the current files. Automatic build/typecheck log: build OK at 00:33:40 UTC.
 
-Enrollment browser readback verified the draft program/cards on desktop; phone recheck timed out before the program section, so phone acceptance is not claimed. Test homes remain isolated and have no homeowner email/login; program owner notifications and test-related email_log reads returned zero. Temporary Admin cleanup access is requested, not granted.
+Enrollment browser readback verified the draft program/cards on desktop; phone recheck timed out before the program section, so phone acceptance is not claimed. Test homes remain isolated and have no homeowner email/login; program owner notifications and test-related email_log reads returned zero.
+
+Cleanup access approved Dec 12: a fresh temporary cleanup user received Admin solely for the two named demo homes. The first home's canonical Delete property check returned “Other linked records must be kept” and disabled deletion. No removal was attempted, no shared demo reset was used, and the fresh session explicitly required leaving earlier test-user rows unchanged. Cleanup remains blocked on a supported retained-record cleanup path; temporary access is removed before closing the turn.
 
 Root AGENTS.md is already above its size budget; new structural rules were not appended because existing user-authored rules must remain unchanged.
