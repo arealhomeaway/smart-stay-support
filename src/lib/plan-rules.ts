@@ -87,12 +87,19 @@ export const CONDITION_OPTIONS = [
   { field: "module", value: "active_owner", label: "Active Owner" },
 ] as const;
 
-export type ConditionClause = { field: "furnishing_scope" | "module"; value: string };
+export const OWNER_TARGETS = [
+  { value: "all", label: "All owners" },
+  { value: "active_owner", label: "Active Owner only" },
+  { value: "standard_owner", label: "Standard Owner only" },
+] as const;
+export type OwnerTarget = (typeof OWNER_TARGETS)[number]["value"];
+export type ConditionClause = { field: "furnishing_scope" | "module" | "owner_target"; value: string };
 export type StepCondition = { all: ConditionClause[] } | null;
 
 const key = (c: ConditionClause) => `${c.field}=${c.value}`;
 
 export function isKnownClause(c: ConditionClause) {
+  if (c.field === "owner_target") return OWNER_TARGETS.some((o) => o.value === c.value);
   return CONDITION_OPTIONS.some((o) => o.field === c.field && o.value === c.value);
 }
 
@@ -107,6 +114,7 @@ export function readCondition(raw: unknown): { condition: StepCondition; unknown
 }
 
 export function clauseLabel(c: ConditionClause) {
+  if (c.field === "owner_target") return OWNER_TARGETS.find((o) => o.value === c.value)?.label ?? `Unknown: ${key(c)}`;
   return CONDITION_OPTIONS.find((o) => o.field === c.field && o.value === c.value)?.label ?? `Unknown: ${key(c)}`;
 }
 
@@ -115,13 +123,26 @@ export function describeCondition(condition: StepCondition) {
   return "Only when " + condition.all.map(clauseLabel).join(" AND ");
 }
 
-export type ProjectScope = { furnishing_scope: string | null; modules: string[] | null };
+export type ProjectScope = { furnishing_scope: string | null; modules: string[] | null; owner_type?: string | null };
+
+export function ownerTargetFrom(condition: StepCondition): OwnerTarget {
+  const value = condition?.all.find((c) => c.field === "owner_target")?.value;
+  return OWNER_TARGETS.find((o) => o.value === value)?.value ?? "all";
+}
+
+export function withOwnerTarget(clauses: ConditionClause[], target: OwnerTarget): StepCondition {
+  const all = clauses.filter((c) => c.field !== "owner_target");
+  if (target !== "all") all.push({ field: "owner_target", value: target });
+  return all.length ? { all } : null;
+}
 
 /** A step with no conditions applies to every project; otherwise ALL clauses must hold. */
 export function stepApplies(condition: StepCondition, project: ProjectScope) {
   if (!condition?.all.length) return true;
   return condition.all.every((c) =>
-    c.field === "furnishing_scope"
+    c.field === "owner_target"
+      ? c.value === "all" || (c.value === "active_owner" ? project.owner_type === "Active Owner" : c.value === "standard_owner" && project.owner_type === "Standard Owner")
+      : c.field === "furnishing_scope"
       ? project.furnishing_scope === c.value
       : (project.modules ?? []).includes(c.value),
   );

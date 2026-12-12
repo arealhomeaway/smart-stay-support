@@ -12,6 +12,7 @@ import { stateChip } from "@/lib/semantic";
 import { usDateTime } from "@/lib/dates";
 import { useTicketDrawer } from "@/components/nav/TicketDrawer";
 import { ACTIVITY_CATEGORIES, MAINTENANCE_CATEGORIES, labelOf } from "@/lib/work-entry";
+import { ticketHash } from "@/lib/ticket-number";
 
 type Row = {
   key: string;
@@ -51,7 +52,7 @@ export function PropertyWorkHistory({ propertyId }: { propertyId: string }) {
           .limit(50),
         supabase
           .from("tickets")
-          .select("id, ref, title, status, reported_at, record_type, entry_kind, maintenance_category, resolution_notes")
+          .select("id, ref, created_at, title, status, reported_at, record_type, entry_kind, maintenance_category, resolution_notes")
           .eq("property_id", propertyId)
           .is("archived_at", null)
           .order("reported_at", { ascending: false })
@@ -97,7 +98,7 @@ export function PropertyWorkHistory({ propertyId }: { propertyId: string }) {
           key: `t-${t.id}`,
           at: t.reported_at ?? "",
           type,
-          title: `ARHA-${t.ref} ${t.title}`,
+          title: `${ticketHash(t)} ${t.title}`,
           detail:
             type === "legacy"
               ? t.resolution_notes

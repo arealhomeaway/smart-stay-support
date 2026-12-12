@@ -1,6 +1,7 @@
 import { partTimeLeft } from "@/lib/owner-tab";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { loadEmailHomeowners } from './email-homeowner.server';
+import { ticketNumber } from './ticket-number';
 /**
  * Server-only context gathering for the Contextual Email Composer.
  *
@@ -207,10 +208,11 @@ export async function gatherComposerContext(
 
   const { data } = await (supabase as never as Client)
     .from("tickets")
-    .select("ref, title, guest_name, guest_contact, property_id, vendor_name")
+    .select("ref, created_at, reported_at, title, guest_name, guest_contact, property_id, vendor_name")
     .eq("id", recordId)
     .maybeSingle();
   const ticket = (data ?? {}) as { [k: string]: string | null };
+  const displayRef = ticketNumber({ ref: ticket["ref"] ?? null, created_at: ticket["created_at"] ?? null, reported_at: ticket["reported_at"] ?? null });
   const property = await propertyBits(supabase, ticket["property_id"] ?? null);
 
   const guest: ComposerRecipient[] = valid(ticket["guest_contact"])
@@ -225,7 +227,7 @@ export async function gatherComposerContext(
     : [];
 
   return {
-    heading: ticket["ref"] ? `${ticket["ref"]} · ${ticket["title"] ?? ""}`.trim() : "Ticket",
+    heading: displayRef ? `${displayRef} · ${ticket["title"] ?? ""}`.trim() : "Ticket",
     recipients: dedupe([...guest, ...property.recipients]),
     ownerRecipient: property.ownerRecipient,
     ccSuggestions: property.ccSuggestions,
@@ -236,7 +238,7 @@ export async function gatherComposerContext(
       owner_first_name: property.ownerFirstName,
       guest_name: ticket["guest_name"],
       vendor_name: ticket["vendor_name"],
-      ticket_ref: ticket["ref"],
+      ticket_ref: displayRef,
       ticket_title: ticket["title"],
       sender_name: senderName,
     },

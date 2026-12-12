@@ -5,6 +5,7 @@
  * it. Codes stay encrypted behind a logged Show. Nothing here deletes data.
  */
 import { TicketDueLabel } from "@/components/tickets/TicketDueLabel";
+import { ticketHash } from "@/lib/ticket-number";
 import { HomeRepeatFlags } from "@/components/work-entry/HomeRepeatFlags";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -627,7 +628,7 @@ function OperationsTab({ hub, canEdit }: { hub: Hub; canEdit: boolean }) {
   const ops = hub.operations;
   const { originSearch } = useWorkspaceOrigin(
     hub.property.name,
-    ops.tickets.map((t) => ({ id: t.id, label: t.title, sub: `ARHA-${t.ref}` })),
+    ops.tickets.map((t) => ({ id: t.id, label: t.title, sub: ticketHash({ ref: t.ref, created_at: t.createdAt }) })),
   );
   return (
     <div className="space-y-4">

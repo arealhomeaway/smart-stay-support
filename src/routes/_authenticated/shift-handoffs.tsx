@@ -208,7 +208,7 @@ function HandoffCard({ r, origin }: { r: SHRow; origin: { from: string } }) {
             search={origin}
             className="inline-flex min-h-11 items-center font-medium text-primary hover:underline"
           >
-            {r.ticketRef ? `#${r.ticketRef} ` : ""}{r.ticketTitle}
+            {r.ticketDisplayRef ? `#${r.ticketDisplayRef} ` : ""}{r.ticketTitle}
           </Link>
           <p className="text-sm text-muted-foreground">
             {[SH_KIND_LABEL[r.kind], priorityMeta(r.priority).label, teamName(r.team)].filter(Boolean).join(" · ")}

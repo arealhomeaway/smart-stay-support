@@ -1,6 +1,8 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useServerFn } from '@tanstack/react-start';
+import { saveGuestReviewAction } from '@/lib/record-routine.functions';
 import { toast } from 'sonner';
 import { ExternalLink } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
@@ -35,6 +37,7 @@ function GuestReviewPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const saveAction = useServerFn(saveGuestReviewAction);
   const key = reviewCheckKey(reviewId);
   const q = useQuery({ queryKey: ['guest-review', reviewId], enabled: demoReady, queryFn: async () => {
     const [r, c] = await Promise.all([
@@ -45,6 +48,7 @@ function GuestReviewPage() {
     let ticket: { id: string; title: string | null; description: string | null } | null = null;
     if (c.data?.follow_up_ticket_id) {
       const t = await supabase.from('tickets').select('id, title, description').eq('id', c.data.follow_up_ticket_id).maybeSingle();
+      if (t.error) throw new Error('The linked ticket could not load.');
       ticket = t.data ?? null;
     }
     return { review: r.data, check: c.data, ticket };
@@ -63,19 +67,14 @@ function GuestReviewPage() {
   async function save(patch: Partial<{ responded: boolean; no_maintenance: boolean }>, close = false) {
     if (!role.userId || !review) return;
     setBusy(true);
-    const prev = check?.answers && typeof check.answers === 'object' ? check.answers as Record<string, unknown> : {};
-    const two_step = { responded: steps.responded, no_maintenance: steps.noMaintenance, ...patch };
-    const now = new Date().toISOString();
-    const row = { answers: { ...prev, two_step } as never,
-      ...(close ? { status: 'completed', completed_at: now, completed_by: role.userId, outcome: steps.ticketId ? 'needs_follow_up' : 'looks_good' } : { status: 'in_progress' }) };
-    const res = check
-      ? await supabase.from('routine_controls').update(row).eq('id', check.id)
-      : await supabase.from('routine_controls').insert({ ...row, kind: 'guest_review', event_key: key, property_id: review.property_id, guest_feedback_id: review.id,
-          title: `Guest review at ${address}`, due_at: now, team: 'guest_experience', assigned_to: role.userId, created_by: role.userId, is_demo: demoMode } as never);
-    setBusy(false);
-    if (res.error) { toast.error('Not saved. Try again.'); return; }
-    if (close) toast.success(`Review closed · ${address}`);
-    await Promise.all([qc.invalidateQueries({ queryKey: ['guest-review', reviewId] }), qc.invalidateQueries({ queryKey: ['operations-guest-reviews'] })]);
+    try {
+      const field = patch.responded !== undefined ? 'responded' : patch.no_maintenance !== undefined ? 'no_maintenance' : null;
+      await saveAction({ data: { reviewId, operation: close ? 'guest_review_close' : 'guest_review_step',
+        ...(field ? { field, value: patch[field] } : {}) } });
+      if (close) toast.success(`Review closed · ${address}`);
+      await Promise.all([qc.invalidateQueries({ queryKey: ['guest-review', reviewId] }), qc.invalidateQueries({ queryKey: ['operations-guest-reviews'] })]);
+    } catch (error) { toast.error(error instanceof Error ? error.message : 'Not saved. Try again.'); }
+    finally { setBusy(false); }
   }
 
   return <div className="mx-auto max-w-3xl space-y-5">

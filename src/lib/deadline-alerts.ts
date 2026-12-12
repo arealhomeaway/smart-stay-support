@@ -13,6 +13,7 @@
  */
 
 import { deadlineLine, filingAlertDue, plainDate, reminderLink, reminderRecipient } from "@/lib/claim-coordinator";
+import { ticketHash } from "./ticket-number";
 
 export const ALERT_KINDS = [
   "sla_response_warning",
@@ -51,7 +52,9 @@ export const CLAIM_WARNING_DAYS = 3;
 
 export type TicketForAlerts = {
   id: string;
-  ref?: string | null;
+  ref?: string | number | null;
+  created_at?: string | null;
+  reported_at?: string | null;
   title?: string | null;
   status: string;
   priority?: string | null;
@@ -108,7 +111,7 @@ function lateBy(minutes: number): string {
 }
 
 function ticketName(ticket: TicketForAlerts) {
-  return ticket.ref ? `${ticket.ref} · ${ticket.title ?? "Ticket"}` : (ticket.title ?? "Ticket");
+  return ticket.ref ? `${ticketHash(ticket)} · ${ticket.title ?? "Ticket"}` : (ticket.title ?? "Ticket");
 }
 
 /** Response and action-start clocks, warned once and breached once. */

@@ -9,6 +9,7 @@ import { useOwnerRecordHome } from "@/components/owner/useOwnerRecordHome";
 import { ownerHomeWorkOrders } from "@/lib/owner-home-records.functions";
 import { ownerWorkRows, ownerWorkStatus, mirrorWorkStatus, type OwnerWorkRead } from "@/lib/owner-home-records";
 import { shortDate } from "@/lib/owner-opportunity-board";
+import { ticketHash } from "@/lib/ticket-number";
 
 export const Route = createFileRoute("/_authenticated/owner_/work")({
   validateSearch: (search: Record<string, unknown>): { home?: string } => ({ ...(typeof search["home"] === "string" ? { home: search["home"] } : {}) }),
@@ -57,7 +58,7 @@ function OwnerWorkPage() {
           return (
             <article key={ticket.id} className="space-y-3 rounded-[14px] border border-portal-border bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
-                <div><p className="text-xs text-portal-muted">{homeName(ticket.property_id)} · Ticket #{ticket.ref}</p><h2 className="font-semibold">{review?.title ?? "Maintenance request"}</h2></div>
+                <div><p className="text-xs text-portal-muted">{homeName(ticket.property_id)} · Ticket {ticketHash(ticket)}</p><h2 className="font-semibold">{review?.title ?? "Maintenance request"}</h2></div>
                 <p className="text-sm text-portal-muted">{ownerWorkStatus(ticket.status)}</p>
               </div>
               <p className="text-sm text-portal-muted">Reported {shortDate(ticket.reported_at)}</p>

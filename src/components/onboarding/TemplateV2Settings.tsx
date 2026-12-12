@@ -47,6 +47,9 @@ import {
 import { OWNER_DEPENDENCIES, type OwnerDependency } from "@/lib/owner-dependency";
 import {
   CONDITION_OPTIONS,
+  OWNER_TARGETS,
+  ownerTargetFrom,
+  withOwnerTarget,
   PLAN_ANCHORS,
   anchorLabel,
   clauseLabel,
@@ -56,6 +59,7 @@ import {
   stepApplies,
   type ConditionClause,
   type OffsetUnit,
+  type OwnerTarget,
 } from "@/lib/plan-rules";
 import { HANDOFF_LOCK_NOTE, completeOpportunity, handoffLocked } from "@/lib/template-step-dialog";
 import { StepKindFields, type StepKindValue } from "@/components/onboarding/StepKindFields";
@@ -194,7 +198,8 @@ function StepDialog({ templateId, step, onClose, onSave, onRemove, saving, fileS
   const [doneWhen, setDoneWhen] = useState(step.done_when ?? "");
   const videoUrl = step.video_url ?? "";
   const stored = readCondition(step.condition);
-  const [clauses, setClauses] = useState<ConditionClause[]>(stored.condition?.all ?? []);
+  const [clauses, setClauses] = useState<ConditionClause[]>((stored.condition?.all ?? []).filter((c) => c.field !== "owner_target"));
+  const [ownerTarget, setOwnerTarget] = useState<OwnerTarget>(ownerTargetFrom(stored.condition));
   const toggleClause = (c: ConditionClause) =>
     setClauses((cur) => (cur.some((x) => x.field === c.field && x.value === c.value) ? cur.filter((x) => !(x.field === c.field && x.value === c.value)) : [...cur, c]));
   const offsetNum = offset.trim() === "" || Number.isNaN(Number(offset)) ? null : Math.round(Number(offset));
@@ -247,6 +252,11 @@ function StepDialog({ templateId, step, onClose, onSave, onRemove, saving, fileS
             </p>
           </div>
           <div className="space-y-1 sm:col-span-2 rounded-md border border-border p-3">
+            <Label htmlFor="owner-target">Owner Target</Label>
+            <Select value={ownerTarget} onValueChange={(v) => setOwnerTarget(v as OwnerTarget)}>
+              <SelectTrigger id="owner-target"><SelectValue /></SelectTrigger>
+              <SelectContent>{OWNER_TARGETS.map((target) => <SelectItem key={target.value} value={target.value}>{target.label}</SelectItem>)}</SelectContent>
+            </Select>
             <Label>Include this step only when</Label>
             <div className="mt-1 flex flex-wrap gap-2">
               {CONDITION_OPTIONS.map((o) => {
@@ -383,7 +393,7 @@ function StepDialog({ templateId, step, onClose, onSave, onRemove, saving, fileS
                 description: description.trim() || null,
                 doneWhen: doneWhen.trim() || null,
                 videoUrl: videoUrl.trim() || null,
-                condition: clauses.length ? { all: clauses } : null,
+                condition: withOwnerTarget(clauses, ownerTarget),
                 opportunity: eligible ? opp : null,
               }, fileSources.ready ? showFrom : null, kinds.ready ? kind : null)
             }
@@ -422,6 +432,7 @@ export function TemplateV2Settings({ templateId }: { templateId: string }) {
   const [bulkOpen, setBulkOpen] = useState(false);
   const [pvFurnishing, setPvFurnishing] = useState("full_furnishing");
   const [pvModules, setPvModules] = useState<string[]>([]);
+  const [pvOwnerType, setPvOwnerType] = useState("Standard Owner");
   useEffect(() => setStages(q.data?.stages ?? []), [q.data?.stages]);
   useEffect(() => {
     const available = new Set((q.data?.steps ?? []).map((step) => step.id));
@@ -480,7 +491,8 @@ export function TemplateV2Settings({ templateId }: { templateId: string }) {
   const onDragEnd = (e: DragEndEvent) => {
     if (!e.over || e.active.id === e.over.id) return;
     const from = stages.findIndex((s) => s.id === e.active.id);
-    const to = stages.findIndex((s) => s.id === e.over!.id);
+    const overId = e.over.id;
+    const to = stages.findIndex((s) => s.id === overId);
     const next = arrayMove(stages, from, to);
     setStages(next);
     reorderM.mutate(next.map((s) => s.id));
@@ -648,6 +660,10 @@ export function TemplateV2Settings({ templateId }: { templateId: string }) {
       <details className="rounded-md border border-border p-3 text-sm">
         <summary className="cursor-pointer font-medium">Preview which steps a home would get</summary>
         <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Select value={pvOwnerType} onValueChange={setPvOwnerType}>
+            <SelectTrigger className="w-60" aria-label="Owner Type"><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="Standard Owner">Standard Owner</SelectItem><SelectItem value="Active Owner">Active Owner</SelectItem></SelectContent>
+          </Select>
           <Select value={pvFurnishing} onValueChange={setPvFurnishing}>
             <SelectTrigger className="w-60" aria-label="Furnishing"><SelectValue /></SelectTrigger>
             <SelectContent>
@@ -664,7 +680,7 @@ export function TemplateV2Settings({ templateId }: { templateId: string }) {
         </div>
         {(() => {
           const live = steps.filter((s) => s.is_active);
-          const out = live.filter((s) => !stepApplies(readCondition(s.condition).condition, { furnishing_scope: pvFurnishing, modules: pvModules }));
+          const out = live.filter((s) => !stepApplies(readCondition(s.condition).condition, { furnishing_scope: pvFurnishing, modules: pvModules, owner_type: pvOwnerType }));
           return (
             <div className="mt-2 text-xs text-muted-foreground">
               <p>{live.length - out.length} of {live.length} active steps would be created.</p>

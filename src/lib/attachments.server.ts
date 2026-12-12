@@ -1,4 +1,5 @@
 import { formatPropertyLabel } from "@/lib/property-label";
+import { ticketHash } from "./ticket-number";
 /**
  * Server-only file handling for Resolve attachments.
  *
@@ -162,7 +163,7 @@ async function loadRecord(
   if (entityType === "ticket") {
     const { data, error } = await supabaseAdmin
       .from("tickets")
-      .select("id, ref, title, property_id, status, archived_at, is_demo")
+      .select("id, ref, created_at, title, property_id, status, archived_at, is_demo")
       .eq("id", entityId)
       .maybeSingle();
     if (error || !data) throw new Error("That ticket could not be found.");
@@ -171,8 +172,8 @@ async function loadRecord(
       closed: data.status === "closed" || data.archived_at != null,
       // Sharing a file does not also authorize the Ticket's internal narrative.
       label: isStaff(viewer)
-        ? `ARHA-${data.ref} ${data.title}`
-        : `Property work · Ticket #${data.ref}`,
+        ? `${ticketHash(data)} ${data.title}`
+        : `Property work · Ticket ${ticketHash(data)}`,
       isDemo: data.is_demo,
     };
   }

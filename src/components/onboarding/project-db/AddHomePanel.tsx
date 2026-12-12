@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useDemo } from "@/components/DemoProvider";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -67,6 +68,7 @@ export function AddHomePanel(p: {
   existing: HomeRow[];
   onDone: (r: AddResult) => void;
 }) {
+  const { demoMode } = useDemo();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [contract, setContract] = useState<"yes" | "no" | null>(null);
   const [choice, setChoice] = useState<HomeChoice | null>(null);
@@ -173,11 +175,11 @@ export function AddHomePanel(p: {
     try {
       // 1. The property, when it is new (the existing OwnerRez import or manual form).
       if (!propertyId && choice.kind === "listing") {
-        const r = await importHome({ data: { listingId: choice.listing.listingId, linkToPropertyId: "likely" in choice.listing ? choice.listing.likely?.id ?? null : null, isDemo: false, milestones: { plannedClosingOn: dates.closing || null, actualClosingOn: null, accessOn: null }, owner: { name: null, email: null, phone: null } } });
+        const r = await importHome({ data: { listingId: choice.listing.listingId, linkToPropertyId: "likely" in choice.listing ? choice.listing.likely?.id ?? null : null, isDemo: demoMode, milestones: { plannedClosingOn: dates.closing || null, actualClosingOn: null, accessOn: null }, owner: { name: null, email: null, phone: null } } });
         propertyId = r.property.id;
         name = formatPropertyLabel({ name: r.property.name, address_line1: r.property.address }).primary;
       } else if (!propertyId) {
-        const r = await manualHome({ data: { name: manual.name, addressLine1: manual.addressLine1, unit: manual.unit || null, city: manual.city, state: manual.state, postalCode: manual.postalCode, market: null, ownerRecordId: null, ownerName: manual.ownerName || null, ownerEmail: manual.ownerEmail || null, ownerPhone: null, ownerRezPropertyId: null, isDemo: false, milestones: { plannedClosingOn: dates.closing || null, actualClosingOn: null, accessOn: null } } });
+        const r = await manualHome({ data: { name: manual.name, addressLine1: manual.addressLine1, unit: manual.unit || null, city: manual.city, state: manual.state, postalCode: manual.postalCode, market: null, ownerRecordId: null, ownerName: manual.ownerName || null, ownerEmail: manual.ownerEmail || null, ownerPhone: null, ownerRezPropertyId: null, isDemo: demoMode, milestones: { plannedClosingOn: dates.closing || null, actualClosingOn: null, accessOn: null } } });
         propertyId = r.property.id;
         name = formatPropertyLabel({ name: r.property.name, address_line1: manual.addressLine1, unit: manual.unit }).primary;
       }

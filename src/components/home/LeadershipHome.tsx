@@ -25,6 +25,7 @@ import { useHomeBannerPhotos } from "@/hooks/useHomeBannerPhotos";
 import { bannerCaption, dailyHomePhoto } from "@/lib/daily-home-photo";
 import heroImage from "@/assets/hero-arha-property.jpg";
 import { Progress } from "@/components/ui/progress";
+import { ticketHash } from "@/lib/ticket-number";
 
 const dateLabel = (value: string | null) =>
   value
@@ -399,7 +400,7 @@ export function LeadershipHome() {
                         <span className="min-w-0 flex-1">
                           <span className="block font-semibold [overflow-wrap:anywhere]">
                             {t.title || "Ticket"}
-                            {t.ref ? ` #${t.ref}` : ""}
+                            {t.ref ? ` ${ticketHash(t)}` : ""}
                           </span>
                           <span className="mt-1 block text-xs text-muted-foreground">
                             {formatPropertyLabel(t.properties).primary}

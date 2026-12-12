@@ -15,6 +15,22 @@ describe("plan step conditions", () => {
   it("a step with no conditions applies to every home", () => {
     expect(stepApplies(null, { furnishing_scope: null, modules: null })).toBe(true);
   });
+  it("All owners includes both Active Owner and Standard Owner homes", () => {
+    for (const owner_type of ["Active Owner", "Standard Owner"]) {
+      expect(stepApplies({ all: [{ field: "owner_target", value: "all" }] }, { owner_type, furnishing_scope: null, modules: [] })).toBe(true);
+    }
+  });
+  it("Active Owner only excludes Standard Owner homes regardless of module drift", () => {
+    const condition = { all: [{ field: "owner_target" as const, value: "active_owner" }] };
+    expect(stepApplies(condition, { owner_type: "Active Owner", furnishing_scope: null, modules: [] })).toBe(true);
+    expect(stepApplies(condition, { owner_type: "Standard Owner", furnishing_scope: null, modules: ["active_owner"] })).toBe(false);
+  });
+  it("Standard Owner only excludes Active Owner and unclassified homes", () => {
+    const condition = { all: [{ field: "owner_target" as const, value: "standard_owner" }] };
+    expect(stepApplies(condition, { owner_type: "Standard Owner", furnishing_scope: null, modules: [] })).toBe(true);
+    expect(stepApplies(condition, { owner_type: "Active Owner", furnishing_scope: null, modules: [] })).toBe(false);
+    expect(stepApplies(condition, { owner_type: null, furnishing_scope: null, modules: [] })).toBe(false);
+  });
   it("refuses free-form condition text", () => {
     expect(conditionFromCsv("module=swimming").error).not.toBeNull();
     expect(conditionToCsv(conditionFromCsv("furnishing_scope=full_furnishing; module=pool").condition)).toBe(

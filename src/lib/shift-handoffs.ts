@@ -10,6 +10,7 @@ import { currentOwnerId } from "@/lib/matters";
 import { isQuietNotion } from "@/lib/notion-ticket-display";
 import { OPEN_STATUSES } from "@/lib/tickets";
 import { addDays, cellBlocks, centralDate, centralInstant, centralToday, type SOverride, type SShift } from "@/lib/team-schedule";
+import { ticketNumber } from "./ticket-number";
 
 export const SH_COORDINATOR_CODES = ["ge_day", "ge_evening", "ge_parttime", "po_day", "po_evening"] as const;
 /** Register: a waiting Right now handoff is late after 15 minutes. */
@@ -66,7 +67,7 @@ export type SHHandoff = {
   accepted_at: string | null;
   created_at: string;
   is_demo: boolean;
-  ticket: { id: string; ref: number | null; title: string | null; priority: string | null; is_demo: boolean; functional_role_code: string | null } | null;
+  ticket: { id: string; ref: number | null; created_at?: string | null; title: string | null; priority: string | null; is_demo: boolean; functional_role_code: string | null } | null;
 };
 export type SHInput = {
   roles: SHRole[];
@@ -255,6 +256,7 @@ export type SHRow = {
   id: string;
   ticketId: string;
   ticketRef: number | null;
+  ticketDisplayRef: string;
   ticketTitle: string;
   kind: SHKind;
   fromLabel: string;
@@ -307,6 +309,7 @@ export function handoffRow(input: SHInput, h: SHHandoff, now: Date = new Date())
     id: h.id,
     ticketId: h.ticket_id,
     ticketRef: h.ticket?.ref ?? null,
+    ticketDisplayRef: ticketNumber(h.ticket),
     ticketTitle: h.ticket?.title ?? "Ticket",
     kind: handoffKind(h, input.records),
     fromLabel: roleLabel(fromCode, input.roles),

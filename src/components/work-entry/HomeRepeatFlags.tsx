@@ -6,6 +6,7 @@ import { useDemo } from "@/components/DemoProvider";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { repeatLine } from "@/lib/record-work";
 import { usDate } from "@/lib/dates";
+import { ticketNumber } from "@/lib/ticket-number";
 
 type Flag = {
   property_id: string;
@@ -50,7 +51,7 @@ export function HomeRepeatFlags({ propertyId }: { propertyId: string }) {
   );
 }
 
-type RepeatEntry = { id: string; at: string; what: string; did: string | null; ticketRef: number | null; ticketId: string | null };
+type RepeatEntry = { id: string; at: string; what: string; did: string | null; ticketRef: string | null; ticketId: string | null };
 
 /** The entries behind one repeat line: One touch saves with what was done, and tickets. */
 function RepeatEntries({ propertyId, flag }: { propertyId: string; flag: Flag }) {
@@ -69,7 +70,7 @@ function RepeatEntries({ propertyId, flag }: { propertyId: string; flag: Flag })
           .order("occurred_at", { ascending: false }),
         supabase
           .from("tickets")
-          .select("id, ref, title, reported_at")
+          .select("id, ref, created_at, title, reported_at")
           .eq("property_id", propertyId)
           .eq("work_type_id", flag.work_type_id)
           .is("archived_at", null)
@@ -93,7 +94,7 @@ function RepeatEntries({ propertyId, flag }: { propertyId: string; flag: Flag })
         at: t.reported_at,
         what: t.title ?? "",
         did: null,
-        ticketRef: t.ref ?? null,
+        ticketRef: ticketNumber(t) || null,
         ticketId: t.id,
       }));
       return [...a, ...b].sort((x, y) => y.at.localeCompare(x.at));

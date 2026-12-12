@@ -1,5 +1,5 @@
 import { EmailTestChip } from "@/components/EmailTestChip";
-import { ticketHash } from "@/lib/ticket-number";
+import { ticketHash, ticketNumber } from "@/lib/ticket-number";
 import { guestClockView, guestIsWaiting } from "@/lib/ticket-deadline";
 import { useFeatureFlags } from "@/lib/feature-flags";
 import { isEmailTestTicket, seesEmailTestRecords, ticketShownInLens } from "@/lib/email-intake";
@@ -1360,7 +1360,7 @@ export function TicketWorkspace({ ticketId, onClose }: { ticketId: string; onClo
             )}
             <div className="min-w-0">
               <h1 className="text-2xl font-semibold sm:text-3xl">{ticket.title}</h1>
-              <TicketHeaderLine address={headerAddress} occupancy={occupancy} ticketRef={ticket.ref} />
+              <TicketHeaderLine address={headerAddress} occupancy={occupancy} ticketRef={ticketNumber(ticket)} />
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 {isEmailTestTicket(ticket) ? <EmailTestChip /> : null}
                 {/* Guided tours (Nov 16): the urgency step points here. */}
@@ -1476,6 +1476,7 @@ export function TicketWorkspace({ ticketId, onClose }: { ticketId: string; onClo
 
               {/* Build 12 (register BN10): the arrival check steps. */}
               {isArrivalCheckTicket(ticket) && <ArrivalCheckPanel ticketId={ticket.id} propertyId={ticket.property_id ?? null} readOnly={role.readOnly} />}
+              {typeof ticket["linked_feedback_id"] === "string" && <Button asChild variant="outline" className="min-h-11"><Link to="/routines/guest-review/$reviewId" params={{ reviewId: ticket["linked_feedback_id"] }}>Open guest review</Link></Button>}
               {(ticket as { guest_feedback_id?: string | null }).guest_feedback_id && (
                 <div className="mt-2">
                   <GuestFeedbackFollowUpPanel
@@ -2262,7 +2263,7 @@ function MoreActions({
               <Label className="text-xs text-muted-foreground">Archive</Label>
               <ArchiveTicketButton
                 ticketId={String(ticket["id"])}
-                ticketRef={String(ticket["ref"] ?? "")}
+                ticketRef={ticketNumber({ ref: typeof ticket["ref"] === "number" || typeof ticket["ref"] === "string" ? ticket["ref"] : null, created_at: typeof ticket["created_at"] === "string" ? ticket["created_at"] : null })}
                 onDone={() => void onArchived()}
               />
             </div>

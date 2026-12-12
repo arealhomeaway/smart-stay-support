@@ -42,7 +42,7 @@ export async function sweepDeadlineAlerts(supabase: Client, now = new Date()) {
     supabase
       .from("tickets")
       .select(
-        "id, ref, title, status, priority, assigned_to, acknowledged_at, action_started_at, response_due_at, action_due_at, is_demo",
+        "id, ref, created_at, reported_at, title, status, priority, assigned_to, acknowledged_at, action_started_at, response_due_at, action_due_at, is_demo",
       )
       .not("assigned_to", "is", null)
       .not("status", "in", "(resolved,closed,deleted)"),

@@ -29,7 +29,7 @@ async function loadShiftHandoffs(demo: boolean): Promise<SHInput> {
     supabase
       .from("handoffs")
       .select(
-        "id, ticket_id, from_user, to_user, to_role_code, handoff_type, priority, actions_completed, current_status, next_action, due_at, status, responded_at, response_reason, accepted_at, created_at, is_demo, ticket:tickets(id, ref, title, priority, is_demo, functional_role_code)",
+        "id, ticket_id, from_user, to_user, to_role_code, handoff_type, priority, actions_completed, current_status, next_action, due_at, status, responded_at, response_reason, accepted_at, created_at, is_demo, ticket:tickets(id, ref, created_at, title, priority, is_demo, functional_role_code)",
       )
       .or(`created_at.gte.${since},status.eq.pending`)
       .order("created_at", { ascending: false })

@@ -148,3 +148,32 @@ export const recordRoutineCheck = createServerFn({ method: "POST" })
     }
     return { routineId, ticketId: null, alreadySaved: false, openTicketForm: a.outcome === "needs_follow_up" };
   });
+
+/** Explicit two-step operations never fall back to separate browser writes. */
+export const saveGuestReviewAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({
+    reviewId: z.string().uuid(),
+    operation: z.enum(["guest_review_step", "guest_review_ticket", "guest_review_close"]),
+    field: z.enum(["responded", "no_maintenance"]).optional(),
+    value: z.boolean().optional(),
+    propertyId: z.string().uuid().optional(),
+    description: z.string().trim().min(1).max(300).optional(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const result = await (context.supabase as unknown as Loose).rpc("record_routine_check", {
+      _check: { kind: "guest_review", feedback_id: data.reviewId, operation: data.operation,
+        ...(data.field ? { field: data.field, value: data.value } : {}),
+        ...(data.propertyId ? { property_id: data.propertyId } : {}),
+        ...(data.description ? { description: data.description } : {}),
+      },
+    });
+    if (result.error) {
+      if (["PGRST202", "42883"].includes(result.error.code ?? "") || /Choose how it went|Choose a check/.test(result.error.message))
+        throw new Error("Guest-review linking is not ready yet. Nothing was saved.");
+      throw new Error(result.error.message);
+    }
+    const saved = result.data as { routine_id: string; ticket_id: string | null; already_saved: boolean } | null;
+    if (!saved?.routine_id) throw new Error("The review save did not return a result.");
+    return saved;
+  });

@@ -86,6 +86,7 @@ function fixture(partiallySaved = false, allowOwnerContactRead = false) {
           // fixture marks a default plan with the same steps the tests expect.
           "onboarding_templates",
           "onboarding_template_tasks",
+          "onboarding_projects",
         ].includes(table)
       )
         throw new Error(`Unexpected owner contact or other access: ${table}`);
@@ -109,6 +110,7 @@ function fixture(partiallySaved = false, allowOwnerContactRead = false) {
         },
         is: (key: string, value: unknown) => query.eq(key, value),
         order: () => query,
+        neq: () => query,
         in: () => query,
         range: async () => {
           const data =
@@ -136,6 +138,8 @@ function fixture(partiallySaved = false, allowOwnerContactRead = false) {
               ? null
               : table === "properties"
               ? property
+              : table === "onboarding_projects"
+              ? { owner_type: "Standard Owner", furnishing_scope: "full_furnishing", modules: [] }
               : { id: "approval", title: "QA decision", detail: "", status: "pending" },
           error: null,
         }),

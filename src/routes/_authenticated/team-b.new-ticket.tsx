@@ -1,7 +1,7 @@
 import { BreezewayAssigneePicker } from '@/components/operations/BreezewayAssigneePicker';
 import { createFileRoute, useNavigate, useRouter } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { Lock } from 'lucide-react';
@@ -15,7 +15,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { formatPropertyLabel } from '@/lib/property-label';
-import { reviewCheckKey } from '@/lib/record-routine';
+import { saveGuestReviewAction } from '@/lib/record-routine.functions';
+import { reviewTicketDescription } from '@/lib/guest-review-steps';
 import { OperationsPriority } from '@/components/operations/TeamBQueue';
 import { DEFAULT_TEAM_B_TYPE, TEAM_B_TICKET_TYPES, newTicketProblem, teamBTicketDue, teamBType } from '@/lib/team-b-new-ticket';
 import { dueDateLabel } from '@/lib/ticket-due-date';
@@ -53,6 +54,7 @@ function NewTeamBTicketPage() {
   const qc = useQueryClient();
   const optionsFn = useServerFn(breezewayCreationOptions);
   const sendFn = useServerFn(createBreezewayOutboundTask);
+  const reviewAction = useServerFn(saveGuestReviewAction);
   const [propertyId, setPropertyId] = useState(search.property ?? '');
   const [typeKey, setTypeKey] = useState<string>(DEFAULT_TEAM_B_TYPE);
   const [description, setDescription] = useState(search.description ?? '');
@@ -67,6 +69,20 @@ function NewTeamBTicketPage() {
   const due = useMemo(() => teamBTicketDue(typeKey, now), [typeKey, now]);
   const [scheduledDate, setScheduledDate] = useState(due.dueOn);
   const instructions = useTemplateInstructions(templateId === 'none' ? null : Number(templateId), sendWorkOrder);
+  const reviewContext = useQuery({ queryKey: ['new-ticket-review', search.review], enabled: Boolean(search.review) && demoReady,
+    queryFn: async () => {
+      if (!search.review) throw new Error('No review was selected.');
+      const r = await supabase.from('guest_feedback').select('id, property_id, summary, is_demo, feedback_type')
+        .eq('id', search.review).eq('is_demo', demoMode).eq('feedback_type', 'external_review').single();
+      if (r.error) throw new Error('The guest review could not load.');
+      return r.data;
+    } });
+  useEffect(() => {
+    if (!reviewContext.data) return;
+    setPropertyId(reviewContext.data.property_id ?? '');
+    setDescription(reviewTicketDescription(reviewContext.data.summary ?? ''));
+    setTypeKey('standard');
+  }, [reviewContext.data]);
 
   const homes = useQuery({ queryKey: ['team-b-new-ticket-homes', demoMode], enabled: demoReady, queryFn: async () => {
     const r = await supabase.from('properties').select('id, name, nickname, address_line1, unit, city, state, postal_code, ownerrez_property_id, lifecycle_status')
@@ -83,12 +99,13 @@ function NewTeamBTicketPage() {
   const vendors = options.data?.vendors ?? [];
   const people = options.data?.assignees ?? [];
   const templates = options.data?.templates ?? [];
-  const back = () => router.history.back();
+  const back = () => search.review ? void navigate({ to: '/routines/guest-review/$reviewId', params: { reviewId: search.review } }) : router.history.back();
 
   async function create() {
     const problem = newTicketProblem({ propertyId, description, sendWorkOrder, vendorId: vendorId || (assigneeIds.length ? 'breezeway' : ''), scheduledDate });
     if (problem) { toast.error(problem); return; }
     if (!role.userId || role.readOnly || saving) return;
+    if (search.review && (!reviewContext.data?.property_id || reviewContext.isError)) { toast.error('The guest review must load before creating its ticket.'); return; }
     if (sendWorkOrder && templateId !== 'none' && instructions.loading) return;
     const vendor = vendors.find(row => row.id === vendorId);
     if (sendWorkOrder && vendorId && !vendor) { toast.error('Choose a vendor for the work order'); return; }
@@ -98,6 +115,15 @@ function NewTeamBTicketPage() {
       const wt = await supabase.from('work_types').select('id, category, bucket, functional_role_code, playbook_id').eq('name', type.workType).eq('active', true).maybeSingle();
       if (wt.error || !wt.data) throw new Error('This ticket type is not set up. Ask an Admin.');
       const at = new Date().toISOString();
+      let ticketId: string;
+      if (search.review) {
+        const linked = await reviewAction({ data: { reviewId: search.review, operation: 'guest_review_ticket', propertyId, description: description.trim() } });
+        if (!linked.ticket_id) throw new Error('The review did not return its ticket.');
+        ticketId = linked.ticket_id;
+        createdTicketId = ticketId;
+        void qc.invalidateQueries({ queryKey: ['guest-review', search.review] });
+        void qc.invalidateQueries({ queryKey: ['operations-guest-reviews'] });
+      } else {
       const ins = await supabase.from('tickets').insert({
         is_demo: demoMode, record_type: 'active_task', title: description.trim(), description: description.trim(),
         property_id: propertyId, work_type_id: wt.data.id, entry_kind: 'maintenance', category: wt.data.category ?? 'other',
@@ -110,18 +136,9 @@ function NewTeamBTicketPage() {
       } as never).select('id').single();
       if (ins.error) throw new Error(ins.error.code === '23505' ? 'A ticket already links to this review.' : 'Ticket not created. Try again.');
       createdTicketId = (ins.data as { id: string }).id;
-      const ticketId = createdTicketId;
-      const lines = ['Ticket created.', ...(search.review ? ['Created from a guest review.'] : [])];
-      await supabase.from('ticket_activity').insert(lines.map(body => ({ ticket_id: ticketId, author_id: role.userId, kind: 'created', event_type: 'created', body })));
-      if (search.review) {
-        const key = reviewCheckKey(search.review);
-        const ex = await supabase.from('routine_controls').select('id').eq('kind', 'guest_review').eq('event_key', key).maybeSingle();
-        const link = ex.data
-          ? await supabase.from('routine_controls').update({ follow_up_ticket_id: ticketId }).eq('id', ex.data.id)
-          : await supabase.from('routine_controls').insert({ kind: 'guest_review', event_key: key, guest_feedback_id: search.review, property_id: propertyId, status: 'in_progress',
-              title: 'Guest review', due_at: at, team: 'guest_experience', assigned_to: role.userId, created_by: role.userId, is_demo: demoMode, follow_up_ticket_id: ticketId } as never);
-        if (link.error) toast.error('Ticket created, but linking it to the review failed.');
-        void qc.invalidateQueries({ queryKey: ['guest-review', search.review] });
+      ticketId = createdTicketId;
+      const history = await supabase.from('ticket_activity').insert({ ticket_id: ticketId, author_id: role.userId, kind: 'created', event_type: 'created', body: 'Ticket created.' });
+      if (history.error) throw new Error('The ticket history could not be saved.');
       }
       void qc.invalidateQueries({ queryKey: ['operations-queue-tickets'] });
 
@@ -163,12 +180,12 @@ function NewTeamBTicketPage() {
     {search.review && <Badge className="border-transparent bg-success/15 text-success">From a guest review. The ticket links back to it.</Badge>}
     <section className="space-y-5 rounded-xl border border-border bg-card p-5">
       <div className="space-y-2"><Label htmlFor="nt-property">Property</Label>
-        <select id="nt-property" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={propertyId} onChange={e => setPropertyId(e.target.value)}>
+        <select id="nt-property" disabled={Boolean(search.review)} className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={propertyId} onChange={e => setPropertyId(e.target.value)}>
           <option value="">{homes.isLoading ? 'Loading homes...' : 'Choose a property'}</option>
           {(homes.data ?? []).map(h => <option key={h.id} value={h.id}>{h.label}</option>)}
         </select></div>
       <div className="space-y-2"><Label htmlFor="nt-type">Ticket type</Label>
-        <select id="nt-type" className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={typeKey} onChange={e => setTypeKey(e.target.value)}>
+        <select id="nt-type" disabled={Boolean(search.review)} className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm" value={typeKey} onChange={e => setTypeKey(e.target.value)}>
           {TEAM_B_TICKET_TYPES.map(t => <option key={t.key} value={t.key}>{t.label}</option>)}
         </select></div>
       <div className="space-y-2"><Label htmlFor="nt-desc">Description</Label>

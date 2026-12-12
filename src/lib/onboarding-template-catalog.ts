@@ -8,6 +8,7 @@
  */
 
 import { MASTER_ONBOARDING_TEMPLATE, type TemplateTask } from "./onboarding-template";
+import { readCondition } from "./plan-rules";
 
 export const BUILT_IN_TEMPLATE_KEY = "arha_full_furnishing";
 
@@ -28,6 +29,7 @@ export type TemplateTaskRow = {
   breezeway_template_id: string | null;
   subtasks: string[] | null;
   tags?: string[] | null;
+  condition?: unknown;
 };
 
 export type TemplateRow = {
@@ -82,6 +84,7 @@ export function toTemplateTask(row: TemplateTaskRow): TemplateTask {
   if (subs.length) task.subtasks = subs;
   const tags = (row.tags ?? []).map((t) => t.trim()).filter(Boolean);
   if (tags.length) task.tags = tags;
+  if (row.condition) task.condition = readCondition(row.condition).condition;
   return task;
 }
 

@@ -1,5 +1,15 @@
 # Roadmap
 
+## Remaining work (Emily, Dec 12)
+- [x] Native simultaneous Outlook intake practiced: actual advisory contention, one request/two emails/two receipts, replay unchanged. Ready for named application approval.
+- [x] Signed-in Onboarding staff saved two clearly marked demo homes: missing homeowner flagged; homeowner name/no email/date creates one draft program with actor-bound checkpoints and follow-ups. Owner page reads back cards. No owner notices created. Full login/closing completion is not verified; published-plan creation remains leadership-only.
+- [x] All 36 Operations acceptance elements compared with source/spec; cleaning coverage checked against live mirrors, matches, creator and gate. Full results and remaining gaps in docs/remaining-work-dec12.md.
+- [x] Built canonical guest-review linking and independent progress/close; isolated practice passes. Waits for Approved: apply guest-review-ticket-linking before real browser saves.
+- [x] Added Owner Target in the existing condition/snapshot model; both generation paths covered and isolated practice passes. Waits for Approved: apply onboarding-owner-target.
+- [x] Extended shared #79 display formatting; live seven alert functions already formatted. Fern/Daniel module mismatch confirmed; existing ao-module-sync remains approval-gated. Date-less legacy projections still need separate completion.
+- [ ] Clean up the two approved demo homes and their retained setup/program records through the signed-in app; temporary Admin cleanup access requested. Remove all temporary test access afterwards.
+- [ ] Finish final full-suite run against current code (running); baseline run overlapped edits and reported six transitional failures, not a stable pre-change baseline.
+
 ## Cards never close by themselves (Emily, Dec 11): only the homeowner closes a card
 - [x] Applied ao-no-auto-close (0415): 12 cards reopened.
 - [x] Checked documents on the 12 reopened cards: none shared with homeowners.

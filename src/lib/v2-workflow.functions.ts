@@ -185,7 +185,7 @@ export const saveTemplateStepV2 = createServerFn({ method: "POST" })
         doneWhen: z.string().trim().max(5000).nullable().optional(),
         videoUrl: z.string().trim().max(1000).regex(/^https:\/\//, "Video link must start with https://").nullable().optional(),
         condition: z
-          .object({ all: z.array(z.object({ field: z.enum(["furnishing_scope", "module"]), value: z.string().max(60) })).max(10) })
+          .object({ all: z.array(z.object({ field: z.enum(["furnishing_scope", "module", "owner_target"]), value: z.string().max(60) })).max(10) })
           .nullable()
           .optional(),
         opportunity: opportunitySchema,

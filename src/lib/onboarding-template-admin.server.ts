@@ -25,7 +25,7 @@ import type { TemplateTask } from "./onboarding-template";
 type Client = SupabaseClient<Database>;
 
 const TASK_COLUMNS =
-  "id, template_id, stage, title, role, detail, sort_order, blocks_handoff, requires_owner_approval, owner_approval_when_active_owner, evidence_required, schedule_anchor, offset_days, breezeway_template_id, subtasks, tags";
+  "id, template_id, stage, title, role, detail, sort_order, blocks_handoff, requires_owner_approval, owner_approval_when_active_owner, evidence_required, schedule_anchor, offset_days, breezeway_template_id, subtasks, tags, condition";
 
 async function assertOnboardingStaff(supabase: Client, userId: string) {
   const { data, error } = await supabase.rpc("is_onboarding_staff", { _user_id: userId });

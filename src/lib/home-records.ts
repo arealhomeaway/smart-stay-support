@@ -188,7 +188,7 @@ export type FinancialRequestRow = {
 
 export type LineContext = {
   /** Ticket id -> ref, for link labels. */
-  ticketRefs: Record<string, number | null>;
+  ticketRefs: Record<string, number | string | null>;
   /** User id -> role label (never a name). */
   roles: Record<string, string>;
   /** Lower-cased vendor company name -> display name (Breezeway assignees that are vendor companies). */

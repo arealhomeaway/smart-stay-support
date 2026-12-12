@@ -20,6 +20,7 @@ import { masterStageForLegacyTask } from "./onboarding-stage-map";
 import { formatPropertyLabel } from "./property-label";
 import { MASTER_ONBOARDING_TEMPLATE, TEMPLATE_KEY, type TemplateTask } from "./onboarding-template";
 import { offsetFromAccess, setupWindowDays } from "./onboarding-schedule";
+import { stepApplies } from "./plan-rules";
 
 import { writeAudit } from "./audit.server";
 import { seatForTask, type SeatCode } from "./onboarding-ownership";
@@ -100,6 +101,11 @@ async function loadContext(supabase: Client, propertyId: string) {
     .single();
   if (property.error) throw property.error;
 
+  const project = await supabase.from("onboarding_projects").select("owner_type, furnishing_scope, modules")
+    .eq("property_id", propertyId).neq("status", "cancelled").maybeSingle();
+  if (project.error) throw project.error;
+  const scope = project.data ?? { owner_type: null, furnishing_scope: null, modules: null };
+
   const existing = await supabase
     .from("onboarding_tasks")
     .select(
@@ -136,7 +142,7 @@ async function loadContext(supabase: Client, propertyId: string) {
       .filter((t) => !t.parent_task_id)
       .flatMap((t) => keysFor(t).map((key) => [key, t.id] as const)),
   );
-  return { property: property.data, anchors, taken, takenSubs, parentIdByKey, existing: rows };
+  return { property: property.data, scope, anchors, taken, takenSubs, parentIdByKey, existing: rows };
 }
 
 /**
@@ -183,7 +189,7 @@ export async function previewOnboardingTemplate(
   await assertOnboardingStaff(supabase, userId);
 
   const plan = await planFor(supabase, input.templateId);
-  const { anchors, taken, takenSubs, parentIdByKey } = await loadContext(
+  const { scope, anchors, taken, takenSubs, parentIdByKey } = await loadContext(
     supabase,
     input.propertyId,
   );
@@ -196,6 +202,10 @@ export async function previewOnboardingTemplate(
   const skipped: TemplatePreview["skipped"] = [];
   let subtasksToCreate = 0;
   plan.tasks.forEach((t, position) => {
+    if (!stepApplies(t.condition ?? null, scope)) {
+      skipped.push({ title: t.title, reason: "Does not apply to this home" });
+      return;
+    }
     const parentId = parentIdByKey.get(taskKey(t.stage, t.title));
     subtasksToCreate += (t.subtasks ?? []).filter(
       (title) => !parentId || !takenSubs.has(subKey(parentId, title)),
@@ -254,11 +264,12 @@ export async function applyOnboardingTemplate(
         );
   if (v2) return v2;
 
-  const plan = await planFor(supabase, input.templateId);
-  const { property, anchors, taken, takenSubs, parentIdByKey, existing } = await loadContext(
+  const sourcePlan = await planFor(supabase, input.templateId);
+  const { property, scope, anchors, taken, takenSubs, parentIdByKey, existing } = await loadContext(
     supabase,
     input.propertyId,
   );
+  const plan = { ...sourcePlan, tasks: sourcePlan.tasks.filter((t) => stepApplies(t.condition ?? null, scope)) };
 
   const positionOf = new Map(
     plan.tasks.map((t, position) => [taskKey(t.stage, t.title), position] as const),

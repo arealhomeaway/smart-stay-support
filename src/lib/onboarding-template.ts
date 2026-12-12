@@ -54,6 +54,7 @@ export type TemplateTask = {
   subtasks?: string[];
   /** Free-form step tags. "active_owner" marks work the homeowner does. */
   tags?: string[];
+  condition?: import("./plan-rules").StepCondition;
   sortOrder: number;
   /** The phase this task lived under before the 8-stage sequence. */
   legacyStage?: string;

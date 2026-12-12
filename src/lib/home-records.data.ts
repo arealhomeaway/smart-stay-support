@@ -5,6 +5,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { formatPropertyLabel } from "@/lib/property-label";
+import { ticketNumber } from "./ticket-number";
 import { roleLabels } from "@/lib/homeowner-has.data";
 import {
   approvalLine, breezewayLine, budgetItemLine, budgetLine, claimLine, expenseLine, expenseRecoveryLine, financialRequestLine,
@@ -112,12 +113,12 @@ export async function loadMonthRecords(month: string): Promise<MonthRecords> {
   ].filter((x): x is string => Boolean(x));
   const taskIds = approvals.filter((a) => a.entity_type === "onboarding_task" && a.entity_id).map((a) => a.entity_id as string);
   const [refs, roles, tasks] = await Promise.all([
-    chunked<{ id: string; ref: number | null }>("Tickets", ticketIds, (ids) => db.from("tickets").select("id, ref").in("id", ids)),
+    chunked<{ id: string; ref: number | null; created_at: string | null }>("Tickets", ticketIds, (ids) => db.from("tickets").select("id, ref, created_at").in("id", ids)),
     roleLabels(people),
     chunked<{ id: string; archived_at: string | null }>("Tasks", taskIds, (ids) => db.from("onboarding_tasks").select("id, archived_at").in("id", ids)),
   ]);
   const archivedTasks = new Set(tasks.filter((t) => t.archived_at).map((t) => t.id));
-  const ctx: LineContext = { ticketRefs: Object.fromEntries(refs.map((t) => [t.id, t.ref])), roles, vendorNames, expensesByTarget };
+  const ctx: LineContext = { ticketRefs: Object.fromEntries(refs.map((t) => [t.id, ticketNumber(t) || null])), roles, vendorNames, expensesByTarget };
 
   // A correction replaces the row it corrects.
   const corrected = new Set(recoveries.map((r) => r.corrects_id).filter(Boolean));

@@ -18,6 +18,12 @@ function ticket(over: Partial<TicketForAlerts> & { id: string }): TicketForAlert
 }
 
 describe("SLA breach warnings", () => {
+  it("uses the running number and creation month/year in Central time without changing alert timing", () => {
+    const now = new Date("2026-12-12T00:00:00Z");
+    const alerts = ticketSlaAlerts([ticket({ id: "numbered", ref: 5262, created_at: "2026-12-02T18:00:00Z", response_due_at: "2026-12-11T23:50:00Z" })], now);
+    expect(alerts[0]?.title.match(/#(\d+-\d{4})/)?.[1]).toBe("5262-1226");
+    expect(alerts[0]?.kind).toBe("sla_response_breached");
+  });
   it("warns shortly before a clock runs out and escalates once it has", () => {
     const alerts = ticketSlaAlerts(
       [

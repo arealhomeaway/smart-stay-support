@@ -112,7 +112,7 @@ function SupervisorCheck() {
               <li key={t.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
                 <span className="rounded bg-muted px-2 py-0.5 text-xs">{KIND_LABEL[kind]}</span>
                 <Link to="/tickets/$ticketId" params={{ ticketId: t.id }} className="font-medium hover:underline">
-                  {(t as Row).ref ? `#${(t as Row).ref} ` : ""}{t.title ?? "Ticket"}
+                  {(t as Row).ref ? `${ticketHash(t as Row)} ` : ""}{t.title ?? "Ticket"}
                 </Link>
                 <span className="text-muted-foreground">{usDateTime(t.updated_at ?? t.created_at)}</span>
                 <TicketDueLabel dueOn={(t as Row).due_on} locked={(t as Row).due_locked} />
