@@ -45,6 +45,7 @@ export const TEAM_QUEUE_COPY = {
   notionLine: "Imported from Notion. No clock.",
   waiting: (label: string) => `Waiting ${label}`,
   lateSuffix: "Late.",
+  morningWait: "Waiting for the morning shift",
   alert: {
     before: (sup: number, dir: number) => `If nobody takes it, a supervisor is alerted at ${sup} minutes and the director at ${dir}.`,
     supervisor: (dir: number) => `A supervisor has been alerted. The director is alerted at ${dir} minutes.`,

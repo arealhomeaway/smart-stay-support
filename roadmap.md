@@ -1,4 +1,5 @@
 # Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
+- [ ] Help #89: overnight Today/Routine wait for morning. Staged (docs/pending/overnight-morning-wait), tests pass; needs "Approved: apply overnight-morning-wait", then live check.
 - [x] Reproduced the blocker from the live check and prior canonical attempt: the home's own Help ticket caused "Other linked records must be kept." Trace itself was removed through the separately approved Dec 14 transaction.
 - [x] Applied property-delete-help-links as 0423 after Emily's exact approval; live function/ACL/audit readback passed, unrelated permissions and lifecycle rules unchanged. Fifty linked Help tickets and 15 Onboarding homes stayed unchanged.
 - [x] Isolated synthetic practice: 44 property-deletion tests passed, including Help retention/history, atomic rollback, repeat refusal and exact undo; live preflight fingerprints matched. Strengthened foreign-key fixture rerun pending while the full suite runs.

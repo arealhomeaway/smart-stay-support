@@ -195,7 +195,7 @@ export function AutomatedSourceQueue({
                 priority={t.priority}
                 guest={Boolean(t.guest_in_residence)}
                 home={rowHome(t)}
-                wait={arrival ? { text: arrival.text, late: arrival.urgent } : { text: waitLine(since, now, late), late }}
+                wait={arrival ? { text: arrival.text, late: arrival.urgent } : t.assignment_source === "morning_wait" && !t.assigned_to ? { text: TEAM_QUEUE_COPY.morningWait, late: false } : { text: waitLine(since, now, late), late }}
                 alert={alertLine(t.priority, sentAlertsFor(sent.data ?? [], since, t.id), cfg)}
                 breezewayUrl={rowBreezeway(t)}
                 nextStep={t.next_action ?? null}

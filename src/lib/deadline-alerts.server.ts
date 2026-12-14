@@ -36,6 +36,10 @@ export async function sweepDeadlineAlerts(supabase: Client, now = new Date()) {
   // Transitional Review deadlines for migrated vendors (14/7/1-day reminders, end-of-window review).
   const transitional = await supabase.rpc("vendor_transitional_sweep", {});
   if (transitional.error) throw new Error(transitional.error.message);
+  // Help #89: overnight Today/Routine tickets wait for the morning shift, then route normally.
+  // Skips quietly until docs/pending/overnight-morning-wait is applied.
+  const morning = await (supabase as unknown as { rpc: (n: string) => Promise<{ error: { code?: string; message: string } | null }> }).rpc("route_morning_waiting");
+  if (morning.error && morning.error.code !== "PGRST202" && morning.error.code !== "42883") throw new Error(morning.error.message);
   const since = new Date(now.getTime() - DEDUPE_DAYS * 86_400_000).toISOString();
 
   const [tickets, workOrders, claims] = await Promise.all([
