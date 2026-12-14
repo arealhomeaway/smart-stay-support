@@ -11,6 +11,7 @@ import {
   parseMyTasksPrefs,
   type MyTasksPrefs,
 } from "@/lib/onboarding-work-views";
+import { HOME_FILTERS_EMPTY, homeFilterCount } from "@/lib/my-tasks-home-filters";
 import type { DerivedStatus, TaskView } from "@/lib/onboarding-workflow";
 
 /** The page address part of a view (who, program, home, work state, search). */
@@ -54,7 +55,7 @@ export function openSettings(s: MyTasksViewSettings): { address: MyTasksAddress;
   if (v.q) address.q = v.q;
   return {
     address,
-    prefs: { quick: v.quick, sort: v.sort, group: v.group, from: v.from, to: v.to, types: v.types, layout: v.layout, board: v.board },
+    prefs: { quick: v.quick, sort: v.sort, group: v.group, from: v.from, to: v.to, types: v.types, layout: v.layout, board: v.board, homes: v.homes },
   };
 }
 
@@ -69,14 +70,14 @@ export function activeFilterCount(address: MyTasksAddress, prefs: MyTasksPrefs, 
     !(quick.length === 1 && quick[0] === "incomplete"),
     Boolean(prefs.from || prefs.to),
     prefs.types.length > 0,
-  ].filter(Boolean).length;
+  ].filter(Boolean).length + homeFilterCount(prefs.homes);
 }
 
 /** Clear filters: back to the plain view, keeping the sort, grouping, layout and board home. */
 export function clearedFilters(prefs: MyTasksPrefs): { address: MyTasksAddress; prefs: MyTasksPrefs } {
   return {
     address: { ...MY_TASKS_ADDRESS_DEFAULTS },
-    prefs: { ...prefs, quick: MY_TASKS_PREFS_DEFAULTS.quick, from: "", to: "", types: [] },
+    prefs: { ...prefs, quick: MY_TASKS_PREFS_DEFAULTS.quick, from: "", to: "", types: [], homes: HOME_FILTERS_EMPTY },
   };
 }
 

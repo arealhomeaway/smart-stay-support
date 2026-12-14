@@ -59,6 +59,7 @@ import {
   type MyTasksSavedView,
 } from "@/lib/my-tasks-saved-views";
 import { archiveMyTasksViewFn, getMyTasksViewsFn, saveMyTasksPrefsFn, saveMyTasksViewFn } from "@/lib/my-tasks-views.functions";
+import { homeFilterOptions, matchesHomeFilters, type HomeFacts } from "@/lib/my-tasks-home-filters";
 import { MyTasksBoard, MyTasksFilterPanel, MyTasksLayoutSwitch, MyTasksViewsMenu } from "@/components/onboarding/MyTasksControls";
 import { isTestRecord } from "@/lib/test-data";
 import { taskViewsFor } from "@/lib/onboarding-task-views";
@@ -376,8 +377,20 @@ function MyWork() {
       .filter((p) => p.status !== "cancelled" && (p.modules ?? []).includes("active_owner"))
       .map((p) => p.property_id),
   );
+  // Help ticket #87: each home's Onboarding Home database fields, from its live project.
+  const homeFacts = new Map<string, HomeFacts>();
+  for (const p of data.properties) homeFacts.set(p.id, { property_id: p.id, market: p.market ?? null, planned_closing_on: p.planned_closing_on ?? null });
+  for (const p of (data.projects ?? []) as unknown as (HomeFacts & { status?: string })[]) {
+    if (p.status === "cancelled") continue;
+    const prev = homeFacts.get(p.property_id);
+    homeFacts.set(p.property_id, { ...prev, ...p, market: prev?.market ?? null, planned_closing_on: p.planned_closing_on ?? prev?.planned_closing_on ?? null });
+  }
+  const homeOptions = homeFilterOptions(
+    [...new Set(views.map((v) => v.task.property_id))].map((id) => homeFacts.get(id) ?? { property_id: id }),
+  );
   // Nov 23: the Filter panel's choices, the Task type and the search bar (text, type, role, tag).
   const base = views
+    .filter((v) => matchesHomeFilters(homeFacts.get(v.task.property_id), prefs.homes))
     .filter((v) =>
       search.program === "all"
         ? true
@@ -543,6 +556,7 @@ function MyWork() {
           people={assignablePeople(data.people)}
           homes={data.properties.filter((p) => !isTestRecord(p)).map((p) => ({ id: p.id, label: formatPropertyLabel(p).primary }))}
           followsCount={follows.data?.size ?? 0}
+          homeOptions={homeOptions}
           onAddress={setAddress}
           onPrefs={updatePrefs}
           onClear={() => {

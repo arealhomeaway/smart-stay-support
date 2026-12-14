@@ -1,3 +1,4 @@
+import { HOME_FILTER_KEYS, HOME_FILTER_LABELS, NOT_SET, type HomeFilterKey, type HomeFilters } from "@/lib/my-tasks-home-filters";
 /**
  * My Tasks controls (Nov 23, filters, search and views): one Filter button that opens the selection
  * panel, the Views list (each person's named views), and the Kanban board for one home picked from a
@@ -54,6 +55,7 @@ export function MyTasksFilterPanel(p: {
   people: Person[];
   homes: Home[];
   followsCount: number;
+  homeOptions?: Record<HomeFilterKey, string[]>;
   onAddress: (patch: Partial<MyTasksAddress>) => void;
   onPrefs: (patch: Partial<MyTasksPrefs>) => void;
   onClear: () => void;
@@ -144,6 +146,9 @@ export function MyTasksFilterPanel(p: {
               ))}
             </div>
           </fieldset>
+          {p.homeOptions ? (
+            <HomeDetailFilters options={p.homeOptions} people={p.people} value={p.prefs.homes} onChange={(homes) => p.onPrefs({ homes })} />
+          ) : null}
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <Label htmlFor="f-sort">Sort</Label>
@@ -328,6 +333,56 @@ export function MyTasksBoard(p: {
           </div>
         ))}
       </div>
+    </section>
+  );
+}
+
+/** Help ticket #87: filter by the Onboarding Home database fields of each Task's home. */
+function HomeDetailFilters(p: {
+  options: Record<HomeFilterKey, string[]>;
+  people: Person[];
+  value: HomeFilters;
+  onChange: (v: HomeFilters) => void;
+}) {
+  const name = (k: HomeFilterKey, v: string) => {
+    if (v === NOT_SET) return "Not set";
+    if (k === "pm") {
+      const x = p.people.find((y) => y.id === v);
+      return x?.full_name || x?.email || "Teammate";
+    }
+    return v;
+  };
+  return (
+    <section className="space-y-3 border-t pt-3" aria-label="Home details">
+      <p className="text-sm font-semibold">Home details</p>
+      {HOME_FILTER_KEYS.map((k) =>
+        p.options[k].length ? (
+          <fieldset key={k} className="space-y-1">
+            <legend className="text-sm font-medium">{HOME_FILTER_LABELS[k]}</legend>
+            <div className="flex flex-wrap gap-1">
+              {p.options[k].map((v) => {
+                const on = p.value[k].includes(v);
+                return (
+                  <Choice
+                    key={v}
+                    on={on}
+                    label={name(k, v)}
+                    onClick={() => p.onChange({ ...p.value, [k]: on ? p.value[k].filter((x) => x !== v) : [...p.value[k], v] })}
+                  />
+                );
+              })}
+            </div>
+          </fieldset>
+        ) : null,
+      )}
+      <fieldset className="space-y-1">
+        <legend className="text-sm font-medium">Closing between</legend>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input type="date" aria-label="Closing from" className="min-h-11 w-40" value={p.value.closeFrom} onChange={(e) => p.onChange({ ...p.value, closeFrom: e.target.value })} />
+          <span className="text-xs text-muted-foreground">and</span>
+          <Input type="date" aria-label="Closing to" className="min-h-11 w-40" value={p.value.closeTo} onChange={(e) => p.onChange({ ...p.value, closeTo: e.target.value })} />
+        </div>
+      </fieldset>
     </section>
   );
 }

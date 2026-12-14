@@ -1,3 +1,4 @@
+import { HOME_FILTERS_EMPTY, parseHomeFilters, type HomeFilters } from "@/lib/my-tasks-home-filters";
 import { taskRoleLabel, type TaskView } from "./onboarding-workflow";
 import type { SearchSchemaInput } from "@tanstack/react-router";
 import { ownerOfTask } from "./plan-task-owner";
@@ -433,6 +434,8 @@ export type MyTasksPrefs = {
   layout: MyTasksLayout;
   /** The home the board shows (a property id), or "" for the first home in the list. */
   board: string;
+  /** Help ticket #87: filters from the Onboarding Home database (status, owner type, area and more). */
+  homes: HomeFilters;
 };
 export const MY_TASKS_PREFS_DEFAULTS: MyTasksPrefs = {
   quick: ["incomplete"],
@@ -443,6 +446,7 @@ export const MY_TASKS_PREFS_DEFAULTS: MyTasksPrefs = {
   types: [],
   layout: "list",
   board: "",
+  homes: HOME_FILTERS_EMPTY,
 };
 
 export function myTasksPrefsKey(userId: string | null) {
@@ -468,6 +472,7 @@ export function parseMyTasksPrefs(raw: unknown): MyTasksPrefs {
     types: Array.isArray(parsed.types) ? [...new Set(parsed.types.filter(isTaskTypeCode))] : [],
     layout: parsed.layout === "board" ? "board" : "list",
     board: typeof parsed.board === "string" && /^[0-9a-f-]{36}$/i.test(parsed.board) ? parsed.board : "",
+    homes: parseHomeFilters(parsed.homes),
   };
 }
 

@@ -357,3 +357,7 @@
 ## Dec 10: Owner-managed service cards (A67 to A72)
 - ao-owner-managed-services APPLIED Dec 11 (0413); verified, no notices; publish not done.
 - Open decisions: P05/N13 wording and onboarding pest/lawn staff steps for Active Owner homes; vendor+deals one card; garden yearly or once.
+
+## Help ticket #87 (Dec 14)
+- [x] My Tasks Home details filters built
+- [ ] Calendar view: held, Emily undecided
