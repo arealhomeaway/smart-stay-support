@@ -84,7 +84,7 @@ export function TeamBQueue() {
   }
   async function resolveIssue(row: OperationsQueueRow) {
     setBusy(row.id);
-    try { await closeTicket({ data:{ ticketId:row.recordId,status:'resolved' } }); toast.success(`Marked resolved · ${row.title}`); await queue.refetch(); }
+    try { const r = await closeTicket({ data:{ ticketId:row.recordId,status:'resolved' } }); if (!r.ok) { toast.error(r.message); return; } toast.success(`Marked resolved · ${row.title}`); await queue.refetch(); }
     catch(e) { toast.error(e instanceof Error ? e.message : 'Not closed. Try again.'); }
     finally { setBusy(null); }
   }

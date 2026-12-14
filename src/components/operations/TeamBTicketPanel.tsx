@@ -45,6 +45,7 @@ export function TeamBTicketPanel({ ticketId, rollup, initialWorkOrderOpen = fals
   const setStatus = useServerFn(setTicketStatusFn);
   const [update, setUpdate] = useState('');
   const [busy, setBusy] = useState(false);
+  const [summary, setSummary] = useState('');
   const key = ['team-b-ticket-panel', ticketId];
   const q = useQuery({ queryKey: key, queryFn: async () => {
     const [t, a] = await Promise.all([
@@ -94,16 +95,17 @@ export function TeamBTicketPanel({ ticketId, rollup, initialWorkOrderOpen = fals
   });
   const closeOrReopen = () => run(async () => {
     if (closed) {
-      await setStatus({ data: { ticketId, status: 'open' } });
+      const ro = await setStatus({ data: { ticketId, status: 'open' } }); if (!ro.ok) { toast.error(ro.message); return; }
       await supabase.from('ticket_activity').insert({ ticket_id: ticketId, author_id: role.userId, kind: 'note', event_type: 'note', body: 'Ticket reopened.' });
       toast.success('Ticket reopened');
     } else {
-      for (const issue of rollup ?? []) if (issue.recordId !== ticketId) await setStatus({ data: { ticketId: issue.recordId, status: 'resolved' } });
-      await setStatus({ data: { ticketId, status: 'resolved' } });
+      for (const issue of rollup ?? []) if (issue.recordId !== ticketId) { const ri = await setStatus({ data: { ticketId: issue.recordId, status: 'resolved' } }); if (!ri.ok) { toast.error(ri.message); return; } }
+      const rc = await setStatus({ data: { ticketId, status: 'resolved', patch: { resolution_notes: summary.trim() } } }); if (!rc.ok) { toast.error(rc.message); return; }
+      setSummary('');
       toast.success('Ticket closed');
     }
   });
-  const resolveIssue = (id: string) => run(async () => { await setStatus({ data: { ticketId: id, status: 'resolved' } }); toast.success('Marked resolved'); });
+  const resolveIssue = (id: string) => run(async () => { const r = await setStatus({ data: { ticketId: id, status: 'resolved' } }); if (!r.ok) { toast.error(r.message); return; } toast.success('Marked resolved'); });
 
   return <aside aria-label="Ticket panel" className="space-y-4 border-border bg-card p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto lg:border-l">
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
@@ -122,9 +124,10 @@ export function TeamBTicketPanel({ ticketId, rollup, initialWorkOrderOpen = fals
       <p className="text-xs text-muted-foreground">Every open Breezeway reported issue at this property rolls up here. One work order can cover all of them.</p>
       <ul className="space-y-2">{rollup.map(i => <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2"><span className="flex min-w-0 items-center gap-2"><OperationsPriority priority={i.priority} /><span className="break-words text-sm">{i.title}</span></span><Button size="sm" variant="outline" className="min-h-11" disabled={busy || role.readOnly} onClick={() => void resolveIssue(i.recordId)}>Mark resolved</Button></li>)}</ul>
     </section>}
+    {!closed && <label className="block space-y-1 text-sm"><span className="font-medium">What happened</span><textarea value={summary} onChange={e => setSummary(e.target.value)} rows={2} className="w-full rounded-md border border-input bg-background p-2 text-sm" placeholder="Needed to close the ticket" /></label>}
     <div className="flex flex-wrap gap-2">
       {owner === role.userId && !closed && <Button variant="outline" className="min-h-11" disabled={busy || role.readOnly} onClick={() => void handOff()}>Hand off</Button>}
-      <Button variant="outline" className="min-h-11" disabled={busy || role.readOnly} onClick={() => void closeOrReopen()}>{closed ? 'Reopen ticket' : 'Close ticket'}</Button>
+      <Button variant="outline" className="min-h-11" disabled={busy || role.readOnly || (!closed && summary.trim().length < 3)} onClick={() => void closeOrReopen()}>{closed ? 'Reopen ticket' : 'Close ticket'}</Button>
     </div>
     {isMaint && !closed && <BreezewayTaskPanel
       sourceType="ticket"

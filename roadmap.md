@@ -1,4 +1,5 @@
 # Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
+- [x] Help #90: Team B Close showed success when refused; now shows reason and asks What happened. Ticket 4941 still open for the team to close.
 - [x] Help #89: overnight Today/Routine wait for morning. Applied Dec 14 (0424); first real overnight ticket not yet observed.
 - [x] Reproduced the blocker from the live check and prior canonical attempt: the home's own Help ticket caused "Other linked records must be kept." Trace itself was removed through the separately approved Dec 14 transaction.
 - [x] Applied property-delete-help-links as 0423 after Emily's exact approval; live function/ACL/audit readback passed, unrelated permissions and lifecycle rules unchanged. Fifty linked Help tickets and 15 Onboarding homes stayed unchanged.
