@@ -78,7 +78,8 @@ export async function loadMatchInputs(admin: Admin, days = 30) {
 
 /** Cleans already holding a reservation by a saved (incl. manual) match. */
 async function existingHolders(admin: Admin) {
-  const { data } = await admin.from("departure_clean_matches").select("breezeway_work_order_id, ownerrez_booking_id, is_manual, state").eq("state", "matched");
+  const { data, error } = await admin.from("departure_clean_matches").select("breezeway_work_order_id, ownerrez_booking_id, is_manual, state").eq("state", "matched");
+  if (error) throw new Error("Could not read the saved cleaning matches. Nothing was matched.");
   const byBooking = new Map<string, string>();
   const manual = new Map<string, string>();
   for (const m of data ?? []) {
@@ -172,12 +173,13 @@ export async function previewMatching(admin: Admin, days = 30) {
 
 /**
  * Saves match states (never overwrites a manual link) and logs state changes.
- * Creates no Departure Reviews by itself; the review trigger stays gated for real homes.
+ * The canonical creator rechecks the existing real-home gate after a match arrives.
  */
 export async function saveMatching(admin: Admin, days = 30) {
   const holders = await existingHolders(admin);
   const report = evaluate(await loadMatchInputs(admin, days), holders);
-  const { data: prev } = await admin.from("departure_clean_matches").select("id, breezeway_work_order_id, state, is_manual");
+  const { data: prev, error: previousError } = await admin.from("departure_clean_matches").select("id, breezeway_work_order_id, state, is_manual");
+  if (previousError) throw new Error("Could not read the saved cleaning matches. Nothing was matched.");
   const prevBy = new Map((prev ?? []).map((p) => [p.breezeway_work_order_id, p]));
   let saved = 0;
   for (const r of report.results) {
@@ -191,13 +193,23 @@ export async function saveMatching(admin: Admin, days = 30) {
       reservation: r.state === "matched" ? { guest_name: r.guest, arrival: r.arrival, departure: r.checkout_date, reservation_code: r.code, booking_source: r.listing_site, ownerrez_booking_id: r.booking_id } : null,
       last_evaluated_at: new Date().toISOString(),
     };
-    const { data: wo } = await admin.from("breezeway_work_orders").select("property_id").eq("id", r.clean_id).maybeSingle();
+    const { data: wo, error: workError } = await admin.from("breezeway_work_orders").select("property_id").eq("id", r.clean_id).maybeSingle();
+    if (workError || !wo) throw new Error("Could not read the clean's home. Matching stopped.");
     row.property_id = wo?.property_id ?? null;
     const { data: up, error } = await admin.from("departure_clean_matches").upsert(row, { onConflict: "breezeway_work_order_id" }).select("id").single();
-    if (error || !up) continue;
+    if (error || !up) throw new Error("Could not save the cleaning match. Matching stopped.");
     saved++;
-    if (!old || old.state !== r.state)
-      await admin.from("departure_clean_match_events").insert({ match_id: up.id, event_type: "evaluated", from_state: old?.state ?? null, to_state: r.state, ownerrez_booking_id: row.ownerrez_booking_id, summary: r.reason });
+    if (!old || old.state !== r.state) {
+      const event = await admin.from("departure_clean_match_events").insert({ match_id: up.id, event_type: "evaluated", from_state: old?.state ?? null, to_state: r.state, ownerrez_booking_id: row.ownerrez_booking_id, summary: r.reason });
+      if (event.error) throw new Error("The cleaning match saved, but its history did not. Review it before retrying.");
+    }
+    if (r.state === "matched") await createMatchedDepartureReview(admin, r.clean_id);
   }
   return { saved, totals: report.totals };
+}
+
+/** A match can arrive after the finished clean; use the same gated, deduplicated creator. */
+export async function createMatchedDepartureReview(admin: Pick<Admin, "rpc">, cleanId: string) {
+  const { error } = await admin.rpc("create_departure_review_from_clean", { _wo_id: cleanId });
+  if (error) throw new Error("The cleaning match saved, but its review could not be checked. Review it before retrying.");
 }

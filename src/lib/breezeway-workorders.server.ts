@@ -18,6 +18,7 @@ import {
   verifiedHomeIds,
 } from "./breezeway-mapping.server";
 import {
+  canPruneWorkOrderMirror,
   isCurrentWorkOrder,
   type BreezewayWorkOrder,
   type BreezewayWorkOrderComment,
@@ -263,26 +264,35 @@ export async function syncPropertyWorkOrders(
   const now = new Date().toISOString();
   const prior = await priorFinishTimes(tasks.map((t) => t.id));
   for (const t of tasks) {
-    await db.from("breezeway_work_orders").upsert(
+    const saved = await db.from("breezeway_work_orders").upsert(
       {
         ...mirrorRow(t, propertyId, prior.get(t.id) ?? null, now),
         breezeway_home_id: String(gate.homeId),
       } as never,
       { onConflict: "breezeway_task_id" },
     );
+    if (saved.error) return { ok: false, message: "Could not save the Breezeway work. Existing cleaning records were kept.", synced: 0, removed: 0 };
   }
 
   // Anything mirrored earlier that is no longer current drops out of the view, except rows the
   // bridge made a ticket or a review from.
   const keep = tasks.map((t) => t.id);
-  const stale = await db
+  // Never infer absence from the five-page cap, or remove cleaning evidence.
+  if (page <= pages) return { ok: false, message: "Breezeway returned more work than this refresh can read. Existing records were kept.", synced: tasks.length, removed: 0 };
+  const candidates = await db
     .from("breezeway_work_orders")
-    .delete()
+    .select("id, department")
     .eq("property_id", propertyId)
     .is("linked_ticket_id", null)
     .eq("bridge_keep" as never, false as never)
-    .not("breezeway_task_id", "in", `(${keep.length ? keep.join(",") : "0"})`)
-    .select("id");
+    .not("breezeway_task_id", "in", `(${keep.length ? keep.join(",") : "0"})`);
+  if (candidates.error) return { ok: false, message: "Could not check the existing Breezeway records. Nothing was removed.", synced: tasks.length, removed: 0 };
+  const ids = (candidates.data ?? []).filter((r) => canPruneWorkOrderMirror(r.department, true)).map((r) => r.id);
+  if (!ids.length) return { ok: true, synced: tasks.length, removed: 0 };
+  const stale = await db.from("breezeway_work_orders").delete().in("id", ids)
+    .eq("property_id", propertyId).is("linked_ticket_id", null).eq("bridge_keep" as never, false as never)
+    .neq("department", "housekeeping").select("id");
+  if (stale.error) return { ok: false, message: "Could not refresh the Breezeway work list. Existing records were kept.", synced: tasks.length, removed: 0 };
 
   return { ok: true, synced: tasks.length, removed: (stale.data ?? []).length };
 }

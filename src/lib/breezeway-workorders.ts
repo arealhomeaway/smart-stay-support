@@ -68,5 +68,10 @@ export function isCurrentWorkOrder(stage: string | null, status: string | null) 
   return !["closed", "approved", "deleted", "cancelled", "canceled", "finished"].includes(s);
 }
 
+/** Cleaning history is evidence, even when it is no longer current work. */
+export function canPruneWorkOrderMirror(department: string | null, completeRead: boolean) {
+  return completeRead && (department ?? "").toLowerCase() !== "housekeeping";
+}
+
 export const WORK_ORDER_ACTIONS = ["update", "close", "reopen", "approve", "comment"] as const;
 export type WorkOrderAction = (typeof WORK_ORDER_ACTIONS)[number];

@@ -1,5 +1,13 @@
 # Roadmap
 
+## Approved work (Emily, Dec 14)
+- [x] Applied outlook-conversation-dedupe (0417), guest-review-ticket-linking (0418), onboarding-owner-target (0419), ao-module-sync (two exact homes), ao-transparent-files (0420). Live readback and focused practice passed; no notices sent.
+- [x] Hid both marked test homes and their draft demo program by archiving, preserving retained records; no temporary roles remain.
+- [x] Daniel A26 opens with its floor-plan file in read-only phone and desktop preview.
+- [x] Cleaning preview safeguards and vacancy/gated-match review package practiced. Remaining automatic forward-only matching/import connection waits on the reviewed cleaning package and activation approval; no switch/backfill changed.
+- [x] Trace: verified private row backup and isolated exact-package deletion practice; applied after Approved: apply trace-test-delete. Target, Tasks and work items gone; Help #88 retained/new/unlinked with one note; distinct Tracey Jo Rd home retained; deletion audit present.
+- [ ] Final full-suite result and publish-independent checks. No Fitzgerald send authorized; explain why the old test was proposed.
+
 ## Remaining work (Emily, Dec 12)
 - [x] Native simultaneous Outlook intake practiced: actual advisory contention, one request/two emails/two receipts, replay unchanged. Ready for named application approval.
 - [x] Signed-in Onboarding staff saved two clearly marked demo homes: missing homeowner flagged; homeowner name/no email/date creates one draft program with actor-bound checkpoints and follow-ups. Owner page reads back cards. No owner notices created. Full login/closing completion is not verified; published-plan creation remains leadership-only.
@@ -7,15 +15,15 @@
 - [x] Built canonical guest-review linking and independent progress/close; isolated practice passes. Waits for Approved: apply guest-review-ticket-linking before real browser saves.
 - [x] Added Owner Target in the existing condition/snapshot model; both generation paths covered and isolated practice passes. Waits for Approved: apply onboarding-owner-target.
 - [x] Extended shared #79 display formatting; live seven alert functions already formatted. Fern/Daniel module mismatch confirmed; existing ao-module-sync remains approval-gated. Date-less legacy projections still need separate completion.
-- [ ] Clean up the two approved demo homes and their retained setup/program records. Emily approved cleanup access Dec 12; the app's deletion check refused removal because linked records must be kept. A fresh test session also explicitly requires leaving earlier test-user rows unchanged. No safeguard bypass or shared demo reset; needs an authorized retained-record cleanup path.
-- [ ] Finish final full-suite run against current code (running); baseline run overlapped edits and reported six transitional failures, not a stable pre-change baseline.
+- [x] Two approved demo homes hidden as test data Dec 14; property/program archived, records retained, no access left behind.
+- [x] Dec 12 full suite finished: 5,396 passed, five skipped, zero failures. Dec 14 regression is tracked above.
 
 ## Cards never close by themselves (Emily, Dec 11): only the homeowner closes a card
 - [x] Applied ao-no-auto-close (0415): 12 cards reopened.
 - [x] Checked documents on the 12 reopened cards: none shared with homeowners.
 - [x] Applied ao-linked-step-files (0416).
-- [ ] Waiting on Emily: approve ao-transparent-files (all step files visible on Active Owner homes, Daniel A26 opens).
-- [ ] Daniel Court floor plan card (A26): opens in ao-transparent-files.
+- [x] Applied ao-transparent-files Dec 14 (0420), three home files shared, unrelated Fern SOP archived/internal.
+- [x] Daniel Court A26 opened; floor-plan file displays on phone/desktop and opens as a PDF in read-only preview.
 - [x] E 153rd St files show and open in the preview, phone and desktop (preview now reads card files).
 - [ ] Waiting on files: New House Assessment reports for Fern and E 153rd St.
 - [ ] Apply docs/pending/ao-no-auto-close (waits on "Approved: apply ao-no-auto-close"): rule fix + reopen Rachel's guest-ready assessment card.

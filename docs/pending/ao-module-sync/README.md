@@ -19,3 +19,7 @@ programs unchanged; cards unchanged; staff notices 0; owner notices 0; emails 0.
 
 ## Undo (apply.undo.sql)
 Removes only the module this change added on these two projects, with a History line; History and audit kept.
+
+
+## Dec 14 application
+Emily approved the named package. Applied as data transaction after current live preflight. Readback recorded in docs/dec14-approved-work.md. No publishing or new external sends.

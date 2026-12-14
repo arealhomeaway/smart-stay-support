@@ -11810,6 +11810,45 @@ export type Database = {
           },
         ]
       }
+      outlook_lead_receipts: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          id: string
+          internet_message_id: string | null
+          lead_id: string
+          mailbox: string
+          message_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          internet_message_id?: string | null
+          lead_id: string
+          mailbox: string
+          message_id: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          id?: string
+          internet_message_id?: string | null
+          lead_id?: string
+          mailbox?: string
+          message_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outlook_lead_receipts_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       owner_alert_log: {
         Row: {
           alert_kind: string
@@ -22094,6 +22133,7 @@ export type Database = {
         Args: { p: Json; p_ticket_id: string }
         Returns: boolean
       }
+      ingest_outlook_lead: { Args: { _input: Json }; Returns: Json }
       instantiate_onboarding_v2: {
         Args: { _project_id: string; _version_id: string }
         Returns: number

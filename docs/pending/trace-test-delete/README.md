@@ -9,3 +9,9 @@ Dec 10 signed-in canonical safety check: blocked by “Other linked records must
 Current canonical scope includes one property, one project, 144 Tasks, 144 linked work items, 144 Task-stage history rows, one project event and two staff notices. Canonical permanent deletion retains its audit. Do not apply until the complete scope is backed up and the isolated full-scope practice succeeds. `undo.sql` explains rollback and backup-only restoration; permanent deletion is not reversible with a simple undo command.
 
 There may be additional protected links beyond Help #88. The live check must pass inside the final transaction or nothing is removed. No email, external task, schedule or publishing is changed.
+
+## Dec 14 backup and copy practice
+Completed private full-root row backup, schema/function capture and relevant FK descendant verification. Exact apply.sql passed on the isolated captured copy: target removed, protected home retained, Help #88 retained/unlinked with one history note. Authorization helpers/Task-sync effect isolated, not every production trigger cloned. Live deletion still waits for Approved: apply trace-test-delete. See docs/dec14-approved-work.md.
+
+## Dec 14 live application
+Emily supplied Approved: apply trace-test-delete. Four preflight checks passed again; the exact canonical transaction succeeded. Live target/Tasks/work_items are zero, Help #88 is retained with status new, null property link and one note; distinct Tracey Jo Rd remains active with OwnerRez 470695; one property.deleted audit is present. No notices or external sends added.
