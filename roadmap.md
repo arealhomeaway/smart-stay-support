@@ -4,7 +4,7 @@
 - [x] Applied outlook-conversation-dedupe (0417), guest-review-ticket-linking (0418), onboarding-owner-target (0419), ao-module-sync (two exact homes), ao-transparent-files (0420). Live readback and focused practice passed; no notices sent.
 - [x] Hid both marked test homes and their draft demo program by archiving, preserving retained records; no temporary roles remain.
 - [x] Daniel A26 opens with its floor-plan file in read-only phone and desktop preview.
-- [x] Cleaning preview safeguards and vacancy/gated-match review package practiced. Remaining automatic forward-only matching/import connection waits on the reviewed cleaning package and activation approval; no switch/backfill changed.
+- [x] Cleaning preview safeguards and vacancy/gated-match review package practiced and applied Dec 14 (0421) after named approval; existing reviews stay three. Automatic forward-only matching/import connection and activation remain unfinished; no switch/backfill changed.
 - [x] Trace: verified private row backup and isolated exact-package deletion practice; applied after Approved: apply trace-test-delete. Target, Tasks and work items gone; Help #88 retained/new/unlinked with one note; distinct Tracey Jo Rd home retained; deletion audit present.
 - [ ] Final full-suite result and publish-independent checks. No Fitzgerald send authorized; explain why the old test was proposed.
 
