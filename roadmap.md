@@ -1,4 +1,4 @@
-- [ ] Homeowner hours Delete (Emily, Dec 14): applied 0422 after exact approval; signed-in desktop/phone edit and Delete, current-only My history, staff-entered and completed-card cases passed on the demo home. Nine synthetic versions archived; five Delete audits; zero notices/emails; Cassidy untouched. Full regression running.
+- [ ] Homeowner hours Delete (Emily, Dec 14): applied 0422 after exact approval; signed-in desktop/phone edit and Delete, current-only My history, staff-entered and completed-card cases passed on the demo home. Nine synthetic versions archived; five Delete audits; zero notices/emails; Cassidy untouched. full regression 5,407 pass, 5 skip, 0 fail.
 # Roadmap
 
 ## Cassidy Loutos hour corrections and written-list entries (Emily, Dec 14)
