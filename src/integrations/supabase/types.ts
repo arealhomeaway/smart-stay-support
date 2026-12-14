@@ -23350,6 +23350,10 @@ export type Database = {
         }
         Returns: string
       }
+      route_morning_waiting: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       routing_dry_run: {
         Args: { _times: string[] }
         Returns: {
@@ -23748,6 +23752,7 @@ export type Database = {
         Args: { _created: string; _ref: number }
         Returns: string
       }
+      ticket_overnight_at: { Args: { _at?: string }; Returns: boolean }
       ticket_route_at: {
         Args: { _at?: string; _role_code: string; _work_type_id: string }
         Returns: {
