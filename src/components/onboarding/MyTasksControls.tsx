@@ -257,11 +257,11 @@ export function MyTasksViewsMenu(p: {
   );
 }
 
-/** List or Board. */
+/** List, Board or Calendar. */
 export function MyTasksLayoutSwitch(p: { layout: MyTasksPrefs["layout"]; onLayout: (l: MyTasksPrefs["layout"]) => void }) {
   return (
     <div role="tablist" aria-label="Layout" className="inline-flex rounded-lg border border-border bg-muted/40 p-0.5">
-      {(["list", "board"] as const).map((l) => (
+      {(["list", "board", "calendar"] as const).map((l) => (
         <button
           key={l}
           type="button"
@@ -270,7 +270,7 @@ export function MyTasksLayoutSwitch(p: { layout: MyTasksPrefs["layout"]; onLayou
           onClick={() => p.onLayout(l)}
           className={cn("min-h-11 rounded-md px-3 text-sm font-medium", p.layout === l ? "bg-card shadow-sm" : "text-muted-foreground hover:text-foreground")}
         >
-          {l === "list" ? "List" : "Board"}
+          {l === "list" ? "List" : l === "board" ? "Board" : "Calendar"}
         </button>
       ))}
     </div>

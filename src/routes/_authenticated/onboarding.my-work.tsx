@@ -59,6 +59,8 @@ import {
   type MyTasksSavedView,
 } from "@/lib/my-tasks-saved-views";
 import { archiveMyTasksViewFn, getMyTasksViewsFn, saveMyTasksPrefsFn, saveMyTasksViewFn } from "@/lib/my-tasks-views.functions";
+import { MyTasksCalendar } from "@/components/onboarding/MyTasksCalendar";
+import { goLiveDate } from "@/lib/my-tasks-calendar";
 import { homeFilterOptions, matchesHomeFilters, type HomeFacts } from "@/lib/my-tasks-home-filters";
 import { MyTasksBoard, MyTasksFilterPanel, MyTasksLayoutSwitch, MyTasksViewsMenu } from "@/components/onboarding/MyTasksControls";
 import { isTestRecord } from "@/lib/test-data";
@@ -412,6 +414,7 @@ function MyWork() {
     .map((id) => ({ id, label: propertyName(id) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const boardOn = prefs.layout === "board";
+  const calendarOn = prefs.layout === "calendar";
   const shownHome = boardHome(prefs.board, search.home, boardHomes.map((h) => h.id));
   const filterCount = activeFilterCount(address, prefs, selection.canBrowseTeam);
   const groups = groupMyTasks(sorted, prefs.group, t0, propertyName);
@@ -590,14 +593,38 @@ function MyWork() {
         />
       ) : null}
 
-      {!boardOn && filtered.length === 0 && (
+      {calendarOn ? (
+        <MyTasksCalendar
+          views={sorted}
+          goLives={[...new Set(sorted.map((v) => v.task.property_id))].flatMap((id) => {
+            const proj = (data.projects ?? []).find((x) => x.property_id === id && x.status !== "cancelled") as
+              | { committed_handoff_on?: string | null; target_handoff_on?: string | null }
+              | undefined;
+            const date = proj ? goLiveDate(proj) : null;
+            return date ? [{ propertyId: id, date, label: propertyName(id) }] : [];
+          })}
+          homeName={propertyName}
+          today={t0}
+          canMove={canEdit}
+          saving={saveDate.isPending}
+          onOpen={(t) => {
+            setOpenedFromHomeowners(false);
+            setOpenTaskId(t.id);
+          }}
+          onMove={(t, dueOn, reason) =>
+            saveDate.mutate({ data: { taskId: t.id, expectedUpdatedAt: (t as { updated_at?: string | null }).updated_at ?? "", dueOn, reason } })
+          }
+        />
+      ) : null}
+
+      {!boardOn && !calendarOn && filtered.length === 0 && (
         <EmptyState
           title="Nothing matches"
           hint="No onboarding task matches this view right now."
         />
       )}
 
-      {(boardOn ? [] : groups)
+      {(boardOn || calendarOn ? [] : groups)
         .filter((g) => g.items.length > 0)
         .map((g) => (
           <details key={`${prefs.group}:${g.key}`} open={myTasksGroupStartsOpen(prefs.group, g.key)} className="group surface overflow-hidden">

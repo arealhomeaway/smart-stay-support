@@ -420,7 +420,7 @@ export function groupMyTasks(
   return groups;
 }
 
-export type MyTasksLayout = "list" | "board";
+export type MyTasksLayout = "list" | "board" | "calendar";
 export type MyTasksPrefs = {
   /** The quick filter buttons that are on, as a list. */
   quick: MyTasksQuick[];
@@ -470,7 +470,7 @@ export function parseMyTasksPrefs(raw: unknown): MyTasksPrefs {
     from: date(parsed.from),
     to: date(parsed.to),
     types: Array.isArray(parsed.types) ? [...new Set(parsed.types.filter(isTaskTypeCode))] : [],
-    layout: parsed.layout === "board" ? "board" : "list",
+    layout: parsed.layout === "board" || parsed.layout === "calendar" ? parsed.layout : "list",
     board: typeof parsed.board === "string" && /^[0-9a-f-]{36}$/i.test(parsed.board) ? parsed.board : "",
     homes: parseHomeFilters(parsed.homes),
   };

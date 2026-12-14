@@ -360,4 +360,4 @@
 
 ## Help ticket #87 (Dec 14)
 - [x] My Tasks Home details filters built
-- [ ] Calendar view: held, Emily undecided
+- [x] Calendar view on My Tasks (go-live markers, drag to reschedule, same filters); not published
