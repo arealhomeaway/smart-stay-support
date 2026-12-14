@@ -1,4 +1,4 @@
-- [ ] Homeowner hours Delete (Emily, Dec 14): screens built; database action staged in docs/pending/owner-hours-delete, waits on "Approved: apply owner-hours-delete"; then test on the test home.
+- [ ] Homeowner hours Delete (Emily, Dec 14): applied 0422 after exact approval; signed-in desktop/phone edit and Delete, current-only My history, staff-entered and completed-card cases passed on the demo home. Nine synthetic versions archived; five Delete audits; zero notices/emails; Cassidy untouched. Full regression running.
 # Roadmap
 
 ## Cassidy Loutos hour corrections and written-list entries (Emily, Dec 14)

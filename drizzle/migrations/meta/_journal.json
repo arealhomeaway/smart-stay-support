@@ -2955,6 +2955,13 @@
       "when": 1797261556738,
       "tag": "0421_cleaning_coverage",
       "breakpoints": true
+    },
+    {
+      "idx": 422,
+      "version": "7",
+      "when": 1797268836109,
+      "tag": "0422_owner_hours_delete",
+      "breakpoints": true
     }
   ]
 }

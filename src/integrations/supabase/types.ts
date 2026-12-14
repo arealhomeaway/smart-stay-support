@@ -22390,6 +22390,7 @@ export type Database = {
         }[]
       }
       owner_decision_reminder_run: { Args: { _now?: string }; Returns: Json }
+      owner_delete_time_entry: { Args: { _entry_id: string }; Returns: Json }
       owner_document_access: {
         Args: { _actor_id?: string; _document_id: string }
         Returns: boolean
