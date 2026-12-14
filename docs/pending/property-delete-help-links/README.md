@@ -1,6 +1,6 @@
 # Property deletion keeps Help tickets
 
-Staged only. Apply only on **Approved: apply property-delete-help-links**.
+Applied Dec 14, 2026 after Emily's exact approval, as migration 0423. See `APPLIED.md` for live readback and remaining verification limits.
 
 ## Ticket and cause
 

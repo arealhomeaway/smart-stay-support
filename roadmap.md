@@ -1,9 +1,9 @@
 # Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
 - [x] Reproduced the blocker from the live check and prior canonical attempt: the home's own Help ticket caused "Other linked records must be kept." Trace itself was removed through the separately approved Dec 14 transaction.
-- [ ] Apply the staged canonical property-delete-help-links repair after its exact approval; unrelated permissions and lifecycle rules stay unchanged.
-- [x] Isolated synthetic practice: 44 property-deletion tests passed, including Help retention/history, atomic rollback, repeat refusal and exact undo; live preflight fingerprints match.
-- [ ] After approval, verify signed-in desktop/phone deletion using only an approved synthetic test home; no live deletion before approval.
-- [ ] Leave ticket #88 open with no reply and do not publish.
+- [x] Applied property-delete-help-links as 0423 after Emily's exact approval; live function/ACL/audit readback passed, unrelated permissions and lifecycle rules unchanged. Fifty linked Help tickets and 15 Onboarding homes stayed unchanged.
+- [x] Isolated synthetic practice: 44 property-deletion tests passed, including Help retention/history, atomic rollback, repeat refusal and exact undo; live preflight fingerprints matched. Strengthened foreign-key fixture rerun pending while the full suite runs.
+- [x] Signed-in desktop/phone dialog checked without writes on 2601 W 65th St S: existing OwnerRez/other-record blocks and disabled Delete retained, no page errors/overflow. Help-only browser deletion remains unverified because no eligible linked home exists and no synthetic live deletion was approved.
+- [x] Ticket #88 left open with no reply; zero emails/homeowner notices after application; nothing published.
 
 # Roadmap
 - [x] Homeowner hours Delete (Emily, Dec 14): applied 0422 after exact approval; signed-in desktop/phone edit and Delete, current-only My history, staff-entered and completed-card cases passed on the demo home. Nine synthetic versions archived; five Delete audits; zero notices/emails; Cassidy untouched. full regression 5,407 pass, 5 skip, 0 fail.

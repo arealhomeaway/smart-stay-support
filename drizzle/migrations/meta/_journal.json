@@ -2962,6 +2962,13 @@
       "when": 1797268836109,
       "tag": "0422_owner_hours_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 423,
+      "version": "7",
+      "when": 1797283812160,
+      "tag": "0423_property_delete_help_links",
+      "breakpoints": true
     }
   ]
 }
