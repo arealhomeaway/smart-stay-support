@@ -1,4 +1,4 @@
-/** My Tasks calendar (help ticket #87): the filtered Tasks by due date, go-live dates, drag to move a due date. */
+/** My Tasks calendar (help ticket #87): the filtered Tasks by due date, handoff dates, drag to move a due date. */
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -137,7 +137,7 @@ function DayItems({ date, tasks, lives, p }: {
       {(lives.get(date) ?? []).map((g) => (
         <li key={`gl-${g.propertyId}`} className="flex items-center gap-1 rounded bg-emerald-100 px-1 py-0.5 text-xs font-medium text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">
           <Flag className="size-3 shrink-0" aria-hidden="true" />
-          <span className="min-w-0 truncate">Go-live: {g.label}</span>
+          <span className="min-w-0 truncate">Handoff: {g.label}</span>
         </li>
       ))}
       {(tasks.get(date) ?? []).map((v) => {

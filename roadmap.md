@@ -360,4 +360,4 @@
 
 ## Help ticket #87 (Dec 14)
 - [x] My Tasks Home details filters built
-- [x] Calendar view on My Tasks (go-live markers, drag to reschedule, same filters); not published
+- [x] Calendar view on My Tasks (handoff flags, drag to reschedule, same filters); not published
