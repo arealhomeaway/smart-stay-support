@@ -1,3 +1,4 @@
+- [ ] Homeowner hours Delete (Emily, Dec 14): screens built; database action staged in docs/pending/owner-hours-delete, waits on "Approved: apply owner-hours-delete"; then test on the test home.
 # Roadmap
 
 ## Cassidy Loutos hour corrections and written-list entries (Emily, Dec 14)

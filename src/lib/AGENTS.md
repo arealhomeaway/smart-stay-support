@@ -136,3 +136,4 @@
 - Oversight bulk due moves skip locked rows both in the selection and server; single-ticket reason exceptions remain unchanged. Why: stale selections cannot bypass locked dates.
 
 - Active Owner card output_fields may hold display rows (heading, link, callout) and checklist items (check, optional flag); rules in ao-ui.ts (checklistComplete gates Save), progress saved via ao_card_progress RPCs. Why: admins edit resources and checklists as data, no per-card code.
+- Homeowner hours Delete goes only through DB `owner_delete_time_entry` (staged in docs/pending/owner-hours-delete), which archives the entry and its whole amendment chain under the member lock. Why: no earlier version reappears in totals and nothing is lost.

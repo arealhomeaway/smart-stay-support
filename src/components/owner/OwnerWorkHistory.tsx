@@ -4,6 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { OwnerWorkForm, SavedWorkFile } from '@/components/owner/OwnerWorkForm';
+import { DeleteHoursButton } from '@/components/owner/DeleteHoursButton';
 import { LinkedText } from '@/components/owner/LinkedText';
 import { archiveOwnerDuplicateTimeEntry, readOwnerWorkHistory } from '@/lib/owner-work-history.functions';
 import { duplicateHistoryIds, duplicateRemovalIds, historyTotals, historyYearTotals, type WorkHistoryRow } from '@/lib/owner-work-history';
@@ -16,7 +17,8 @@ export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly
  const read=useServerFn(readOwnerWorkHistory);
  const archive=useServerFn(archiveOwnerDuplicateTimeEntry);
  const q=useQuery({queryKey:['owner-work-history',programId],queryFn:()=>read({data:{programId}})});
- const rows=q.data??[];
+ // Dec 14: show the current version only; earlier versions stay on file.
+ const rows=(q.data??[]).filter(r=>!r.superseded);
  const totals=historyTotals(rows,goalYears);
  const yearTotals=historyYearTotals(rows);
  const duplicates=duplicateHistoryIds(rows);
@@ -49,7 +51,7 @@ export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly
    <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold break-words">{r.title}</p><p className="text-xs text-muted-foreground">{r.kind} · Work {shortDate(r.date)} · Saved {shortDate(r.savedAt)}{r.superseded?' · Original kept':''} · {r.files.length+r.paths.length} {r.files.length+r.paths.length===1?'file':'files'}{linkCount(r.activity)?` · ${linkCountLabel(linkCount(r.activity))}`:''}</p></div><p className="numeric shrink-0">{(r.minutes/60).toFixed(1)} hrs</p></div>
    <LinkedText text={r.activity} className="whitespace-pre-wrap break-words text-sm"/>
    {r.files.map(f=><SavedWorkFile key={f.document_id} file={f}/>)}{r.paths.map((_,i)=><HistoryEvidence key={i} entryId={r.entryId??r.id} index={i}/>)}
-   {!readOnly&&r.actorId===userId&&!r.superseded?<Button variant="outline" className="min-h-11" onClick={()=>setEditing(r)}>Edit</Button>:null}
+   {!readOnly&&(r.actorId===userId||r.entryId)?<div className="flex flex-wrap gap-2">{r.actorId===userId?<Button variant="outline" className="min-h-11" onClick={()=>setEditing(r)}>Edit</Button>:null}{r.entryId?<DeleteHoursButton entryId={r.entryId} label={`${(r.minutes/60).toFixed(1)} hrs on ${shortDate(r.date)}: ${(r.activity??'').slice(0,120)}`} onDeleted={()=>void q.refetch()}/>:null}</div>:null}
    {duplicates.has(r.id)&&!kept.has(r.id)?<div className="space-y-2 border-l-2 border-warning pl-3">
     <p className="text-sm">This looks like a duplicate. Keep both or remove one?</p>
     {!readOnly?<div className="flex flex-wrap gap-2">

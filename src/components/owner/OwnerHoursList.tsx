@@ -12,6 +12,7 @@ import { REOPEN_COPY, canChangeOwnEntry } from "@/lib/homeowner-reopen";
 import { entrySavedLine, hoursFromMinutes, hoursLoggedLine, loggedMinutes, type HourEntry } from "@/lib/owner-portal-look";
 import { calendarWorkYearTotals } from "@/lib/owner-participation";
 import { linkCount, linkCountLabel } from "@/lib/owner-links";
+import { DeleteHoursButton } from "@/components/owner/DeleteHoursButton";
 import { LinkedText } from "@/components/owner/LinkedText";
 import { shortDate } from "@/lib/owner-opportunity-board";
 
@@ -95,14 +96,17 @@ export function OwnerHoursList({
                       linkCountLabel(linkCount(e.activity)),
                     ].filter(Boolean).join(" · ")}
                   </p>
-                  {mine ? (
+                  {mine || (programId && !readOnly) ? (
                     <div className="mt-1 flex flex-wrap gap-2">
+                      {mine ? <>
                       <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setChange({ entry: changeable, mode: "edit" })}>
                         {REOPEN_COPY.edit}
                       </Button>
                       <Button type="button" variant="outline" size="sm" className="min-h-11" onClick={() => setChange({ entry: changeable, mode: "add" })}>
                         {REOPEN_COPY.addMore}
                       </Button>
+                      </> : null}
+                      <DeleteHoursButton entryId={e.id} label={`${hoursFromMinutes(Number(e.minutes) || 0)} hrs${e.entry_date ? ` on ${shortDate(e.entry_date)}` : ""}: ${(e.activity ?? "").slice(0, 120)}`} onDeleted={() => onSaved?.()} />
                     </div>
                   ) : null}
                 </li>

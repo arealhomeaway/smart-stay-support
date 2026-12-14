@@ -35,3 +35,9 @@ export async function addToOwnerItem(reviewId: string, body: string): Promise<st
   if (r.error) fail(r.error);
   return r.data as string;
 }
+
+/** Delete one current hours entry in her program (Emily, Dec 14). It is archived with its earlier versions; nothing is lost. */
+export async function deleteHoursEntry(entryId: string): Promise<void> {
+  const r = await db.rpc("owner_delete_time_entry", { _entry_id: entryId });
+  if (r.error) fail(r.error);
+}
