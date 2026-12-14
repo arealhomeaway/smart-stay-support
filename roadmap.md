@@ -1,5 +1,12 @@
-- [ ] Homeowner hours Delete (Emily, Dec 14): applied 0422 after exact approval; signed-in desktop/phone edit and Delete, current-only My history, staff-entered and completed-card cases passed on the demo home. Nine synthetic versions archived; five Delete audits; zero notices/emails; Cassidy untouched. full regression 5,407 pass, 5 skip, 0 fail.
+# Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
+- [x] Reproduced the blocker from the live check and prior canonical attempt: the home's own Help ticket caused "Other linked records must be kept." Trace itself was removed through the separately approved Dec 14 transaction.
+- [ ] Apply the staged canonical property-delete-help-links repair after its exact approval; unrelated permissions and lifecycle rules stay unchanged.
+- [x] Isolated synthetic practice: 44 property-deletion tests passed, including Help retention/history, atomic rollback, repeat refusal and exact undo; live preflight fingerprints match.
+- [ ] After approval, verify signed-in desktop/phone deletion using only an approved synthetic test home; no live deletion before approval.
+- [ ] Leave ticket #88 open with no reply and do not publish.
+
 # Roadmap
+- [x] Homeowner hours Delete (Emily, Dec 14): applied 0422 after exact approval; signed-in desktop/phone edit and Delete, current-only My history, staff-entered and completed-card cases passed on the demo home. Nine synthetic versions archived; five Delete audits; zero notices/emails; Cassidy untouched. full regression 5,407 pass, 5 skip, 0 fail.
 
 ## Cassidy Loutos hour corrections and written-list entries (Emily, Dec 14)
 - [x] Archived the confirmed Dec 5 duplicate floor-plan entry; retained the Dec 1 floor-plan entry and its history.
