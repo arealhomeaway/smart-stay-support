@@ -1,5 +1,12 @@
 # Roadmap
 
+## Cassidy Loutos hour corrections and written-list entries (Emily, Dec 14)
+- [x] Archived the confirmed Dec 5 duplicate floor-plan entry; retained the Dec 1 floor-plan entry and its history.
+- [x] Restored the Dec 2 Cassidy mood-board entry through normal amendment/archive history.
+- [x] Corrected the estimate entry to Dec 2, 30 minutes through normal amendment history.
+- [x] Added exactly eight Dec 8–14 entries from Cassidy's written list, including the additional Dec 14 meeting-email entry, attributed to staff entry on the owner's behalf; excluded her Dec 5 utilities line.
+- [x] Verified 740 -> 1,015 counted minutes (12 hr 20 -> 16 hr 55), 8 -> 16 counted entries, ten history events, twelve audit rows and zero owner notices/emails; no other entries or publishing.
+
 ## Approved work (Emily, Dec 14)
 - [x] Applied outlook-conversation-dedupe (0417), guest-review-ticket-linking (0418), onboarding-owner-target (0419), ao-module-sync (two exact homes), ao-transparent-files (0420). Live readback and focused practice passed; no notices sent.
 - [x] Hid both marked test homes and their draft demo program by archiving, preserving retained records; no temporary roles remain.
