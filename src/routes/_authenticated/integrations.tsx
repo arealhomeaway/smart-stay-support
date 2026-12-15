@@ -21,6 +21,7 @@ import { BreezewayMatchPanel } from "@/components/BreezewayMatchPanel";
 import { BreezewayBridgePanel } from "@/components/BreezewayBridgePanel";
 import { DepartureReviewLiveSwitch } from "@/components/DepartureReviewLiveSwitch";
 import { ArrivalChecksPanel } from "@/components/ArrivalChecksPanel";
+import { ArrivalHiddenNamesPanel } from "@/components/ArrivalHiddenNamesPanel";
 import { BreezewayWebhookPanel } from "@/components/BreezewayWebhookPanel";
 import { BreezewayOutboundReviewPanel } from "@/components/BreezewayOutboundReviewPanel";
 import { BreezewaySyncReviewPanel } from "@/components/BreezewaySyncReviewPanel";
@@ -124,6 +125,7 @@ function IntegrationsPage() {
       <BreezewayBridgePanel />
       {isAdmin ? <DepartureReviewLiveSwitch /> : null}
       <ArrivalChecksPanel />
+      <ArrivalHiddenNamesPanel />
       <BreezewaySendingPanel />
       <BreezewayWebhookPanel />
       <BreezewayOutboundReviewPanel />

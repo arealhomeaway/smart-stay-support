@@ -378,3 +378,21 @@
 ## Help ticket #87 (Dec 14)
 - [x] My Tasks Home details filters built
 - [x] Calendar view on My Tasks (handoff flags, drag to reschedule, same filters); not published
+
+## Operations Fix 2 of 3: arrival checks and Team B reviews in one pass (Dec 15)
+- [x] 1. Arrival list: Today, Coming up, Done today, time left per row (Coming up fills once `docs/pending/ops-fix-2-arrival-upcoming` is approved and applied)
+- [x] 2. Step 1 last clean with no age limit, Open in Breezeway, no-clean wording and check
+- [x] 3. Step 3 hidden recurring work orders, Admin tools list, auto check
+- [x] 4. Step 4 wording, guidebook warning removed
+- [x] 5. Close in one tap, Done, on time / Done, late; tested on the 9211 Fitzgerald test check
+- [x] 6. Looks good approves the Breezeway work order; tested once at 9211 Fitzgerald Dr (approved)
+- [x] 7. Overdue chip, Due today only today, faster Team B load
+- [ ] 8. Cleaning reviews: cause fixed in code (matching step, off until the switch is on); waits on Emily approving the real homes switch after reviewing the preview list
+- [ ] Waits on Emily: "Approved: apply ops-fix-2-arrival-upcoming"
+
+## Operations Fix 3 of 3: one place and one way for each job (queued Dec 15, start after Fix 2 is reported)
+- [ ] 1. Team A queue rebuilt on the Team B page design (tabs Guest issues, Guest touch base, Reviews and surveys, Other; opens on Team A; no All team/Team B/Unassigned tabs; overnight Direct Bookings banner stays)
+- [ ] 2. Leads: move email leads into Direct Bookings (staged, before/after counts, Emily approves), then remove Leads menu entries and redirect /leads and /leads/options-sent
+- [ ] 3. One New ticket form at /new-ticket (redirect /team-b/new-ticket and /tickets/new, both-team ticket types, live Operations homes with address search, keep Send Breezeway work order now, retire old /tickets/new wording)
+- [ ] 4. Home My work click opens the item itself
+- [ ] 5. Wording check on every Property Coordinator Operations page with before/after list

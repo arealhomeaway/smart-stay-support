@@ -26,9 +26,10 @@ export const TEAM_B_TAB_LABELS: Record<TeamBTab, string> = {
   old: "Old backlog",
 };
 
-export const TEAM_B_DUE = ["today", "week", "next", "closed"] as const;
+export const TEAM_B_DUE = ["overdue", "today", "week", "next", "closed"] as const;
 export type TeamBDue = (typeof TEAM_B_DUE)[number];
 export const TEAM_B_DUE_LABELS: Record<TeamBDue, string> = {
+  overdue: "Overdue",
   today: "Due today",
   week: "This week",
   next: "Next week",
@@ -128,13 +129,17 @@ export function dueWindows(now: Date) {
   return { today, sunday, nextMonday: addDays(sunday, 1), nextSunday: addDays(sunday, 7) };
 }
 
-/** Due today includes work already late. Open work with no due date shows under Due today. */
+/**
+ * Ops Fix 2: Overdue is work due before today; Due today is only today. Open work with no due
+ * date stays under Due today so it is never out of reach. Reviews older than 14 days sit in Old backlog.
+ */
 export function inDueFilter(t: TeamBTicket, f: TeamBDue, now: Date): boolean {
   if (f === "closed") return isDone(t);
   if (isDone(t)) return false;
   const w = dueWindows(now);
   const due = dueDateOf(t);
-  if (f === "today") return !due || due <= w.today;
+  if (f === "overdue") return Boolean(due) && due! < w.today;
+  if (f === "today") return !due || due === w.today;
   if (!due) return false;
   if (f === "week") return due <= w.sunday;
   return due >= w.nextMonday && due <= w.nextSunday;

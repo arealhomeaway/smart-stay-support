@@ -43,11 +43,11 @@ export function OperationsDue({ row, now }: { row: OperationsQueueRow; now: Date
 }
 export function TeamBQueue() {
   const role = useRole();
-  const queue = useOperationsQueue();
   const staff = useStaffDirectory();
   const params = useSearch({ strict:false }) as Record<string,unknown>;
   const navigate = useNavigate();
   const tab = parseTeamBTab(params['bTab']); const due = parseTeamBDue(params['bDue']);
+  const queue = useOperationsQueue({ closed: due === 'closed' });
   const [now] = useState(() => new Date());
   const [active, setActive] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -128,7 +128,7 @@ export function TeamBQueue() {
   return <div className="space-y-5" data-testid="operations-team-b-queue">
     <QueueOpenLogger source="team_queue" />
     <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-muted-foreground">Team B</p><h1 className="mt-1 text-3xl font-bold">Queue</h1></div><div className="flex flex-wrap items-center gap-3"><div className="rounded-lg border border-border bg-card px-5 py-2 text-right" data-testid="open-ticket-count"><p className="text-2xl font-bold tabular-nums">{queue.loading ? '…' : queue.openTicketCount}</p><p className="text-xs text-muted-foreground">Open tickets</p></div><Button asChild className="min-h-11"><Link to="/team-b/new-ticket"><Plus className="size-4" />New ticket</Link></Button></div></header>
-    <nav aria-label="Team B work" className="flex max-w-full overflow-x-auto border-b border-border">{TEAM_B_TAB_ROW.map(key => <Button key={key} variant="ghost" className={`min-h-11 shrink-0 rounded-none border-b-2 px-4 ${tab === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`} aria-current={tab === key ? 'page' : undefined} onClick={() => setFilter({ bTab:key })}>{TEAM_B_TAB_LABELS[key]}{key !== 'old' && <><span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{queue.loading ? '…' : view.counts[key]} {view.counts[key] === 1 ? 'ticket' : 'tickets'}</span>{view.reviewCounts[key] > 0 && <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{view.reviewCounts[key]} {view.reviewCounts[key] === 1 ? 'review' : 'reviews'}</span>}</>}</Button>)}</nav>
+    <nav aria-label="Team B work" className="flex max-w-full overflow-x-auto border-b border-border">{TEAM_B_TAB_ROW.map(key => <Button key={key} variant="ghost" className={`min-h-11 shrink-0 rounded-none border-b-2 px-4 ${tab === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`} aria-current={tab === key ? 'page' : undefined} onClick={() => setFilter({ bTab:key })}>{TEAM_B_TAB_LABELS[key]}{key !== 'old' && <><span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{queue.loading ? '…' : view.counts[key]} {view.counts[key] === 1 ? 'ticket' : 'tickets'}</span>{queue.reviewsLoading ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground" aria-label="Counting reviews">…</span> : view.reviewCounts[key] > 0 && <span className="rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{view.reviewCounts[key]} {view.reviewCounts[key] === 1 ? 'review' : 'reviews'}</span>}</>}</Button>)}</nav>
     <div className="flex flex-wrap items-center gap-3"><div className="flex flex-wrap gap-2" aria-label="Due filters">{TEAM_B_DUE.map(key => <Button key={key} variant="outline" aria-pressed={due === key} className={`min-h-11 rounded-full ${due === key ? 'border-foreground bg-foreground text-background hover:bg-foreground hover:text-background' : ''}`} onClick={() => setFilter({ bDue:key })}>{TEAM_B_DUE_LABELS[key]}</Button>)}</div><p className="text-sm text-muted-foreground">{HINTS[tab]}</p></div>
     {tab === 'old' && canCloseOld && view.rows.length > 0 && <section className="space-y-2 rounded-xl border border-border bg-card p-4" aria-label="Close all as reviewed late">
       {!closeAllOpen ? <Button variant="outline" className="min-h-11" onClick={() => { setCloseAllOpen(true); setCloseAllReason(''); }}>Close all as reviewed late</Button> : <>
@@ -141,6 +141,7 @@ export function TeamBQueue() {
     <div className={openTicket ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]' : ''}><div className="min-w-0">
     {queue.error ? <div role="alert" className="space-y-2 border border-border p-4"><p>The queue could not be loaded.</p><Button variant="outline" onClick={() => void queue.refetch()}>Try again</Button></div> : queue.loading ? <p role="status" className="py-8 text-muted-foreground">Loading work...</p> : <div className="space-y-5">
       {tab !== 'old' && <section aria-label="Tickets" className="space-y-2"><h2 className="text-sm font-semibold">Tickets <span className="text-muted-foreground">{view.counts[tab]}</span></h2>{workTable(view.ticketRows, 'team-b-table')}</section>}
+      {queue.reviewsLoading && <p role="status" className="text-sm text-muted-foreground">Loading reviews...</p>}
       {view.reviewRows.length > 0 && <section aria-label="Reviews" className="space-y-2"><h2 className="text-sm font-semibold">Reviews <span className="text-muted-foreground">{view.reviewRows.length}</span></h2>{workTable(view.reviewRows, 'team-b-reviews-table')}</section>}
       {tab === 'old' && view.reviewRows.length === 0 && workTable([], 'team-b-table')}
     </div>}

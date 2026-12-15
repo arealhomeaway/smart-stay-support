@@ -1,3 +1,4 @@
+import { linkTicketBreezewayOrderFn } from "@/lib/breezeway-bridge.functions";
 import { formatPropertyLabel, matchesPropertySearch } from "@/lib/property-label";
 import { useGuestReadyStandards } from "@/hooks/useGuestReadyStandards";
 import { dueForNewTicket, standardFor } from "@/lib/guest-ready-standards";
@@ -63,6 +64,8 @@ type NewTicketSearch = {
   feedback?: string;
   /** Departure Review this work was raised from (kept separate from it). */
   departureReview?: string;
+  /** Breezeway work order (mirror id) this follow-up is about; linked to the new ticket. */
+  workOrder?: string;
 };
 
 export const Route = createFileRoute("/_authenticated/tickets/new")({
@@ -83,6 +86,8 @@ export const Route = createFileRoute("/_authenticated/tickets/new")({
     if (feedback && /^[0-9a-f-]{36}$/i.test(feedback)) out.feedback = feedback;
     const departureReview = str(search["departureReview"]);
     if (departureReview && /^[0-9a-f-]{36}$/i.test(departureReview)) out.departureReview = departureReview;
+    const workOrder = str(search["workOrder"]);
+    if (workOrder && /^[0-9a-f-]{36}$/i.test(workOrder)) out.workOrder = workOrder;
     const kind = str(search["kind"]);
     if (kind === "activity" || kind === "ops" || kind === "maintenance") out.kind = kind;
     return out;
@@ -220,6 +225,24 @@ export function NewTicketForm({
     retry: false,
   });
   const stayData = stay?.ok && stay.propertyId === propertyId ? stay.data : null;
+
+  // Ops Fix 2: a review follow-up arrives with its Breezeway work order filled in.
+  const { data: followUpOrder } = useQuery({
+    queryKey: ["follow-up-work-order", context.workOrder],
+    enabled: Boolean(context.workOrder),
+    queryFn: async () => {
+      const { data, error } = await supabase.from("breezeway_work_orders")
+        .select("id, name, breezeway_task_id, property_id").eq("id", context.workOrder!).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    if (!followUpOrder) return;
+    if (followUpOrder.property_id) setPropertyId((p) => p || followUpOrder.property_id!);
+    setDescription((d) => d || `Follow-up on Breezeway work order: ${followUpOrder.name ?? followUpOrder.breezeway_task_id}\n`);
+  }, [followUpOrder]);
+  const linkOrder = useServerFn(linkTicketBreezewayOrderFn);
 
   // A lead only carries context: the home it is already linked to.
   const { data: leadContext } = useQuery({
@@ -474,6 +497,10 @@ export function NewTicketForm({
         .from("lead_tickets")
         .insert({ lead_id: context.lead, ticket_id: ticket.id, linked_by: userId });
       if (linkError) toast.error("Ticket saved, but linking it to the lead failed.");
+    }
+    if (context.workOrder) {
+      try { await linkOrder({ data: { ticketId: ticket.id, workOrderId: context.workOrder } }); }
+      catch { toast.error("Ticket saved, but linking the Breezeway work order failed."); }
     }
     if (context.from?.startsWith("routine:")) {
       const { error: routineLinkError } = await supabase

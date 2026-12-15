@@ -952,6 +952,34 @@ export function approveWorkOrder(workOrderId: string) {
   return lifecycleAction(workOrderId, "approve");
 }
 
+/**
+ * Ops Fix 2: a Team B review finished with Looks good approves its own Breezeway work order.
+ * One review, one work order, never a batch. Breezeway only approves Closed work, so Finished
+ * work is closed first. Every existing write guard (switch, verified home) still applies.
+ */
+export async function approveAfterReview(routineId: string): Promise<LifecycleResult & { link: string | null; skipped?: boolean }> {
+  const db = await admin();
+  const { data } = await db.from("routine_controls")
+    .select("kind, status, outcome, event_key, is_demo").eq("id", routineId).maybeSingle();
+  const r = data as { kind: string; status: string; outcome: string | null; event_key: string | null; is_demo: boolean } | null;
+  if (!r || r.kind !== "maintenance_review" || r.status !== "completed" || r.outcome !== "looks_good") {
+    return { ok: false, link: null, message: "Only a finished Looks good review approves a work order." };
+  }
+  if (r.is_demo) return { ok: true, link: null, skipped: true };
+  const workOrderId = (r.event_key ?? "").replace(/^bz_maint:/, "");
+  const wo = /^[0-9a-f-]{36}$/i.test(workOrderId) ? await getWorkOrder(workOrderId) : null;
+  if (!wo) return { ok: false, link: null, message: "No Breezeway work order on this review." };
+  const link = `https://app.breezeway.io/task/${wo.breezewayTaskId}`;
+  const status = (wo.status ?? "").toLowerCase();
+  if (status === "approved") return { ok: true, link };
+  if (status !== "closed") {
+    const closed = await closeWorkOrder(workOrderId);
+    if (!closed.ok) return { ...closed, link };
+  }
+  const approved = await approveWorkOrder(workOrderId);
+  return { ...approved, link };
+}
+
 /** Re-reads one task from Breezeway and refreshes the mirror. */
 export async function refreshWorkOrder(
   breezewayTaskId: number,

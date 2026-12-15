@@ -28,6 +28,9 @@ export type ArrivalListRow = {
   arrival_on: string; check_in_at: string; steps: Record<string, unknown>;
   recheck_flag: boolean; status: 'open' | 'complete'; booked_at: string | null;
   properties: PropertyLabelFields | null;
+  deadline_at?: string | null; result?: string | null;
+  /** A check-in on a later day: listed under Coming up, opens on its arrival day. */
+  upcoming?: boolean;
 };
 
 export function arrivalListOptions(demoMode: boolean) {
@@ -37,7 +40,17 @@ export function arrivalListOptions(demoMode: boolean) {
       const {data, error} = await arrivalRpc.rpc('operations_arrival_list', {_demo: demoMode});
       if (error) throw new Error('Arrival checks could not load.');
       if (!Array.isArray(data)) throw new Error('Arrival checks could not load.');
-      return data as ArrivalListRow[];
+      const rows = data as ArrivalListRow[];
+      // Ops Fix 2: due time and saved result for each row; coming check-ins once their reader is approved.
+      const ids = rows.map(r => r.id);
+      const [extra, upcoming] = await Promise.all([
+        ids.length ? supabase.from('arrival_checks').select('id, deadline_at, result').in('id', ids) : Promise.resolve({data: [], error: null}),
+        arrivalRpc.rpc('operations_arrival_upcoming', {_demo: demoMode}),
+      ]);
+      const byId = new Map((extra.data ?? []).map(e => [e.id, e]));
+      const later = !upcoming.error && Array.isArray(upcoming.data) ? (upcoming.data as ArrivalListRow[]).map(r => ({...r, status: 'open' as const, steps: {}, recheck_flag: false, upcoming: true})) : [];
+      const have = new Set(rows.map(r => r.id));
+      return [...rows.map(r => ({...r, deadline_at: byId.get(r.id)?.deadline_at ?? null, result: byId.get(r.id)?.result ?? null})), ...later.filter(r => !have.has(r.id))];
     },
     refetchInterval: 60_000,
   });

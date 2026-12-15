@@ -1,5 +1,5 @@
 import { describe, expect, it as test } from "bun:test";
-import { teamBTab, sourceLabel, inDueFilter, rollUpReported, hiddenOnboarding, parseTeamBTab, parseTeamBDue, inTeamBScope, dueWindows } from "../team-b-view";
+import { TEAM_B_DUE, teamBTab, sourceLabel, inDueFilter, rollUpReported, hiddenOnboarding, parseTeamBTab, parseTeamBDue, inTeamBScope, dueWindows } from "../team-b-view";
 
 const t = (o: Record<string, unknown>) => ({ id: "x", status: "open", ...o }) as never;
 const now = new Date("2026-11-25T16:00:00Z"); // Wed Nov 25 Central
@@ -30,7 +30,15 @@ describe("Team B view", () => {
   });
   test("week runs today through Sunday; next week Monday through Sunday", () => {
     expect(dueWindows(now)).toEqual({ today: "2026-11-25", sunday: "2026-11-29", nextMonday: "2026-11-30", nextSunday: "2026-12-06" });
-    expect(inDueFilter(t({ due_on: "2026-11-24" }), "today", now)).toBe(true);
+    // Ops Fix 2: late work sits under Overdue; Due today is only today (undated work stays there).
+    expect(inDueFilter(t({ due_on: "2026-11-24" }), "today", now)).toBe(false);
+    expect(inDueFilter(t({ due_on: "2026-11-24" }), "overdue", now)).toBe(true);
+    expect(inDueFilter(t({ due_on: "2026-11-25" }), "today", now)).toBe(true);
+    expect(inDueFilter(t({ due_on: "2026-11-25" }), "overdue", now)).toBe(false);
+    expect(inDueFilter(t({ due_on: null }), "today", now)).toBe(true);
+    expect(inDueFilter(t({ due_on: null }), "overdue", now)).toBe(false);
+    expect(inDueFilter(t({ status: "closed", due_on: "2026-11-20" }), "overdue", now)).toBe(false);
+    expect(TEAM_B_DUE.indexOf("overdue")).toBe(TEAM_B_DUE.indexOf("today") - 1);
     expect(inDueFilter(t({ due_on: "2026-11-29" }), "week", now)).toBe(true);
     expect(inDueFilter(t({ due_on: "2026-11-30" }), "week", now)).toBe(false);
     expect(inDueFilter(t({ due_on: "2026-12-06" }), "next", now)).toBe(true);

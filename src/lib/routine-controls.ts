@@ -328,3 +328,6 @@ export function needsMaintenanceReview(
   if ((wo.status ?? "").toLowerCase() !== "finished") return false;
   return !approvedIds.has(wo.id);
 }
+
+/** Ops Fix 2: shown when a Looks good review saved but Breezeway did not approve the work order. */
+export const BREEZEWAY_NOT_APPROVED = "Saved in Resolve. Breezeway did not approve it. Approve it in Breezeway.";

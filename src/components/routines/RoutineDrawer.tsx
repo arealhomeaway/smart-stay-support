@@ -11,6 +11,9 @@ import { useTicketDrawer } from "@/components/nav/TicketDrawer";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { approveReviewedWorkOrder } from "@/lib/breezeway-workorders.functions";
+import { BREEZEWAY_NOT_APPROVED } from "@/lib/routine-controls";
 import { toast } from "sonner";
 import { CheckCircle2, ExternalLink, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -74,6 +77,9 @@ export function RoutineDrawer({
   const [outcome, setOutcome] = useState<RoutineOutcome | null>(null);
   const [findings, setFindings] = useState("");
   const [evidence, setEvidence] = useState("");
+  const approveInBreezeway = useServerFn(approveReviewedWorkOrder);
+  // Ops Fix 2: the review is already saved; Breezeway is told after, and a refusal never undoes it.
+  const [notApproved, setNotApproved] = useState<{ link: string | null } | null>(null);
 
   useEffect(() => {
     if (!row) return;
@@ -81,6 +87,7 @@ export function RoutineDrawer({
     setOutcome((row.outcome as RoutineOutcome) ?? null);
     setFindings(row.findings ?? "");
     setEvidence((row.evidence_urls ?? []).join("\n"));
+    setNotApproved(null);
   }, [row?.id, row]);
 
   const complete = useMutation({
@@ -115,9 +122,18 @@ export function RoutineDrawer({
       if (error) throw error;
       return row.id;
     },
-    onSuccess: () => {
+    onSuccess: async (savedId) => {
       qc.invalidateQueries({ queryKey: ["routine-controls"] });
       qc.invalidateQueries({ queryKey: ["routine-due"] });
+      if (row?.kind === "maintenance_review" && outcome === "looks_good" && !row.draft) {
+        let result: { ok: boolean; link: string | null; skipped?: boolean };
+        try { result = await approveInBreezeway({ data: { routineId: savedId } }); }
+        catch { result = { ok: false, link: null }; }
+        if (!result.ok) { setNotApproved({ link: result.link }); return; }
+        toast.success(result.skipped ? "Logged. Thanks." : "Saved. Approved in Breezeway.");
+        onOpenChange(false);
+        return;
+      }
       toast.success("Logged. Thanks.");
       onOpenChange(false);
     },
@@ -143,9 +159,11 @@ export function RoutineDrawer({
     } catch {
       return;
     }
+    const workOrder = row.kind === "maintenance_review" ? (row.event_key ?? "").replace(/^bz_maint:/, "") : "";
     const followUp = {
       ...(row.property_id ? { property: row.property_id } : {}),
       from: `routine:${savedId}`,
+      ...(/^[0-9a-f-]{36}$/i.test(workOrder) ? { workOrder } : {}),
     };
     // Follow-up opens in the shell side panel over the routine list, so
     // closing it returns here; the full page is the fallback outside the shell.
@@ -216,7 +234,17 @@ export function RoutineDrawer({
           />
         )}
 
-        {done ? (
+        {notApproved ? (
+          <div role="alert" className="space-y-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm" data-testid="breezeway-not-approved">
+            <p className="font-medium">{BREEZEWAY_NOT_APPROVED}</p>
+            {notApproved.link && (
+              <a href={notApproved.link} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 font-medium text-primary hover:underline">
+                Open in Breezeway <ExternalLink className="size-3.5" />
+              </a>
+            )}
+            <div><Button variant="outline" className="h-11" onClick={() => onOpenChange(false)}>Close</Button></div>
+          </div>
+        ) : done ? (
           <div className="space-y-3 rounded-lg border border-success/30 bg-success/5 px-4 py-3 text-sm">
             <p className="flex items-center gap-2 font-medium text-success">
               <CheckCircle2 className="size-4" />
@@ -319,18 +347,18 @@ export function RoutineDrawer({
             )}
 
             <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-              <Button
+              {!(needsFollowUp && row.kind === "maintenance_review") && <Button
                 onClick={() => complete.mutate()}
                 disabled={!outcome || complete.isPending}
                 className="h-11"
               >
                 {complete.isPending && <Loader2 className="size-4 animate-spin" />}
                 Mark it done
-              </Button>
+              </Button>}
               {needsFollowUp && (
                 <Button
                   type="button"
-                  variant="outline"
+                  variant={row.kind === "maintenance_review" ? "default" : "outline"}
                   className="h-11"
                   disabled={complete.isPending}
                   onClick={() => void completeAndFollowUp()}

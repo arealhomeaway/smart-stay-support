@@ -39,6 +39,7 @@ export const Route = createFileRoute("/api/public/hooks/owner-notify")({
         const { runWorkOrderReopenPass } = await import("@/lib/onboarding-work-order-reopen.server");
         const { runActiveOwnerSafetyNet } = await import("@/lib/active-owner-auto-enroll.server");
         const { runWeeklyHoursReports } = await import("@/lib/hours-report.server");
+        const { runDepartureMatchingPass } = await import("@/lib/departure-matching.server");
 
         try {
           const result = await runEmailJob(supabaseAdmin, [
@@ -83,6 +84,9 @@ export const Route = createFileRoute("/api/public/hooks/owner-notify")({
             // Nightly (2 a.m. Central) copy from the Notion PID, only while pid_nightly_sync is on. Read-only
             // toward Notion; last, and it never reports a failure here, so it can never hold up other work.
             { name: "pid_nightly_sync", run: () => runNightlyPidSync(supabaseAdmin) },
+            // Ops Fix 2: cleaning reviews. Matches finished departure cleans to their stay so the review is
+            // created; only while the real-homes switch is on, about every 15 minutes, and it never fails.
+            { name: "departure_clean_matching", run: () => runDepartureMatchingPass(supabaseAdmin) },
             // Hourly: the Onboarding Home "Not in Resolve yet" OwnerRez list. Read-only toward OwnerRez;
             // skipped until its staged table exists, and it never reports a failure here.
             { name: "ownerrez_listing_cache", run: () => runOwnerRezListingCache(supabaseAdmin) },

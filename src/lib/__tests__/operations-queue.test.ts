@@ -29,10 +29,11 @@ describe('approved Operations queue population', () => {
     const rows = [ticket, { ...ticket,id:'closed',status:'closed' }, { ...ticket,id:'arrival',external_source:'ownerrez',external_id:'arrival:1' }];
     expect(openOperationsTickets(rows).map(t => t.id)).toEqual(['t']);
   });
-  it('today includes late work, next week does not include this week, closed shows closed only', () => {
+  it('late work shows under Overdue, today is only today, next week does not include this week, closed shows closed only', () => {
     const rows=[{ ...row,id:'late',due_on:'2026-12-03' },{ ...row,id:'next',due_on:'2026-12-07' },{ ...row,id:'closed',status:'closed' }];
     const now=new Date('2026-12-04T18:00:00Z');
-    expect(operationsQueueView(rows,'reported','today',now).rows.map(r=>r.id)).toEqual(['late']);
+    expect(operationsQueueView(rows,'reported','overdue',now).rows.map(r=>r.id)).toEqual(['late']);
+    expect(operationsQueueView(rows,'reported','today',now).rows.map(r=>r.id)).toEqual([]);
     expect(operationsQueueView(rows,'reported','next',now).rows.map(r=>r.id)).toEqual(['next']);
     expect(operationsQueueView(rows,'reported','closed',now).rows.map(r=>r.id)).toEqual(['closed']);
   });

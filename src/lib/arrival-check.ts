@@ -252,24 +252,76 @@ export function lastClean(orders: MirrorOrder[], arrivalOn?: string | null): { o
   return { order: o, done: finished(o), approved: (o.status ?? "").toLowerCase() === "approved" };
 }
 
-/** Maintenance work orders made in the last 30 days and not finished, plus what was left out. */
-export function openMaintenance(orders: MirrorOrder[], now = new Date()) {
+/** Ops Fix 2: recurring service work orders hidden from step 3 until the Admin tools list says otherwise. */
+export const ARRIVAL_HIDDEN_NAMES_KEY = "arrival_hidden_work_order_names";
+export const DEFAULT_ARRIVAL_HIDDEN_NAMES = ["Trash Valet", "Lawn", "Pest Control"];
+export function parseArrivalHiddenNames(value: unknown): string[] {
+  const names = (value as { names?: unknown } | null)?.names;
+  if (!Array.isArray(names)) return DEFAULT_ARRIVAL_HIDDEN_NAMES;
+  return [...new Set(names.flatMap(n => typeof n === "string" && n.trim() ? [n.trim().slice(0, 80)] : []))];
+}
+
+/**
+ * Maintenance work orders made in the last 30 days and not finished, plus what was left out.
+ * Ops Fix 2: recurring service work (a hidden name with a scheduled date) and work scheduled
+ * after the check-in date are left out.
+ */
+export function openMaintenance(orders: MirrorOrder[], now = new Date(), opts: { arrivalOn?: string | null; hiddenNames?: string[] } = {}) {
   const cutoff = now.getTime() - 30 * 86_400_000;
+  const day = opts.arrivalOn ? opts.arrivalOn.slice(0, 10) : null;
+  const hidden = (opts.hiddenNames ?? DEFAULT_ARRIVAL_HIDDEN_NAMES).map(n => n.toLowerCase()).filter(Boolean);
   const shown: MirrorOrder[] = [];
   let cleanOrInspection = 0;
   let older = 0;
+  let recurring = 0;
+  let later = 0;
   for (const o of orders) {
     if (finished(o)) continue;
     if (isCleaning(o) || isInspection(o)) { cleanOrInspection++; continue; }
     if (dept(o) !== "maintenance") { cleanOrInspection++; continue; }
+    const scheduled = o.scheduled_date ? o.scheduled_date.slice(0, 10) : null;
+    const name = (o.name ?? "").toLowerCase();
+    if (scheduled && hidden.some(h => name.includes(h))) { recurring++; continue; }
+    if (scheduled && day && scheduled > day) { later++; continue; }
     const at = o.breezeway_created_at ? Date.parse(o.breezeway_created_at) : NaN;
     if (!Number.isFinite(at) || at < cutoff) { older++; continue; }
     shown.push(o);
   }
   const parts: string[] = [];
   if (cleanOrInspection) parts.push(`${cleanOrInspection} cleaning or inspection work order${cleanOrInspection === 1 ? "" : "s"}`);
+  if (recurring) parts.push(`${recurring} recurring service work order${recurring === 1 ? "" : "s"}`);
+  if (later) parts.push(`${later} scheduled after check-in`);
   if (older) parts.push(`${older} maintenance report${older === 1 ? "" : "s"} older than 30 days`);
   return { shown, leftOut: parts.length ? `Not shown: ${parts.join(", ")}.` : null };
+}
+
+/** Ops Fix 2: time left until an arrival check is due, in plain words. */
+export function arrivalDueIn(deadlineIso: string | null | undefined, now: Date = new Date()): { text: string; late: boolean } {
+  const at = deadlineIso ? Date.parse(deadlineIso) : NaN;
+  if (!Number.isFinite(at)) return { text: "", late: false };
+  const mins = Math.round((at - now.getTime()) / 60_000);
+  const span = (m: number) => m < 60 ? `${m} minute${m === 1 ? "" : "s"}` : m < 48 * 60 ? `${Math.round(m / 60)} hour${Math.round(m / 60) === 1 ? "" : "s"}` : `${Math.round(m / 1440)} days`;
+  if (mins <= 0) return { text: mins === 0 ? "Due now" : `Late by ${span(-mins)}`, late: true };
+  return { text: `Due in ${span(mins)}`, late: false };
+}
+
+/** Ops Fix 2: the green line a closed arrival check shows on its row. */
+export function arrivalDoneLabel(result: string | null | undefined): string {
+  return result === "on_time" ? "Done, on time" : result === "late" || result === "missed" ? "Done, late" : "Done";
+}
+
+/** Ops Fix 2: Today (earliest check-in first), Coming up (next 3 days), Done today. Past days never show. */
+export function arrivalSections<T extends { arrival_on: string; check_in_at: string; status: string }>(rows: T[], now: Date = new Date()) {
+  const ymd = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const today = ymd(now);
+  const last = ymd(new Date(now.getTime() + 3 * 86_400_000));
+  const byTime = (a: T, b: T) => a.check_in_at.localeCompare(b.check_in_at);
+  const open = rows.filter(r => r.status === "open");
+  return {
+    today: open.filter(r => r.arrival_on.slice(0, 10) === today).sort(byTime),
+    upcoming: open.filter(r => r.arrival_on.slice(0, 10) > today && r.arrival_on.slice(0, 10) <= last).sort(byTime),
+    done: rows.filter(r => r.status === "complete" && r.arrival_on.slice(0, 10) === today).sort(byTime),
+  };
 }
 
 /** Relative check-in and booking labels, always Central time. */

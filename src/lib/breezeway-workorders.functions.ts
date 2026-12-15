@@ -227,3 +227,13 @@ export const escalateWorkOrderToTicketFn = createServerFn({ method: "POST" })
       context.userId,
     );
   });
+
+/** Ops Fix 2: approve the Breezeway work order behind one finished Looks good review. */
+export const approveReviewedWorkOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { routineId: string }) => ({ routineId: uuid(input?.routineId, "review") }))
+  .handler(async ({ data, context }) => {
+    await assertStaff(context.supabase, context.userId);
+    const mod = await import("@/lib/breezeway-workorders.server");
+    return mod.approveAfterReview(data.routineId);
+  });

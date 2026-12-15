@@ -213,3 +213,28 @@ export async function createMatchedDepartureReview(admin: Pick<Admin, "rpc">, cl
   const { error } = await admin.rpc("create_departure_review_from_clean", { _wo_id: cleanId });
   if (error) throw new Error("The cleaning match saved, but its review could not be checked. Review it before retrying.");
 }
+
+/** Ops Fix 2: when the cleaning review matching pass may run (quarter-hour marks, Central). Pure. */
+export function departureMatchingDue(now: Date, liveSetting: unknown): boolean {
+  if ((liveSetting as { enabled?: unknown } | null)?.enabled !== true) return false;
+  return now.getUTCMinutes() % 15 < 5;
+}
+
+/**
+ * Ops Fix 2: the missing link behind an empty Cleaning reviews tab. Finished departure cleans were
+ * never matched to their stay automatically, so the review trigger had nothing to act on.
+ * Runs on the five-minute job only while the Admin switch for real homes is on, about every
+ * 15 minutes, over the last 3 days. The database creator keeps every gate (finished after the
+ * switch was turned on, one review per clean and per stay). Never fails the job.
+ */
+export async function runDepartureMatchingPass(admin: Admin, now: Date = new Date()) {
+  const { data, error } = await admin.from("app_settings").select("value").eq("key", "departure_review_live_homes").maybeSingle();
+  if (error) return { skipped: true, reason: "setting_unreadable" };
+  if (!departureMatchingDue(now, data?.value ?? null)) return { skipped: true, reason: (data?.value as { enabled?: boolean } | null)?.enabled === true ? "not_due" : "switch_off" };
+  try {
+    return await saveMatching(admin, 3);
+  } catch (e) {
+    console.error("departure matching pass", e instanceof Error ? e.message : e);
+    return { skipped: true, reason: "error" };
+  }
+}
