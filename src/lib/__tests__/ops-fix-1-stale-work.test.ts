@@ -1,4 +1,5 @@
 import { describe, expect, it as test } from "bun:test";
+import { readFileSync } from "node:fs";
 import { requestStatus, statusChip, waitingText, viewOf, overnightQueueRows, SUPERVISOR_NO_ANSWER } from "../direct-bookings";
 import { isEscalated } from "../team-queue";
 import { coordinatorHomeOrder } from "../coordinator-home";
@@ -70,5 +71,13 @@ describe("Ops Fix 1: Team B Old backlog", () => {
   });
   test("an open old review goes to the Old backlog tab", () => {
     expect(reviewItem({ source: "routine", id: "r", status: "due", due_at: "2026-11-01T00:00:00Z", title: "Fix", property: "", oldBacklog: true })?.tab).toBe("old");
+  });
+});
+
+describe("Ops Fix 1: Oversight arrival totals", () => {
+  test("both counts use the arrival test marker without an unsupported home join", () => {
+    const source = readFileSync(new URL("../../components/operations/OverdueArrivalChecksCard.tsx", import.meta.url), "utf8");
+    expect(source).not.toContain("properties!inner");
+    expect(source.match(/\.eq\("is_test",\s*demoMode\)/g)).toHaveLength(2);
   });
 });

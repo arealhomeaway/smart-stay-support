@@ -1,5 +1,7 @@
-# ops-fix-1-stale-work (staged, not applied)
+# ops-fix-1-stale-work (applied Dec 15, 2026)
 Approval words: `Approved: apply ops-fix-1-stale-work`
+
+Applied as migration `0425_ops_fix_1_stale_work`; live counts, permissions and screen evidence are in `APPLIED.md`.
 
 Adds (additive only): leads.expired_at / expiry_alerted_at / expiry_reopened_at, arrival_checks.scorecard_excluded_at;
 functions direct_booking_expiry_sweep (service role), reopen_expired_direct_booking (Supervisor, Directors, Admin),

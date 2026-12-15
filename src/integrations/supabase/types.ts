@@ -1728,6 +1728,7 @@ export type Database = {
           recheck_flag: boolean
           result: string | null
           result_at: string | null
+          scorecard_excluded_at: string | null
           status: string
           steps: NonNullable<Json>
           team: string
@@ -1769,6 +1770,7 @@ export type Database = {
           recheck_flag?: boolean
           result?: string | null
           result_at?: string | null
+          scorecard_excluded_at?: string | null
           status?: string
           steps?: NonNullable<Json>
           team?: string
@@ -1809,6 +1811,7 @@ export type Database = {
           recheck_flag?: boolean
           result?: string | null
           result_at?: string | null
+          scorecard_excluded_at?: string | null
           status?: string
           steps?: NonNullable<Json>
           team?: string
@@ -9625,6 +9628,9 @@ export type Database = {
           distance_wanted: string | null
           dogs: number | null
           email: string | null
+          expired_at: string | null
+          expiry_alerted_at: string | null
+          expiry_reopened_at: string | null
           follow_up_due_at: string | null
           guests: number | null
           id: string
@@ -9708,6 +9714,9 @@ export type Database = {
           distance_wanted?: string | null
           dogs?: number | null
           email?: string | null
+          expired_at?: string | null
+          expiry_alerted_at?: string | null
+          expiry_reopened_at?: string | null
           follow_up_due_at?: string | null
           guests?: number | null
           id?: string
@@ -9790,6 +9799,9 @@ export type Database = {
           distance_wanted?: string | null
           dogs?: number | null
           email?: string | null
+          expired_at?: string | null
+          expiry_alerted_at?: string | null
+          expiry_reopened_at?: string | null
           follow_up_due_at?: string | null
           guests?: number | null
           id?: string
@@ -21202,6 +21214,10 @@ export type Database = {
       arrival_check_for_ticket: { Args: { _ticket_id: string }; Returns: Json }
       arrival_checks_status: { Args: Record<PropertyKey, never>; Returns: Json }
       arrival_ingest_bookings: { Args: { _bookings: Json }; Returns: Json }
+      arrival_not_recorded_sweep: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       automation_job_health: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -21668,6 +21684,10 @@ export type Database = {
         Args: { _block_id: string; _expected_updated_at: string; _note: string }
         Returns: Json
       }
+      close_old_backlog_reviews: {
+        Args: { _ids: string[]; _reason: string }
+        Returns: number
+      }
       close_owner_followup: { Args: { _task_id: string }; Returns: undefined }
       close_owner_opportunity: {
         Args: {
@@ -21958,6 +21978,10 @@ export type Database = {
       direct_booking_eligible_now: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      direct_booking_expiry_sweep: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       direct_booking_notify: {
         Args: {
@@ -23176,6 +23200,10 @@ export type Database = {
       remove_vendor_custom_field: {
         Args: { _field_id: string }
         Returns: string
+      }
+      reopen_expired_direct_booking: {
+        Args: { _lead: string }
+        Returns: undefined
       }
       reopen_notion_ticket: {
         Args: {

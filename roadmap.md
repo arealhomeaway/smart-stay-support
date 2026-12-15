@@ -1,7 +1,9 @@
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
-- [ ] Waiting on "Approved: apply ops-fix-1-stale-work" for the one-time cleanups and sweeps.
-- [ ] After apply: screen check of /direct-bookings, /routines, Team B, four open counts side by side.
+- [x] Applied 0425 after Emily's exact approval: 55 Direct Bookings expired with one grouped in-app Supervisor alert; 151 arrival checks and 151 linked Tickets closed off scorecards; exact approved SQL, permissions, history and audit verified.
+- [x] Signed-in screen checks: Expired 55/Reopen, 0 open arrival checks, Team B Old backlog/Close all, and Home 128 = Team A 5 + Team B 118 + Other 5. No review closes, Reopen clicks or publishing.
+- [x] Corrected both Oversight arrival totals to use the existing test marker instead of an unsupported home join; screen now reads 0 overdue and 151 Not recorded. Thirteen focused tests pass; build/typecheck OK.
+- [ ] Full regression running after application; record the result in APPLIED.md.
 
 # Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
 - [x] Help #90: Team B Close showed success when refused; now shows reason and asks What happened. Ticket 4941 still open for the team to close.

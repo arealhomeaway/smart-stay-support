@@ -14,7 +14,7 @@ export function OverdueArrivalChecksCard() {
     refetchInterval: 60_000,
     queryFn: async () => {
       const { count, error } = await supabase.from("arrival_checks")
-        .select("id, properties!inner(is_demo)", { count: "exact", head: true }).eq("properties.is_demo",demoMode)
+        .select("id", { count: "exact", head: true }).eq("is_test",demoMode)
         .eq("status", "open").is("cleared_at", null).lt("deadline_at", new Date().toISOString());
       if (error) throw error;
       return count ?? 0;
@@ -28,7 +28,7 @@ export function OverdueArrivalChecksCard() {
     refetchInterval: 5 * 60_000,
     queryFn: async () => {
       const { count, error } = await supabase.from("arrival_checks")
-        .select("id, properties!inner(is_demo)", { count: "exact", head: true }).eq("properties.is_demo",demoMode)
+        .select("id", { count: "exact", head: true }).eq("is_test",demoMode)
         .like("closed_outside_reason", "Not recorded%").gte("closed_outside_at", new Date(Date.now() - 7 * 86_400_000).toISOString());
       if (error) throw error;
       return count ?? 0;
