@@ -67,5 +67,3 @@
 - Onboarding stage rules: see `src/lib/AGENTS.md`.
 - Onboarding Home table and Budget & Invoices rules: see `src/lib/AGENTS.md`.
 - Ticket homeowner update rules: see `src/lib/AGENTS.md`.
-- Open work count: Home, Team A, Team B and Oversight use only `isOpenWork` (src/lib/operations-queue.ts); arrival tickets belong to Routine Work. Why: one count everywhere (Ops Fix 1).
-- Ops Fix 1 stale-work sweeps (Direct Booking 72h alert then expiry, arrival Not recorded at check-in + 24h) run as DB functions on the existing five-minute job; Team B Old backlog is a display rule from review due time. Why: no new cron, no data moves for display.
