@@ -22,6 +22,10 @@ export function isOpenWork(t: OperationsTicket, opts: { demo?: boolean } = {}): 
   const row = opts.demo ? { ...t, is_demo: false } : t;
   return liveOperationsTicket(row) && OPEN_STATUSES.includes(t.status) && !isArrivalCheckTicket(t as never);
 }
+/** The one open-ticket population behind Home, both Queues and Oversight. */
+export function openOperationsTickets<T extends OperationsTicket>(rows: T[], opts: { demo?: boolean } = {}): T[] {
+  return rows.filter(t => isOpenWork(t, opts));
+}
 export function liveOperationsTicket(t: OperationsTicket): boolean {
   return !t.is_demo && !t.archived_at && !t.ops_archived_at && !isOldBacklog(t) && isResolveWork(t)
     && t.properties?.lifecycle_status !== 'onboarding' && !isEmailTestTicket(t as never);
@@ -61,11 +65,19 @@ export function operationsQueueView(rows: OperationsQueueRow[], tab: TeamBTab, d
   const filtered = rows.filter(r => r.tab === 'old' ? r.status !== 'closed' : inDueFilter(r, due, now));
   const byTab = Object.fromEntries(['maintenance','reported','cleaning','inspection','lawn','old'].map(k => {
     const population = filtered.filter(r => r.tab === k);
-    const grouped = k === 'reported' ? rollUpReported(population) : population;
+    const grouped = k === 'reported'
+      ? [...rollUpReported(population.filter(row => row.source === 'ticket')), ...population.filter(row => row.source !== 'ticket')]
+      : population;
     return [k, grouped];
   })) as Record<TeamBTab, OperationsQueueRow[]>;
   const visible = [...byTab[tab]].sort((a,b) => (a.due_on ?? '9999').localeCompare(b.due_on ?? '9999')
     || (a.reported_at ?? '').localeCompare(b.reported_at ?? '') || a.id.localeCompare(b.id));
-  const counts = Object.fromEntries(Object.entries(byTab).filter(([key]) => key !== 'old').map(([key, entries]) => [key, entries.length])) as Record<Exclude<TeamBTab, 'old'>, number>;
-  return { rows: visible, counts };
+  const ticketTotal = (entries: OperationsQueueRow[]) => entries.reduce((sum, row) =>
+    sum + (row.source === 'ticket' ? row.rollup?.length ?? 1 : 0), 0);
+  const counts = Object.fromEntries(Object.entries(byTab).filter(([key]) => key !== 'old')
+    .map(([key, entries]) => [key, ticketTotal(entries)])) as Record<Exclude<TeamBTab, 'old'>, number>;
+  const reviewCounts = Object.fromEntries(Object.entries(byTab).filter(([key]) => key !== 'old')
+    .map(([key, entries]) => [key, entries.filter(row => row.source !== 'ticket').length])) as Record<Exclude<TeamBTab, 'old'>, number>;
+  return { rows: visible, ticketRows: visible.filter(row => row.source === 'ticket'),
+    reviewRows: visible.filter(row => row.source !== 'ticket'), counts, reviewCounts };
 }

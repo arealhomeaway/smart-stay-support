@@ -21,7 +21,7 @@ describe("Operations cleanup", () => {
     expect(inHomeTab(carry, "active", user)).toBe(true);
     expect(needsYouNow([carry], user).map((i) => i.ticketId)).toEqual([lead]);
   });
-  test("Team B chip is the sum of its five tabs including review rows", () => {
+  test("Team B chip sums ticket-only counts; review totals stay separate", () => {
     expect(teamBTotal({ maintenance: 12, reported: 8, cleaning: 3, inspection: 2, lawn: 4 })).toBe(29);
   });
   test("Rolled-up panel retains every issue exactly once", () => {

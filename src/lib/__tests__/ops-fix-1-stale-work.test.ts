@@ -81,3 +81,22 @@ describe("Ops Fix 1: Oversight arrival totals", () => {
     expect(source.match(/\.eq\("is_test",\s*demoMode\)/g)).toHaveLength(2);
   });
 });
+
+describe("Ops Fix 1: one ticket-only count everywhere", () => {
+  test("Home, both Queues and Oversight use the shared open-ticket population", () => {
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+    expect(read("../leadership-home.ts")).toContain("openOperationsTickets(");
+    expect(read("../../routes/_authenticated/team-queue.tsx")).toContain("openOperationsTickets(data ?? []");
+    expect(read("../../components/operations/useOperationsQueue.ts")).toContain("openOperationsTickets(tickets.data ?? [])");
+    expect(read("../../routes/_authenticated/oversight.tsx")).toContain("openOperationsTickets(data");
+  });
+  test("Team B labels review counts separately and Team A keeps work orders outside ticket tabs", () => {
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+    const teamB = read("../../components/operations/TeamBQueue.tsx");
+    expect(teamB).toContain("view.reviewCounts[key]");
+    expect(teamB).toContain("workTable(view.reviewRows");
+    const teamA = read("../../routes/_authenticated/team-queue.tsx");
+    expect(teamA).toContain("out[tab] = filterTickets(t.mine, f).length;");
+    expect(teamA).toContain('data-testid="separate-work-orders"');
+  });
+});

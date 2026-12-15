@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { liveOperationsTicket, operationsTicketTeam, operationsQueueView, type OperationsQueueRow } from '../operations-queue';
+import { liveOperationsTicket, openOperationsTickets, operationsTicketTeam, operationsQueueView, type OperationsQueueRow } from '../operations-queue';
 const ticket = { id:'t', status:'open', priority:'p2', created_at:'2026-11-20T12:00:00Z', functional_role_code:'po_day' };
 const row: OperationsQueueRow = { id:'ticket:a', recordId:'a', source:'ticket', title:'Leak', property:'1 Main St', property_id:'home', priority:'p2', status:'open', tab:'reported', owner:null, due_on:'2026-12-04', due_at:null, due_locked:false, reported_at:null, sourceLabel:'Breezeway reported issue' };
 describe('approved Operations queue population', () => {
@@ -17,10 +17,17 @@ describe('approved Operations queue population', () => {
   it('keeps arrival checks in Team A', () => {
     expect(operationsTicketTeam({ ...ticket, external_source:'ownerrez', external_id:'arrival:123' })).toBe('guest_experience');
   });
-  it('uses the exact displayed rollup rows for the tab count', () => {
-    const result=operationsQueueView([row,{ ...row,id:'ticket:b',recordId:'b',priority:'p1' }, { ...row,id:'ticket:c',recordId:'c',property_id:'other' }],'reported','today',new Date('2026-12-04T18:00:00Z'));
-    expect(result.rows).toHaveLength(2); expect(result.counts.reported).toBe(2);
+  it('counts actual tickets in a rollup, with reviews counted separately', () => {
+    const review: OperationsQueueRow = { ...row, id:'routine:r', recordId:'r', source:'routine' };
+    const result=operationsQueueView([row,{ ...row,id:'ticket:b',recordId:'b',priority:'p1' }, { ...row,id:'ticket:c',recordId:'c',property_id:'other' },review],'reported','today',new Date('2026-12-04T18:00:00Z'));
+    expect(result.rows).toHaveLength(3); expect(result.counts.reported).toBe(3);
+    expect(result.reviewCounts.reported).toBe(1);
+    expect(result.ticketRows).toHaveLength(2); expect(result.reviewRows).toHaveLength(1);
     expect(result.rows.find(r=>r.rollup)?.rollup).toHaveLength(2);
+  });
+  it('the shared open total contains tickets only and uses the same live-work rule', () => {
+    const rows = [ticket, { ...ticket,id:'closed',status:'closed' }, { ...ticket,id:'arrival',external_source:'ownerrez',external_id:'arrival:1' }];
+    expect(openOperationsTickets(rows).map(t => t.id)).toEqual(['t']);
   });
   it('today includes late work, next week does not include this week, closed shows closed only', () => {
     const rows=[{ ...row,id:'late',due_on:'2026-12-03' },{ ...row,id:'next',due_on:'2026-12-07' },{ ...row,id:'closed',status:'closed' }];

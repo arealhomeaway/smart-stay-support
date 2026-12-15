@@ -69,6 +69,7 @@ export function TeamBReviewRows({ items, routines, tab, due, now }: {
   if (rows.length === 0) return null;
   return (
     <section aria-label="Reviews" className="overflow-x-auto rounded-lg border border-border" data-testid="team-b-reviews">
+      <h2 className="bg-card px-3 py-2 text-sm font-semibold">Reviews <span className="text-muted-foreground">{rows.length}</span></h2>
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
           <tr><th className="px-3 py-2">Review</th><th className="px-3 py-2">Home</th><th className="px-3 py-2">Due</th><th className="px-3 py-2">Status</th></tr>

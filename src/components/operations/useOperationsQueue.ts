@@ -4,7 +4,7 @@ import { useDemo } from '@/components/DemoProvider';
 import { useHomeTeams } from '@/hooks/useHomeTeam';
 import { useTeamBReviews } from './TeamBReviewRows';
 import { formatPropertyLabel } from '@/lib/property-label';
-import { isOpenWork, liveOperationsTicket, operationsTicketTeam, operationsTicketRow, operationsReviewRow, type OperationsTicket } from '@/lib/operations-queue';
+import { isOpenWork, liveOperationsTicket, openOperationsTickets, operationsTicketTeam, operationsTicketRow, operationsReviewRow, type OperationsTicket } from '@/lib/operations-queue';
 
 export function useOperationsQueue() {
   const { demoMode, demoReady } = useDemo();
@@ -32,6 +32,7 @@ export function useOperationsQueue() {
     return !(tickets.data ?? []).some(t => 'departure_review_id' in t && t['departure_review_id'] === r.id);
   }).map(operationsReviewRow);
   return { rows: [...rows, ...reviewRows], allTickets: tickets.data ?? [], routines: reviews.data?.routines,
+    openTicketCount: openOperationsTickets(tickets.data ?? []).length,
     loading: tickets.isLoading || reviews.isLoading || !demoReady, error: tickets.error ?? reviews.error,
     refetch: () => Promise.all([tickets.refetch(), reviews.refetch()]) };
 }

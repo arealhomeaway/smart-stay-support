@@ -3,7 +3,8 @@
 - [x] Applied 0425 after Emily's exact approval: 55 Direct Bookings expired with one grouped in-app Supervisor alert; 151 arrival checks and 151 linked Tickets closed off scorecards; exact approved SQL, permissions, history and audit verified.
 - [x] Signed-in screen checks: Expired 55/Reopen, 0 open arrival checks, Team B Old backlog/Close all, and Home 128 = Team A 5 + Team B 118 + Other 5. No review closes, Reopen clicks or publishing.
 - [x] Corrected both Oversight arrival totals to use the existing test marker instead of an unsupported home join; screen now reads 0 overdue and 151 Not recorded. Thirteen focused tests pass; build/typecheck OK.
-- [ ] Full regression running after application; record the result in APPLIED.md.
+- [x] Full regression passed after application: 5,441 passed, 5 skipped, 0 failed across 5,446 tests.
+- [ ] Open counts are tickets only everywhere: signed-in desktop/phone checks show 128 on Home, Team A Queue, Team B Queue and Oversight; Team A's one Work Order and Team B's Tickets/Reviews are separate; no errors or phone overflow. Full regression running; do not publish.
 
 # Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
 - [x] Help #90: Team B Close showed success when refused; now shows reason and asks What happened. Ticket 4941 still open for the team to close.

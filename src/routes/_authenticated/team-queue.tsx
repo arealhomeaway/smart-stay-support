@@ -30,7 +30,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Lock, Pencil, Search, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { isArrivalCheckTicket } from "@/lib/arrival-check";
-import { isOpenWork } from "@/lib/operations-queue";
+import { isOpenWork, openOperationsTickets } from "@/lib/operations-queue";
 import { Textarea } from "@/components/ui/textarea";
 import { setTicketStatusFn } from "@/lib/ticket-lifecycle.functions";
 import { TEAM_B_DUE, TEAM_B_DUE_LABELS, TEAM_B_TABS, TEAM_B_TAB_LABELS, hiddenOnboarding, inDueFilter, inTeamBScope, parseTeamBDue, parseTeamBTab, rollUpReported, sourceLabel, teamBTab, teamBTotal } from "@/lib/team-b-view";
@@ -360,6 +360,8 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
   // Table view (Emily, Nov 18): the view tabs (All team, Team A, Team B, Only mine, Unassigned)
   // drive the table through the existing Owner's team, Only mine and Unassigned filters.
   // The team chips stay with Pick up work below.
+  const openTicketCount = openOperationsTickets(data ?? [], { demo: demoMode }).length;
+
   const filterTickets = (mine: boolean, f: TeamQueueFilters) =>
     applyTeamQueueFilters(
       (mine ? all.filter((ticket) => currentOwnerId(ticket) === userId) : all) as never,
@@ -423,7 +425,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
     for (const tab of TAB_ORDER) {
       const t = tabSettings(tab);
       const f = { ...filters, homeTeam: t.homeTeam, unassigned: t.unassigned };
-      out[tab] = filterTickets(t.mine, f).length + filterOrders(t.mine, f).length;
+      out[tab] = filterTickets(t.mine, f).length;
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -497,13 +499,14 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
   const teamBDueRows = teamBBase.filter((t) => inDueFilter(t as never, bDue, now));
   const teamBReviews = useTeamBReviews(demoMode, operationsAccess);
   const reviewItems = teamBReviews.data?.items;
-  const teamBCounts = Object.fromEntries(TEAM_B_TABS.map((k) => [k, teamBDueRows.filter((t) => teamBTab(t as never) === k).length + reviewCount(reviewItems, k, bDue, now)])) as Record<string, number>;
-  const teamBDueCounts = Object.fromEntries(TEAM_B_DUE.map((k) => [k, teamBBase.filter((t) => teamBTab(t as never) === bTab && inDueFilter(t as never, k, now)).length + reviewCount(reviewItems, bTab, k, now)])) as Record<string, number>;
+  const teamBCounts = Object.fromEntries(TEAM_B_TABS.map((k) => [k, teamBDueRows.filter((t) => teamBTab(t as never) === k).length])) as Record<string, number>;
+  const teamBReviewCounts = Object.fromEntries(TEAM_B_TABS.map((k) => [k, reviewCount(reviewItems, k, bDue, now)])) as Record<string, number>;
+  const teamBDueCounts = Object.fromEntries(TEAM_B_DUE.map((k) => [k, teamBBase.filter((t) => teamBTab(t as never) === bTab && inDueFilter(t as never, k, now)).length])) as Record<string, number>;
   const teamBRows = (() => {
     const rows = teamBDueRows.filter((t) => teamBTab(t as never) === bTab);
     return bTab === "reported" ? rollUpReported(rows as never) as unknown as typeof all : rows;
   })();
-  const viewItems = teamBMode ? [...teamBRows] : [...tickets, ...standaloneOrders];
+  const viewItems = teamBMode ? [...teamBRows] : [...tickets];
   const [noteFor, setNoteFor] = useState<{ id: string; ref: number | null; title: string } | null>(null);
   const [noteText, setNoteText] = useState("");
   const [noteSaving, setNoteSaving] = useState(false);
@@ -602,7 +605,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
   const filterCount = activeFilterCount(filters);
 
   const flagButtons: { key: string; label: string; count: number }[] = useMemo(() => {
-    const active = [...all, ...standaloneOrders].filter((t) => !["resolved", "closed"].includes(t.status));
+    const active = all.filter((t) => !["resolved", "closed"].includes(t.status));
     return [
       {
         key: "untouched",
@@ -635,7 +638,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
         count: active.filter((t) => "status" in t && ticketLate(t as never)).length,
       },
     ];
-  }, [all, standaloneOrders]);
+  }, [all]);
 
 
   // The Filter button counts every filter in its popover; search sits beside it.
@@ -806,6 +809,10 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
           <p className="text-[15px] text-muted-foreground">{TEAM_QUEUE_COPY.subtitle}</p>
         </div>
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <div className="rounded-lg border border-border bg-card px-4 py-2 text-right" data-testid="open-ticket-count">
+            <p className="text-2xl font-bold tabular-nums">{isLoading ? "…" : openTicketCount}</p>
+            <p className="text-xs text-muted-foreground">Open tickets</p>
+          </div>
           <label className="relative block min-w-0 flex-1 sm:w-72 sm:flex-none">
             <span className="sr-only">{TEAM_QUEUE_COPY.search}</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -1028,7 +1035,8 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
                   onClick={() => setParam({ bTab: k === "maintenance" ? undefined : k }, true)}
                   className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${bTab === k ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"}`}>
                   {TEAM_B_TAB_LABELS[k]}
-                  <span className={`numeric rounded-full px-2 py-0.5 text-xs ${bTab === k ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{teamBCounts[k]}</span>
+                  <span className={`numeric rounded-full px-2 py-0.5 text-xs ${bTab === k ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"}`}>{teamBCounts[k]} {teamBCounts[k] === 1 ? "ticket" : "tickets"}</span>
+                  {(teamBReviewCounts[k] ?? 0) > 0 && <span className="numeric rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">{teamBReviewCounts[k]} {teamBReviewCounts[k] === 1 ? "review" : "reviews"}</span>}
                 </button>
               ))}
             </nav>
@@ -1144,10 +1152,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
               ? !["open", "in_progress", "waiting"].includes(ticket.status) : ticket.status === column);
             return <section key={column} className="min-w-0 space-y-2 rounded-lg border border-border bg-card p-3">
               <h2 className="font-semibold capitalize">{column.replace("_", " ")} · {rows.length}</h2>
-              {rows.map((ticket) => "kind" in ticket ? <Link key={ticket.id} to="/work-orders" search={{ open: ticket.id, ...originSearch } as never}
-                className="block rounded-md border border-border bg-background p-3 text-sm hover:bg-accent/40">
-                <strong>Work Order · {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
-              </Link> : <Link key={ticket.id} to="/tickets/$ticketId" params={{ ticketId: ticket.id }} search={originSearch}
+              {rows.map((ticket) => <Link key={ticket.id} to="/tickets/$ticketId" params={{ ticketId: ticket.id }} search={originSearch}
                 className="block rounded-md border border-border bg-background p-3 text-sm hover:bg-accent/40">
                 <strong>{ticketHash(ticket)} {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
               </Link>)}
@@ -1170,12 +1175,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
               className={`min-h-32 border-b border-r border-border p-1.5 ${day.slice(0, 7) === calendarMonth ? "" : "bg-muted/20 text-muted-foreground"}`}>
               <h3 className="mb-1 text-xs font-semibold">{Number(day.slice(8))}</h3>
               <div className="max-h-36 space-y-1 overflow-y-auto">
-                {viewItems.filter((item) => itemDate(item) === day).map((item) => "kind" in item
-                  ? <Link key={item.id} to="/work-orders" search={{ open: item.id, ...originSearch } as never}
-                      className="block rounded border border-border bg-background p-1 text-xs hover:bg-accent/40">
-                      <span className="font-semibold">WO · {priorityMeta(effectiveOperationsPriority(item)).short}</span> {item.title}
-                    </Link>
-                  : <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch}
+                {viewItems.filter((item) => itemDate(item) === day).map((item) => <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch}
                       className="block rounded border border-border bg-background p-1 text-xs hover:bg-accent/40">
                       <span className="font-semibold">{ticketHash(item)} · {priorityMeta(effectiveOperationsPriority(item)).short}</span> {item.title}
                     </Link>)}
@@ -1185,9 +1185,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
           {viewItems.some((item) => itemDate(item) === "Unscheduled") && <section className="hidden rounded-lg border border-border bg-card p-3 md:block">
             <h3 className="font-semibold">Unscheduled</h3>
             <div className="mt-2 flex flex-wrap gap-2">
-              {viewItems.filter((item) => itemDate(item) === "Unscheduled").map((item) => "kind" in item
-                ? <Link key={item.id} to="/work-orders" search={{ open: item.id, ...originSearch } as never} className="rounded border border-border p-2 text-sm hover:bg-accent/40">WO · {item.title}</Link>
-                : <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch} className="rounded border border-border p-2 text-sm hover:bg-accent/40">{ticketHash(item)} · {item.title}</Link>)}
+              {viewItems.filter((item) => itemDate(item) === "Unscheduled").map((item) => <Link key={item.id} to="/tickets/$ticketId" params={{ ticketId: item.id }} search={originSearch} className="rounded border border-border p-2 text-sm hover:bg-accent/40">{ticketHash(item)} · {item.title}</Link>)}
             </div>
           </section>}
           <div className="space-y-3 md:hidden">{[...new Set(viewItems.map(itemDate).filter((date) => date === "Unscheduled" || date.startsWith(calendarMonth)))].sort().map((date) => (
@@ -1195,10 +1193,7 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
               <h2 className="font-semibold">{date === "Unscheduled" ? date : usDate(date)}</h2>
               <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {viewItems.filter((ticket) => itemDate(ticket) === date)
-                  .map((ticket) => "kind" in ticket ? <Link key={ticket.id} to="/work-orders" search={{ open: ticket.id, ...originSearch } as never}
-                    className="rounded-md border border-border bg-background p-3 text-sm hover:bg-accent/40">
-                    <strong>Work Order · {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
-                  </Link> : <Link key={ticket.id} to="/tickets/$ticketId" params={{ ticketId: ticket.id }} search={originSearch}
+                  .map((ticket) => <Link key={ticket.id} to="/tickets/$ticketId" params={{ ticketId: ticket.id }} search={originSearch}
                     className="rounded-md border border-border bg-background p-3 text-sm hover:bg-accent/40">
                     <strong>{ticketHash(ticket)} {ticket.title}</strong><p className="text-xs text-muted-foreground">{formatPropertyLabel(ticket.properties).primary} · {priorityMeta(effectiveOperationsPriority(ticket)).short}</p>
                   </Link>)}
@@ -1256,6 +1251,21 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
             />
             <QueueBulkActions selected={selectedTickets} onClear={() => setSelectedTickets([])} />
           </div>
+        )}
+
+        {standaloneOrders.length > 0 && (
+          <section aria-label="Work orders" className="space-y-2 rounded-lg border border-border bg-card p-4" data-testid="separate-work-orders">
+            <h2 className="text-sm font-semibold">Work orders <span className="text-muted-foreground">{standaloneOrders.length}</span></h2>
+            <ul className="divide-y divide-border">
+              {standaloneOrders.map((order) => <li key={order.id}>
+                <Link to="/work-orders" search={{ open: order.id, ...originSearch } as never} className="flex min-h-11 flex-wrap items-center gap-2 py-2 text-sm">
+                  <span className="font-medium">{order.title}</span>
+                  <span className="text-muted-foreground">{formatPropertyLabel(order.properties).primary}</span>
+                  <span className="ml-auto text-primary">Open work order</span>
+                </Link>
+              </li>)}
+            </ul>
+          </section>
         )}
 
         <nav aria-label="Other views" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
