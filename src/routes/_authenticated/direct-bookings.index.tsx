@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { createDirectBooking, listDirectBookings, startDirectBooking, type DirectBookingDetails, type DirectBookingRow } from "@/lib/direct-bookings.functions";
+import { createDirectBooking, listDirectBookings, reopenExpiredDirectBooking, startDirectBooking, type DirectBookingDetails, type DirectBookingRow } from "@/lib/direct-bookings.functions";
 import {
   approvalStrip,
   boardTiles,
@@ -110,13 +110,20 @@ function DirectBookingsPage() {
 
   const requests = data?.requests ?? [];
   // Register E1 (a): email test requests, in their own list, never in a count or tile.
-  const { roles, seats } = useRole();
+  const { roles, seats, isSupervisor: isSupervisorRole } = useRole();
+  const reopen = useServerFn(reopenExpiredDirectBooking);
   const testBoard = (seesEmailTestRecords(roles, seats) && !demoMode ? (data?.tests ?? []) : []).map((r) => ({
     ...r,
     status: requestStatus({ ...r, pending_approval: (data?.testsPending ?? []).includes(r.id) }),
   }));
   const pending = useMemo(() => new Set(data?.pending ?? []), [data?.pending]);
-  const board = requests.map((r) => ({ ...r, status: requestStatus({ ...r, pending_approval: pending.has(r.id) }) }));
+  const askedAt = new Map((data?.pendingApprovals ?? []).map((a) => [a.lead_id, a.requested_at] as const));
+  const board = requests.map((r) => ({
+    ...r,
+    approval_requested_at: askedAt.get(r.id) ?? null,
+    status: requestStatus({ ...r, pending_approval: pending.has(r.id) }),
+  }));
+  const canReopen = Boolean(data?.isSupervisor || data?.isDirector || isSupervisorRole);
   const counts = viewCounts(board);
   const tiles = boardTiles(board, now, data?.settings.replyTargetMinutes, data?.settings.overnightClockStart);
   const shown = board
@@ -128,7 +135,7 @@ function DirectBookingsPage() {
   const earlier = (data?.past ?? []).filter((p) => (view === "booked" ? p.stage === "converted" : view === "not_booked" ? p.stage === "lost" : false));
 
   // One request card, the same for the board and for the separate test list.
-  const card = (r: (typeof board)[number]) => {
+  const card = (r: (typeof testBoard)[number] & { approval_requested_at?: string | null }) => {
           const chip = statusChip(r.status, r, now, data?.settings.replyTargetMinutes, data?.settings.overnightClockStart);
           const startable = r.status === "new";
           return (
@@ -148,7 +155,11 @@ function DirectBookingsPage() {
                 <span className="text-[15px]">{summaryLine(r)}</span>
                 <span className="text-[13px] text-muted-foreground">{detailLine(r, r.status)}</span>
               </div>
-              {startable ? (
+              {r.status === "expired" ? (
+                canReopen ? (
+                  <Button variant="outline" className="min-h-12 px-6 text-[15px] font-semibold" onClick={() => onReopen(r.id)}>Reopen</Button>
+                ) : null
+              ) : startable ? (
                 <Button className="min-h-12 px-6 text-[15px] font-semibold" onClick={() => onStart(r.id)}>{DB_COPY.startQuote}</Button>
               ) : (
                 <Button className="min-h-12 px-6 text-[15px] font-semibold" asChild>
@@ -158,6 +169,16 @@ function DirectBookingsPage() {
             </div>
           );
   };
+
+  async function onReopen(id: string) {
+    try {
+      await reopen({ data: { id } });
+      toast.success("Reopened. It is back in Open.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not reopen.");
+    }
+    refetch();
+  }
 
   async function onStart(id: string) {
     try {

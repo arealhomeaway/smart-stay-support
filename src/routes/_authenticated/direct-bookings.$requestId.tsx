@@ -162,7 +162,7 @@ function RequestView({ d, refetch }: { d: Detail; refetch: () => void }) {
   const lead = d.lead;
   const now = useNow();
   const status = requestStatus({ ...lead, pending_approval: Boolean(d.pending) });
-  const chip = statusChip(status, lead, now, d.settings.replyTargetMinutes, d.settings.overnightClockStart);
+  const chip = statusChip(status, { ...lead, approval_requested_at: d.pending?.requested_at ?? null }, now, d.settings.replyTargetMinutes, d.settings.overnightClockStart);
   const mine = lead.owned_by === d.me;
   const editable = mine && !lead.reply_sent_at && !d.pending;
   const partner = lead.partner_name || lead.company || lead.contact_name || "Partner not named yet";

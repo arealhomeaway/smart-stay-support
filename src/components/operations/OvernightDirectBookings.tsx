@@ -30,6 +30,7 @@ export async function loadOvernightDirectBookings(demoMode: boolean): Promise<Ov
     .eq("is_demo", demoMode)
     .eq("kind", "direct_booking")
     .not("overnight_until", "is", null)
+    .gt("overnight_until", new Date().toISOString())
     .is("owned_by", null)
     .is("outcome", null)
     .order("created_at", { ascending: true })

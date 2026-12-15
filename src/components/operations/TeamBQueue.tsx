@@ -15,7 +15,7 @@ import { QueueOpenLogger } from '@/components/scorecard/QueueOpenLogger';
 import { useOperationsQueue } from './useOperationsQueue';
 import { takeUnownedTicket } from './take-unowned-ticket';
 import { operationsQueueView, type OperationsQueueRow } from '@/lib/operations-queue';
-import { TEAM_B_TABS, TEAM_B_TAB_LABELS, TEAM_B_DUE, TEAM_B_DUE_LABELS, parseTeamBTab, parseTeamBDue, centralDate } from '@/lib/team-b-view';
+import { TEAM_B_TAB_ROW, TEAM_B_TAB_LABELS, TEAM_B_DUE, TEAM_B_DUE_LABELS, parseTeamBTab, parseTeamBDue, centralDate } from '@/lib/team-b-view';
 import { reportedShort, statusPillLabel } from '@/lib/ticket-table';
 import { priorityMeta } from '@/lib/tickets';
 import { dueDateLabel } from '@/lib/ticket-due-date';
@@ -28,6 +28,7 @@ const HINTS = {
   cleaning: 'Cleans scheduled today. Due before 4:00 PM, locked.',
   inspection: 'Inspections from Breezeway. Open one to review the full checklist and photos.',
   lawn: 'Reviews only. Team sets the due date.',
+  old: 'Reviews for work that finished more than 14 days ago. You can still open and finish one.',
 };
 export function OperationsPriority({ priority }: { priority: string }) {
   return <TablePill className={priority === 'p1' ? 'border-transparent bg-ops-urgent text-ops-urgent-foreground' : priority === 'p2' ? 'border-transparent bg-ops-info text-ops-info-foreground' : 'border-transparent bg-ops-neutral text-ops-neutral-foreground'}>{priorityMeta(priority).short}</TablePill>;
@@ -57,6 +58,18 @@ export function TeamBQueue() {
   const [routine, setRoutine] = useState<RoutineRow | null>(null);
   const closeTicket = useServerFn(setTicketStatusFn);
   const view = operationsQueueView(queue.rows, tab, due, now);
+  const canCloseOld = !role.readOnly && Boolean(role.isSupervisor || role.seats?.opsSupervisor || role.seats?.opsDirector);
+  const [closeAllOpen, setCloseAllOpen] = useState(false);
+  const [closeAllReason, setCloseAllReason] = useState('');
+  async function closeAllOld() {
+    setBusy('old');
+    const ids = view.rows.filter(r => r.source === 'routine').map(r => r.recordId);
+    const r = await (supabase as unknown as { rpc: (n: string, a: unknown) => Promise<{ data: unknown; error: { message: string } | null }> })
+      .rpc('close_old_backlog_reviews', { _ids: ids, _reason: closeAllReason.trim() });
+    setBusy(null);
+    if (r.error) { toast.error(/function|schema cache/i.test(r.error.message) ? 'Not ready yet.' : r.error.message); return; }
+    toast.success(`Closed ${Number(r.data ?? 0)} as reviewed late`); setCloseAllOpen(false); await queue.refetch();
+  }
   const people = new Map((staff.data ?? []).map(p => [p.id,p]));
   const ownerName = (id: string | null) => id ? people.get(id)?.full_name?.trim().split(/\s+/)[0] || 'Team member' : 'Unclaimed';
   const openTicket = typeof params['ticket'] === 'string' ? params['ticket'] : null;
@@ -114,8 +127,15 @@ export function TeamBQueue() {
   return <div className="space-y-5" data-testid="operations-team-b-queue">
     <QueueOpenLogger source="team_queue" />
     <header className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase text-muted-foreground">Team B</p><h1 className="mt-1 text-3xl font-bold">Queue</h1></div><Button asChild className="min-h-11"><Link to="/team-b/new-ticket"><Plus className="size-4" />New ticket</Link></Button></header>
-    <nav aria-label="Team B work" className="flex max-w-full overflow-x-auto border-b border-border">{TEAM_B_TABS.map(key => <Button key={key} variant="ghost" className={`min-h-11 shrink-0 rounded-none border-b-2 px-4 ${tab === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`} aria-current={tab === key ? 'page' : undefined} onClick={() => setFilter({ bTab:key })}>{TEAM_B_TAB_LABELS[key]}<span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{queue.loading ? '…' : view.counts[key]}</span></Button>)}</nav>
+    <nav aria-label="Team B work" className="flex max-w-full overflow-x-auto border-b border-border">{TEAM_B_TAB_ROW.map(key => <Button key={key} variant="ghost" className={`min-h-11 shrink-0 rounded-none border-b-2 px-4 ${tab === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground'}`} aria-current={tab === key ? 'page' : undefined} onClick={() => setFilter({ bTab:key })}>{TEAM_B_TAB_LABELS[key]}{key !== 'old' && <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs tabular-nums">{queue.loading ? '…' : view.counts[key]}</span>}</Button>)}</nav>
     <div className="flex flex-wrap items-center gap-3"><div className="flex flex-wrap gap-2" aria-label="Due filters">{TEAM_B_DUE.map(key => <Button key={key} variant="outline" aria-pressed={due === key} className={`min-h-11 rounded-full ${due === key ? 'border-foreground bg-foreground text-background hover:bg-foreground hover:text-background' : ''}`} onClick={() => setFilter({ bDue:key })}>{TEAM_B_DUE_LABELS[key]}</Button>)}</div><p className="text-sm text-muted-foreground">{HINTS[tab]}</p></div>
+    {tab === 'old' && canCloseOld && view.rows.length > 0 && <section className="space-y-2 rounded-xl border border-border bg-card p-4" aria-label="Close all as reviewed late">
+      {!closeAllOpen ? <Button variant="outline" className="min-h-11" onClick={() => { setCloseAllOpen(true); setCloseAllReason(''); }}>Close all as reviewed late</Button> : <>
+        <label className="block text-sm font-medium" htmlFor="old-backlog-reason">Reason</label>
+        <Textarea id="old-backlog-reason" value={closeAllReason} onChange={e => setCloseAllReason(e.target.value)} placeholder="Work finished long ago. Checked in Breezeway." />
+        <div className="flex flex-wrap gap-2"><Button className="min-h-11" disabled={closeAllReason.trim().length < 3 || busy !== null} onClick={() => void closeAllOld()}>Close all {view.rows.length}</Button><Button variant="outline" className="min-h-11" onClick={() => setCloseAllOpen(false)}>Cancel</Button></div>
+      </>}
+    </section>}
     {noteFor && <section className="space-y-3 rounded-xl border border-border bg-card p-4" aria-label="Quick note"><div className="flex items-start justify-between gap-2"><h2 className="font-semibold">Quick note on {noteFor.title} · {noteFor.property}</h2><Button variant="ghost" size="icon" aria-label="Close quick note" onClick={() => setNoteFor(null)}><X className="size-4" /></Button></div><Textarea value={note} onChange={e => setNote(e.target.value)} aria-label="Quick note" placeholder="Called vendor, ETA 3 PM" /><div className="flex gap-2"><Button className="min-h-11" disabled={busy !== null} onClick={() => void saveNote()}>Save note</Button><Button variant="outline" className="min-h-11" onClick={() => setNoteFor(null)}>Cancel</Button></div></section>}
     <div className={openTicket ? 'grid gap-4 lg:grid-cols-[minmax(0,1fr)_360px]' : ''}><div className="min-w-0">
     {queue.error ? <div role="alert" className="space-y-2 border border-border p-4"><p>The queue could not be loaded.</p><Button variant="outline" onClick={() => void queue.refetch()}>Try again</Button></div> : queue.loading ? <p role="status" className="py-8 text-muted-foreground">Loading work...</p> : <TicketTable flat label="Team B Queue" testId="team-b-table" minWidth={1190} columns={columns} groups={[{ key:'work',header:null,label:'Work',rows:view.rows,empty:'Nothing here for this filter.' }]} rowKey={r=>r.id} renderRow={(r,props,children)=><div {...props} className={`${props.className} ${active === r.id || (openTicket && r.recordId === openTicket) ? 'bg-ops-selected' : ''}`}>{children}</div>} />}

@@ -288,13 +288,28 @@ export type RequestState = {
   outcome: string | null;
   pending_approval: boolean;
   partner_approved_at?: string | null;
+  expired_at?: string | null;
 };
 
-export type RequestStatus = "new" | "working" | "waiting_approval" | "sent" | "partner_approved" | "booked" | "not_booked";
+export type RequestStatus = "new" | "working" | "waiting_approval" | "sent" | "partner_approved" | "booked" | "not_booked" | "expired";
+
+/** How long a supervisor alert stays live (Ops Fix 1). */
+export const SUPERVISOR_ALERT_LIVE_HOURS = 2;
+
+/** "Waiting 12 minutes", "Waiting 5 hours", "Waiting 3 days". */
+export function waitingText(minutesWaited: number) {
+  const m = Math.max(0, Math.floor(minutesWaited));
+  if (m < 60) return `Waiting ${m} minute${m === 1 ? "" : "s"}`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `Waiting ${h} hour${h === 1 ? "" : "s"}`;
+  const d = Math.floor(h / 24);
+  return `Waiting ${d} day${d === 1 ? "" : "s"}`;
+}
 
 export function requestStatus(r: RequestState): RequestStatus {
   if (r.outcome === "booked") return "booked";
   if (r.outcome === "not_booked") return "not_booked";
+  if (!r.reply_sent_at && r.expired_at) return "expired";
   if (r.reply_sent_at) return r.partner_approved_at ? "partner_approved" : "sent";
   if (r.pending_approval) return "waiting_approval";
   return r.owned_by ? "working" : "new";
@@ -392,7 +407,7 @@ export type ChipTone = "progress" | "waiting" | "review" | "escalated" | "resolv
 /** The status chip on the list and the request page, with its colour. */
 export function statusChip(
   status: RequestStatus,
-  r: { created_at: string; reply_sent_at: string | null; last_follow_up_at?: string | null; follow_up_due_at?: string | null; overnight_until?: string | null; started_at?: string | null; owned_by?: string | null },
+  r: { created_at: string; reply_sent_at: string | null; last_follow_up_at?: string | null; follow_up_due_at?: string | null; overnight_until?: string | null; started_at?: string | null; owned_by?: string | null; approval_requested_at?: string | null },
   at: Date = new Date(),
   targetMinutes = REPLY_TARGET_MINUTES,
   overnightStart: string = OVERNIGHT_CLOCK_START,
@@ -403,14 +418,19 @@ export function statusChip(
     }
     const clock = replyClock(clockStart(r, overnightStart), null, at, targetMinutes);
     const m = Math.floor(clock.seconds / 60);
-    if (clock.late) return { text: `Waiting ${minutes(m)}. Reply now.`, tone: "escalated", late: true };
+    if (clock.late) return { text: `${waitingText(m)}. Reply now.`, tone: "escalated", late: true };
     const opened = r.overnight_until ? OVERNIGHT_COPY.arrived(arrivalTime(r.created_at)) : m === 0 ? "Opened just now." : `Opened ${minutes(m)} ago.`;
     return { text: `${opened} ${minutes(targetMinutes - m)} left.`, tone: "brand", late: false };
   }
   if (status === "waiting_approval") {
     const late = replyClock(clockStart(r, overnightStart), null, at, targetMinutes).late;
+    const asked = r.approval_requested_at ? Date.parse(r.approval_requested_at) : NaN;
+    if (Number.isFinite(asked) && at.getTime() - asked >= SUPERVISOR_ALERT_LIVE_HOURS * 3_600_000) {
+      return { text: SUPERVISOR_NO_ANSWER, tone: "escalated", late: true };
+    }
     return { text: "Waiting for a supervisor", tone: "waiting", late };
   }
+  if (status === "expired") return { text: "Expired, no reply", tone: "closed", late: false };
   if (status === "sent") {
     const due = followUpDueAt(r);
     const isDue = Boolean(due && Date.parse(due) <= at.getTime());
@@ -423,7 +443,9 @@ export function statusChip(
 
 // ============= Views and tiles =============
 
-export type ViewKey = "open" | "partner" | "approved" | "booked" | "not_booked";
+export type ViewKey = "open" | "partner" | "approved" | "booked" | "not_booked" | "expired";
+
+export const SUPERVISOR_NO_ANSWER = "Supervisor did not answer. Reply or mark Not booked.";
 
 export const VIEWS: { key: ViewKey; label: string }[] = [
   { key: "open", label: "Open" },
@@ -431,6 +453,7 @@ export const VIEWS: { key: ViewKey; label: string }[] = [
   { key: "approved", label: "Approved" },
   { key: "booked", label: "Booked" },
   { key: "not_booked", label: "Not booked" },
+  { key: "expired", label: "Expired" },
 ];
 
 export function viewOf(status: RequestStatus): ViewKey {
@@ -438,6 +461,7 @@ export function viewOf(status: RequestStatus): ViewKey {
   if (status === "partner_approved") return "approved";
   if (status === "booked") return "booked";
   if (status === "not_booked") return "not_booked";
+  if (status === "expired") return "expired";
   return "open";
 }
 
@@ -451,10 +475,11 @@ export type BoardRow = {
   follow_up_due_at?: string | null;
   outcome: string | null;
   partner_approved_at?: string | null;
+  approval_requested_at?: string | null;
 };
 
 export function viewCounts(rows: BoardRow[]) {
-  const counts: Record<ViewKey, number> = { open: 0, partner: 0, approved: 0, booked: 0, not_booked: 0 };
+  const counts: Record<ViewKey, number> = { open: 0, partner: 0, approved: 0, booked: 0, not_booked: 0, expired: 0 };
   for (const r of rows) counts[viewOf(r.status)] += 1;
   return counts;
 }
@@ -762,9 +787,9 @@ export function homeBookingLine(
  * Nov 8): they wait in the Team Queue for Team A, so they count for Team A people and for
  * people with no team, never in ticket totals.
  */
-export function overnightUnclaimedCount<T extends OvernightQueueRow>(rows: T[], myTeam: string | null) {
+export function overnightUnclaimedCount<T extends OvernightQueueRow>(rows: T[], myTeam: string | null, at: Date = new Date()) {
   if (myTeam && myTeam !== "guest_experience") return 0;
-  return overnightQueueRows(rows).length;
+  return overnightQueueRows(rows, at).length;
 }
 
 /**
@@ -778,7 +803,7 @@ export function homeDirectBookings(rows: HomeBookingRow[], alertedIds: Iterable<
   const alerted = new Set(alertedIds);
   const seen = new Set<string>();
   return rows
-    .filter((r) => !r.outcome)
+    .filter((r) => !r.outcome && !(r as { expired_at?: string | null }).expired_at)
     .filter((r) =>
       r.reply_sent_at
         ? r.owned_by === userId && followUpDue(r, at)
@@ -823,15 +848,19 @@ export type OvernightQueueRow = {
   owned_by: string | null;
   reply_sent_at: string | null;
   outcome: string | null;
+  expired_at?: string | null;
 };
 
 /**
  * Team Queue: requests that arrived overnight and nobody has started yet. They wait at the
  * top as Right now for Team A until someone presses Start. Daytime requests never show here.
  */
-export function overnightQueueRows<T extends OvernightQueueRow>(rows: T[]): T[] {
+export function overnightQueueRows<T extends OvernightQueueRow>(rows: T[], at: Date = new Date()): T[] {
+  // Ops Fix 1: only while the overnight window (coverage_config, 10 PM-8 AM Central) that marked
+  // them is still running. Unstarted requests then stay in Direct Bookings, not in the banner.
   return rows
-    .filter((r) => r.overnight_until && !r.owned_by && !r.reply_sent_at && !r.outcome)
+    .filter((r) => r.overnight_until && Date.parse(r.overnight_until) > at.getTime())
+    .filter((r) => !r.owned_by && !r.reply_sent_at && !r.outcome && !r.expired_at)
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 

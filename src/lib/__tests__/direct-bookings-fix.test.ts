@@ -126,8 +126,8 @@ describe("4. the five views and three tiles", () => {
     { status: "not_booked", created_at: T0, reply_sent_at: T0, outcome: "not_booked" },
   ];
   it("views in order with counts", () => {
-    expect(VIEWS.map((v) => v.label)).toEqual(["Open", "Waiting on the partner", "Approved", "Booked", "Not booked"]);
-    expect(viewCounts(rows)).toEqual({ open: 3, partner: 2, approved: 1, booked: 1, not_booked: 1 });
+    expect(VIEWS.map((v) => v.label)).toEqual(["Open", "Waiting on the partner", "Approved", "Booked", "Not booked", "Expired"]);
+    expect(viewCounts(rows)).toEqual({ open: 3, partner: 2, approved: 1, booked: 1, not_booked: 1, expired: 0 });
     expect(viewOf("waiting_approval")).toBe("open");
   });
   it("tiles: Needs a reply, Waiting for a supervisor, Follow-ups due; red when a reply is late", () => {

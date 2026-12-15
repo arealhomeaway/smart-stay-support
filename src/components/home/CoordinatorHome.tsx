@@ -23,7 +23,8 @@ import { myDirectBookings, startDirectBooking } from '@/lib/direct-bookings.func
 import { myOwnerFollowUps } from '@/lib/owner-followups.functions';
 import { myOwnerAnswers } from '@/lib/owner-answers.functions';
 import { homeBookingLine, followUpDueAt } from '@/lib/direct-bookings';
-import { COORDINATOR_HOME_LIMIT, coordinatorDueSort, coordinatorTakeTickets, coordinatorTicketWork } from '@/lib/coordinator-home';
+import { COORDINATOR_HOME_LIMIT, coordinatorHomeOrder, coordinatorTakeTickets, coordinatorTicketWork } from '@/lib/coordinator-home';
+import { centralToday } from '@/lib/central-today';
 import { type HomeTicket } from '@/lib/home-work';
 import { handoffAt, ticketsToHandOff, myTeamToday } from '@/lib/my-shift';
 import { formatPropertyLabel } from '@/lib/property-label';
@@ -113,6 +114,7 @@ export function CoordinatorHome({ rows, userId, team, walkRows, originSearch }: 
   }
   for (const r of reviews.data?.routines.values() ?? []) {
     if (!['due', 'in_progress'].includes(r.status)) continue;
+    if (reviews.data?.oldBacklog?.has(r.id)) continue; // Ops Fix 1: Old backlog stays in its Team B tab.
     const title = r.title; const property = formatPropertyLabel(r.properties).primary;
     const due = r.due_at ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(r.due_at)) : null;
     const item: WorkLine = { id: `routine:${r.id}`, title, property, due,
@@ -147,7 +149,9 @@ export function CoordinatorHome({ rows, userId, team, walkRows, originSearch }: 
   }
   for (const a of approvals.data ?? []) my.push({ id: `approval:${a.id}`, title: a.title ?? 'Approval', property: '', due: null,
     content: <Button variant="ghost" className={ROW_CLASS} onClick={() => setPanel({ kind: 'approval', id: `approval:${a.id}`, title: a.title ?? 'Approval', detail: 'Waiting for your approval', approvalId: a.id, ticketId: a.entity_type === 'ticket' ? a.entity_id : null })}><span>{lineContent(a.title ?? 'Approval', '', null)}</span></Button> });
-  my.sort(coordinatorDueSort);
+  // Ops Fix 1: today first, then overdue up to 7 days, then upcoming; older overdue stays in the queue.
+  const ordered = coordinatorHomeOrder(my, centralToday());
+  my.splice(0, my.length, ...ordered);
   take.unshift(...waitingBookings);
   async function onTake(r: WorkLine) {
     if (role.readOnly || !r.take) return;

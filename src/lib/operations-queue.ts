@@ -6,12 +6,22 @@ import { isArrivalCheckTicket } from './arrival-check';
 import { ticketTeam } from './team-queue-board';
 import { inDueFilter, teamBTab, rollUpReported, dueDateOf, type TeamBDue, type TeamBTab, type TeamBReviewItem } from './team-b-view';
 import { isEmailTestTicket } from './email-intake';
+import { OPEN_STATUSES } from './tickets';
 
 export type OperationsTicket = HomeTicket & OpsRecord & {
   property_id?: string | null; is_demo?: boolean; archived_at?: string | null;
   source_channel?: string | null; maintenance_category?: string | null; category?: string | null;
   work_types?: { name?: string | null; functional_role_code?: string | null } | null;
 };
+/**
+ * Ops Fix 1: the one definition of "open" for Home, Team A, Team B, Oversight and their counts.
+ * Not closed, not archived, not old backlog, not an arrival check (Routine Work owns those, and
+ * Not recorded ones are closed). Expired Direct Bookings and Old backlog reviews are not tickets.
+ */
+export function isOpenWork(t: OperationsTicket, opts: { demo?: boolean } = {}): boolean {
+  const row = opts.demo ? { ...t, is_demo: false } : t;
+  return liveOperationsTicket(row) && OPEN_STATUSES.includes(t.status) && !isArrivalCheckTicket(t as never);
+}
 export function liveOperationsTicket(t: OperationsTicket): boolean {
   return !t.is_demo && !t.archived_at && !t.ops_archived_at && !isOldBacklog(t) && isResolveWork(t)
     && t.properties?.lifecycle_status !== 'onboarding' && !isEmailTestTicket(t as never);
@@ -41,20 +51,21 @@ export function operationsTicketRow(t: OperationsTicket, property: string): Oper
 }
 export function operationsReviewRow(r: TeamBReviewItem): OperationsQueueRow {
   return { id: `${r.source}:${r.id}`, recordId: r.id, source: r.source, title: r.title, property: r.property,
-    property_id: r.property_id ?? null, priority: r.tab === 'lawn' ? 'p3' : 'p2', status: r.status,
+    property_id: r.property_id ?? null, priority: r.tab === 'lawn' || r.tab === 'old' ? 'p3' : 'p2', status: r.status,
     tab: r.tab, owner: r.owner ?? null, due_on: r.due_on, due_at: r.due_at ?? null,
     due_locked: r.tab === 'cleaning', reported_at: r.created_at ?? null, sourceLabel: 'Breezeway' };
 }
 /** Counts and rows are made from this same filtered, rolled-up population. */
 export function operationsQueueView(rows: OperationsQueueRow[], tab: TeamBTab, due: TeamBDue, now: Date) {
-  const filtered = rows.filter(r => inDueFilter(r, due, now));
-  const byTab = Object.fromEntries(['maintenance','reported','cleaning','inspection','lawn'].map(k => {
+  // Ops Fix 1: Old backlog ignores the Due filter (all open old items) and is never counted.
+  const filtered = rows.filter(r => r.tab === 'old' ? r.status !== 'closed' : inDueFilter(r, due, now));
+  const byTab = Object.fromEntries(['maintenance','reported','cleaning','inspection','lawn','old'].map(k => {
     const population = filtered.filter(r => r.tab === k);
     const grouped = k === 'reported' ? rollUpReported(population) : population;
     return [k, grouped];
   })) as Record<TeamBTab, OperationsQueueRow[]>;
   const visible = [...byTab[tab]].sort((a,b) => (a.due_on ?? '9999').localeCompare(b.due_on ?? '9999')
     || (a.reported_at ?? '').localeCompare(b.reported_at ?? '') || a.id.localeCompare(b.id));
-  const counts = Object.fromEntries(Object.entries(byTab).map(([key, entries]) => [key, entries.length])) as Record<TeamBTab, number>;
+  const counts = Object.fromEntries(Object.entries(byTab).filter(([key]) => key !== 'old').map(([key, entries]) => [key, entries.length])) as Record<Exclude<TeamBTab, 'old'>, number>;
   return { rows: visible, counts };
 }

@@ -137,6 +137,7 @@ export type DirectBookingRow = {
   portal_answered_at?: string | null;
   portal_answered_by?: string | null;
   portal_answer_note?: string | null;
+  expired_at?: string | null;
 };
 
 /** Reads requests with the new fields, or without them while the staged change is not applied. */
@@ -144,6 +145,9 @@ async function selectLeads(
   db: Client,
   build: (cols: string) => PromiseLike<{ data: unknown; error: { code?: string; message: string } | null }>,
 ) {
+  // Ops Fix 1: expired_at, read once the staged change is applied.
+  const expiry = await build(`${BASE_FIELDS}, ${FIX_FIELDS}, ${NIGHT_FIELDS}, ${PORTAL_FIELDS}, expired_at`);
+  if (!(expiry.error && isMissingColumn(expiry.error))) return { ...expiry, fieldsReady: !expiry.error };
   const portal = await build(`${BASE_FIELDS}, ${FIX_FIELDS}, ${NIGHT_FIELDS}, ${PORTAL_FIELDS}`);
   if (!(portal.error && isMissingColumn(portal.error))) return { ...portal, fieldsReady: !portal.error };
   const night = await build(`${BASE_FIELDS}, ${FIX_FIELDS}, ${NIGHT_FIELDS}`);
@@ -980,4 +984,15 @@ export const myDirectBookings = createServerFn({ method: "POST" })
     const overnightStart = (await loadSettings(context.supabase)).overnightClockStart;
     return homeDirectBookings([...((rows ?? []) as unknown as HomeBookingRow[]), ...waiting], visibleIds, context.userId)
       .map((r) => ({ ...r, overnight_clock_start: overnightStart }));
+  });
+
+
+/** Ops Fix 1: Operations Supervisor, Directors and Admin reopen an Expired, no reply request. */
+export const reopenExpiredDirectBooking = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ context, data }) => {
+    const { error } = await (context.supabase as unknown as Client).rpc("reopen_expired_direct_booking" as never, { _lead: data.id } as never);
+    if (error) throw new Error(/function|schema cache/i.test(error.message) ? "Reopen is not ready yet." : error.message);
+    return { ok: true };
   });

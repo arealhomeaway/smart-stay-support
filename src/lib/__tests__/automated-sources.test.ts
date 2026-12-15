@@ -104,10 +104,13 @@ describe("Home's Team Queue link number", () => {
   });
   it("an overnight Direct Booking counts for Team A and people with no team", () => {
     const o = [{ id: "x", partner_name: null, company: null, subject: null, created_at: "2026-11-09T05:00:00Z", overnight_until: "2026-11-09T14:00:00Z", owned_by: null, reply_sent_at: null, outcome: null }];
-    expect(overnightUnclaimedCount(o, "guest_experience")).toBe(1);
-    expect(overnightUnclaimedCount(o, null)).toBe(1);
-    expect(overnightUnclaimedCount(o, "property_operations")).toBe(0);
-    expect(overnightUnclaimedCount([{ ...o[0]!, owned_by: "u" }], null)).toBe(0);
+    // Ops Fix 1: counted while the overnight window that marked it is still running.
+    const night = new Date("2026-11-09T12:00:00Z");
+    expect(overnightUnclaimedCount(o, "guest_experience", night)).toBe(1);
+    expect(overnightUnclaimedCount(o, null, night)).toBe(1);
+    expect(overnightUnclaimedCount(o, "property_operations", night)).toBe(0);
+    expect(overnightUnclaimedCount([{ ...o[0]!, owned_by: "u" }], null, night)).toBe(0);
+    expect(overnightUnclaimedCount(o, null, new Date("2026-11-09T15:00:00Z"))).toBe(0);
     const dash = read("src/routes/_authenticated/dashboard.tsx");
     expect(dash).toContain("overnightUnclaimedCount(overnight.data ?? [], myTeam)");
   });

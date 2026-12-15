@@ -99,7 +99,7 @@ describe("every screen that reads the clock reads the setting", () => {
     expect(list).toContain("boardTiles(board, now, data?.settings.replyTargetMinutes, data?.settings.overnightClockStart)");
     expect(list).toContain("statusChip(r.status, r, now, data?.settings.replyTargetMinutes, data?.settings.overnightClockStart)");
     const page = readFileSync("src/routes/_authenticated/direct-bookings.$requestId.tsx", "utf8");
-    expect(page).toContain("statusChip(status, lead, now, d.settings.replyTargetMinutes, d.settings.overnightClockStart)");
+    expect(page).toContain("statusChip(status, { ...lead, approval_requested_at: d.pending?.requested_at ?? null }, now, d.settings.replyTargetMinutes, d.settings.overnightClockStart)");
     expect(page).toContain("replyClock(clockStart(lead, d.settings.overnightClockStart), lead.reply_sent_at");
     const queue = readFileSync("src/components/operations/OvernightDirectBookings.tsx", "utf8");
     expect(queue).toContain("readSettings(data?.value).overnightClockStart");
@@ -117,7 +117,7 @@ describe("Team Queue: overnight requests wait at the top as Right now for Team A
       { ...base, id: "started", created_at: "2026-11-09T05:00:00Z", overnight_until: MORNING, owned_by: "u" },
       { ...base, id: "done", created_at: "2026-11-09T05:00:00Z", overnight_until: MORNING, outcome: "not_booked" },
     ];
-    expect(overnightQueueRows(rows).map((r) => r.id)).toEqual(["early", "late"]);
+    expect(overnightQueueRows(rows, new Date("2026-11-09T12:00:00Z")).map((r) => r.id)).toEqual(["early", "late"]);
   });
   it("labels: P1, Team A", () => {
     expect(OVERNIGHT_COPY.urgency).toBe("P1");

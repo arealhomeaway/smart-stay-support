@@ -40,6 +40,13 @@ export async function sweepDeadlineAlerts(supabase: Client, now = new Date()) {
   // Skips quietly until docs/pending/overnight-morning-wait is applied.
   const morning = await (supabase as unknown as { rpc: (n: string) => Promise<{ error: { code?: string; message: string } | null }> }).rpc("route_morning_waiting");
   if (morning.error && morning.error.code !== "PGRST202" && morning.error.code !== "42883") throw new Error(morning.error.message);
+  // Ops Fix 1: Direct Bookings with no reply for 72 hours alert the Operations Supervisor, then
+  // expire; arrival checks still open 24 hours after check-in close as Not recorded. Both skip
+  // quietly until docs/pending/ops-fix-1-stale-work is applied.
+  for (const fn of ["direct_booking_expiry_sweep", "arrival_not_recorded_sweep"]) {
+    const r = await (supabase as unknown as { rpc: (n: string) => Promise<{ error: { code?: string; message: string } | null }> }).rpc(fn);
+    if (r.error && r.error.code !== "PGRST202" && r.error.code !== "42883") throw new Error(r.error.message);
+  }
   const since = new Date(now.getTime() - DEDUPE_DAYS * 86_400_000).toISOString();
 
   const [tickets, workOrders, claims] = await Promise.all([

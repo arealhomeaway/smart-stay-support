@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { formatPropertyLabel } from "@/lib/property-label";
 import { usDate } from "@/lib/dates";
-import { inDueFilter, reviewItem, type TeamBDue, type TeamBReviewItem, type TeamBTab } from "@/lib/team-b-view";
+import { inDueFilter, isOldBacklogReview, reviewItem, type TeamBDue, type TeamBReviewItem, type TeamBTab } from "@/lib/team-b-view";
 import { DepartureReviewSheet } from "@/components/departure/DepartureReviewQueue";
 import { RoutineDrawer, type RoutineRow } from "@/components/routines/RoutineDrawer";
 
@@ -40,13 +40,17 @@ export function useTeamBReviews(demoMode: boolean, enabled: boolean) {
         if (it) items.push({ ...it, property_id: r.property_id, created_at: r.created_at });
       }
       const routines = new Map<string, RoutineRow>();
+      const oldBacklog = new Set<string>();
+      const now = new Date();
       for (const r of rc.data ?? []) {
         if (r.properties?.lifecycle_status === "onboarding" || isOldBacklog(r)) continue;
         routines.set(r.id, r as unknown as RoutineRow);
-        const it = reviewItem({ source: "routine", id: r.id, status: r.status, department: departments.get(r.event_key?.replace(/^bz_maint:/, "") ?? "") ?? null, due_at: r.due_at, ...("due_on" in r ? { due_on: (r as { due_on: string | null }).due_on } : {}), title: r.title, property: label(r.properties) });
+        const old = ["due", "in_progress"].includes(r.status) && isOldBacklogReview(r.due_at, now);
+        if (old) oldBacklog.add(r.id);
+        const it = reviewItem({ source: "routine", id: r.id, oldBacklog: old, status: r.status, department: departments.get(r.event_key?.replace(/^bz_maint:/, "") ?? "") ?? null, due_at: r.due_at, ...("due_on" in r ? { due_on: (r as { due_on: string | null }).due_on } : {}), title: r.title, property: label(r.properties) });
         if (it) items.push({ ...it, property_id: r.property_id, created_at: r.created_at, owner: r.assigned_to, due_at: r.due_at });
       }
-      return { items, routines };
+      return { items, routines, oldBacklog };
     },
   });
 }

@@ -30,6 +30,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Lock, Pencil, Search, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { isArrivalCheckTicket } from "@/lib/arrival-check";
+import { isOpenWork } from "@/lib/operations-queue";
 import { Textarea } from "@/components/ui/textarea";
 import { setTicketStatusFn } from "@/lib/ticket-lifecycle.functions";
 import { TEAM_B_DUE, TEAM_B_DUE_LABELS, TEAM_B_TABS, TEAM_B_TAB_LABELS, hiddenOnboarding, inDueFilter, inTeamBScope, parseTeamBDue, parseTeamBTab, rollUpReported, sourceLabel, teamBTab, teamBTotal } from "@/lib/team-b-view";
@@ -346,7 +347,9 @@ export function TeamQueueBoard({ embedded = false }: { embedded?: boolean } = {}
     // reopens or takes them; recent ones show only in the "Imported from Notion" group.
     return withoutQuietNotion(withoutImportHeld(data ?? [])).filter((ticket) => !hiddenOnboarding(ticket as never))
       // Arrival checks belong to Team A Routine Work (change 3 of 5), not the Team Queue.
-      .filter((ticket) => !isArrivalCheckTicket(ticket)).map((ticket) => ({
+      .filter((ticket) => !isArrivalCheckTicket(ticket))
+      // Ops Fix 1: open tickets follow the one shared open rule; closed ones stay for the Closed filter.
+      .filter((ticket) => !OPEN_STATUSES.includes(ticket.status) || isOpenWork(ticket as never, { demo: demoMode })).map((ticket) => ({
       ...ticket,
       workOrder: byTicket.get(ticket.id) ?? null,
       dispatchState: byDispatch.get(ticket.id)?.status ?? null,

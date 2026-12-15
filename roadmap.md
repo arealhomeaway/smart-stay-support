@@ -1,3 +1,8 @@
+# Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
+- [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
+- [ ] Waiting on "Approved: apply ops-fix-1-stale-work" for the one-time cleanups and sweeps.
+- [ ] After apply: screen check of /direct-bookings, /routines, Team B, four open counts side by side.
+
 # Help ticket #88 (Kati, Dec 4; Emily, Dec 14)
 - [x] Help #90: Team B Close showed success when refused; now shows reason and asks What happened. Ticket 4941 still open for the team to close.
 - [x] Help #89: overnight Today/Routine wait for morning. Applied Dec 14 (0424); first real overnight ticket not yet observed.

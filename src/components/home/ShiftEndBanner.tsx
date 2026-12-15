@@ -8,11 +8,11 @@ import { useMyShift } from "@/components/home/MyShift";
 import { useDemo } from "@/components/DemoProvider";
 import { useRole } from "@/hooks/useRole";
 import { useCurrentUserId } from "@/hooks/useTeam";
-import { bannerText, dueToday, laterKey, shiftEndSoon } from "@/lib/shift-end-reminder";
+import { bannerText, laterKey, offerForHandoff, shiftEndSoon } from "@/lib/shift-end-reminder";
 import { currentOwnerId } from "@/lib/matters";
 
 export const MY_DUE_TICKET_FIELDS =
-  "id, ref, title, properties(name, nickname, address_line1, unit, city, state, postal_code), priority, status, functional_role_code, import_hold, external_source, external_status, handoff_status, next_action, response_due_at, action_due_at, due_on, assigned_to, current_action_owner, record_owner, accountable_owner, pending_handoff_to";
+  "id, ref, title, properties(name, nickname, address_line1, unit, city, state, postal_code), priority, status, functional_role_code, import_hold, external_source, external_id, external_status, handoff_status, next_action, response_due_at, action_due_at, due_on, assigned_to, current_action_owner, record_owner, accountable_owner, pending_handoff_to";
 
 /** My open tickets with a same-day due date (due_on is read only once it exists). */
 export function useMyDueToday(userId: string | null, enabled: boolean) {
@@ -29,7 +29,7 @@ export function useMyDueToday(userId: string | null, enabled: boolean) {
       if (r.error) r = await run(MY_DUE_TICKET_FIELDS.replace(", due_on", ""));
       if (r.error) throw r.error;
       const rows = (r.data ?? []) as unknown as Array<Record<string, unknown> & { id: string; status: string }>;
-      return rows.filter((t) => currentOwnerId(t as never) === userId && t["handoff_status"] !== "pending" && dueToday(t as never));
+      return rows.filter((t) => currentOwnerId(t as never) === userId && t["handoff_status"] !== "pending" && offerForHandoff(t as never));
     },
   });
 }

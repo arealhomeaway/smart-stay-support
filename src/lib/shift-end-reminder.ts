@@ -44,6 +44,32 @@ export function dueToday(t: DueTicket, now: Date = new Date()): boolean {
   return centralToday(new Date(ms)) <= today;
 }
 
+const OPEN_FOR_HANDOFF = ["open", "dispatched", "in_progress", "waiting", "awaiting_guest"];
+const DAY = 86_400_000;
+
+/**
+ * Ops Fix 1: what the handoff page offers. Open tickets due today or in the next 24 hours.
+ * Never one more than 24 hours past due, and never an arrival check whose check-in has
+ * passed (its clock ends 2 hours before check-in).
+ */
+export function offerForHandoff(t: DueTicket & { external_source?: string | null; external_id?: string | null }, now: Date = new Date()): boolean {
+  if (!OPEN_FOR_HANDOFF.includes(t.status)) return false;
+  const at = now.getTime();
+  const isArrival = (t.external_source ?? "").toLowerCase() === "ownerrez" && (t.external_id ?? "").startsWith("arrival:");
+  if (isArrival) {
+    const due = Date.parse(t.action_due_at ?? t.response_due_at ?? "");
+    if (!Number.isFinite(due) || due + 2 * 3_600_000 <= at) return false;
+  }
+  if (t.due_on) {
+    const yesterday = centralToday(new Date(at - DAY));
+    const tomorrow = centralToday(new Date(at + DAY));
+    return t.due_on >= yesterday && t.due_on <= tomorrow;
+  }
+  const ms = Date.parse(t.response_due_at ?? t.action_due_at ?? "");
+  if (!Number.isFinite(ms)) return false;
+  return ms >= at - DAY && ms <= at + DAY;
+}
+
 export function centralTimeLabel(iso: string): string {
   return new Intl.DateTimeFormat("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 }

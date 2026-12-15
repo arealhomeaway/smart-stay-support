@@ -164,7 +164,10 @@ export function isBlocked(t: TeamQueueTicket) {
 
 export function isEscalated(t: TeamQueueTicket) {
   const sla = slaState(t);
-  return Boolean(t.escalation_level || sla.escalation);
+  // Ops Fix 1: Escalated only when a person escalated it (a real escalation level) or the P1
+  // clock escalated. Overdue alone, and the stored "none" level, are never Escalated.
+  const level = t.escalation_level && t.escalation_level !== "none" ? t.escalation_level : null;
+  return Boolean(level || sla.escalation);
 }
 
 export function effectiveOperationsPriority(t: TeamQueueTicket): string {

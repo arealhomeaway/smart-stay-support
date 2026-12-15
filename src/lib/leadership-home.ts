@@ -1,5 +1,6 @@
 import { currentOwnerId } from "./matters";
 import {
+  isOpenWork,
   liveOperationsTicket,
   operationsTicketTeam,
   type OperationsTicket,
@@ -30,9 +31,7 @@ export function leadershipOperations(
 ) {
   const open = tickets.filter(
     (t) =>
-      Boolean(t.is_demo) === demo &&
-      liveOperationsTicket(demo ? { ...t, is_demo: false } : t) &&
-      OPEN_STATUSES.includes(t.status),
+      Boolean(t.is_demo) === demo && isOpenWork(t, { demo }),
   );
   const waiting = (t: LeadershipTicket) => t.status === "waiting" || t.status === "awaiting_guest";
   const overdue = (t: LeadershipTicket) =>

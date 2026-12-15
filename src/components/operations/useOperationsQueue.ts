@@ -4,7 +4,7 @@ import { useDemo } from '@/components/DemoProvider';
 import { useHomeTeams } from '@/hooks/useHomeTeam';
 import { useTeamBReviews } from './TeamBReviewRows';
 import { formatPropertyLabel } from '@/lib/property-label';
-import { liveOperationsTicket, operationsTicketTeam, operationsTicketRow, operationsReviewRow, type OperationsTicket } from '@/lib/operations-queue';
+import { isOpenWork, liveOperationsTicket, operationsTicketTeam, operationsTicketRow, operationsReviewRow, type OperationsTicket } from '@/lib/operations-queue';
 
 export function useOperationsQueue() {
   const { demoMode, demoReady } = useDemo();
@@ -20,7 +20,8 @@ export function useOperationsQueue() {
         rows.push(...r.data as unknown as OperationsTicket[]);
         if (r.data.length < 500) break;
       }
-      return rows.filter(liveOperationsTicket);
+      // Ops Fix 1: shared open rule for live work; closed rows stay for the Closed filter.
+      return rows.filter(t => ['closed','resolved'].includes(t.status) ? liveOperationsTicket(t) : isOpenWork(t));
     } });
   const reviews = useTeamBReviews(demoMode, demoReady);
   const rows = (tickets.data ?? []).filter(t => operationsTicketTeam(t, homeTeamOf(t.current_action_owner ?? t.assigned_to ?? t.record_owner ?? t.accountable_owner ?? null)) === 'property_operations')

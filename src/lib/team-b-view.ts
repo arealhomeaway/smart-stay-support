@@ -6,13 +6,24 @@ import { guestIsWaiting } from "@/lib/ticket-deadline";
  */
 
 export const TEAM_B_TABS = ["maintenance", "reported", "cleaning", "inspection", "lawn"] as const;
-export type TeamBTab = (typeof TEAM_B_TABS)[number];
+/** Ops Fix 1: Old backlog sits last in the tab row and is never part of a live count. */
+export const TEAM_B_OLD_BACKLOG = "old" as const;
+export const TEAM_B_TAB_ROW = [...TEAM_B_TABS, TEAM_B_OLD_BACKLOG] as const;
+export type TeamBTab = (typeof TEAM_B_TAB_ROW)[number];
+/** Review whose Breezeway work order finished more than 14 days ago (review due = finished + 24h). */
+export const OLD_BACKLOG_DAYS = 14;
+export function isOldBacklogReview(dueAt: string | null, now: Date = new Date()) {
+  if (!dueAt) return false;
+  const finished = Date.parse(dueAt) - 86_400_000;
+  return Number.isFinite(finished) && finished < now.getTime() - OLD_BACKLOG_DAYS * 86_400_000;
+}
 export const TEAM_B_TAB_LABELS: Record<TeamBTab, string> = {
   maintenance: "Maintenance",
   reported: "Reported issues",
   cleaning: "Cleaning reviews",
   inspection: "Inspection reviews",
   lawn: "Lawn care reviews",
+  old: "Old backlog",
 };
 
 export const TEAM_B_DUE = ["today", "week", "next", "closed"] as const;
@@ -25,7 +36,7 @@ export const TEAM_B_DUE_LABELS: Record<TeamBDue, string> = {
 };
 
 export function parseTeamBTab(v: unknown): TeamBTab {
-  return (TEAM_B_TABS as readonly unknown[]).includes(v) ? (v as TeamBTab) : "maintenance";
+  return (TEAM_B_TAB_ROW as readonly unknown[]).includes(v) ? (v as TeamBTab) : "maintenance";
 }
 export function parseTeamBDue(v: unknown): TeamBDue {
   return (TEAM_B_DUE as readonly unknown[]).includes(v) ? (v as TeamBDue) : "today";
@@ -160,7 +171,7 @@ export function rollUpReported<T extends TeamBTicket>(rows: T[]): Array<T & { ro
 
 export type ReviewSourceRow =
   | { source: "departure"; id: string; status: string; clean_completed_at: string | null; stay_departure: string | null; title: string | null; property: string }
-  | { source: "routine"; id: string; status: string; due_at: string | null; due_on?: string | null; department?: string | null; title: string | null; property: string };
+  | { source: "routine"; id: string; status: string; due_at: string | null; due_on?: string | null; department?: string | null; title: string | null; property: string; oldBacklog?: boolean };
 
 export type TeamBReviewItem = {
   source: "departure" | "routine";
@@ -192,7 +203,7 @@ export function reviewItem(r: ReviewSourceRow): TeamBReviewItem | null {
     return { source: "departure", id: r.id, tab: "cleaning", title: r.title || "Cleaning review", property: r.property,
       status: closed ? "closed" : "open", due_on: at ? centralDate(new Date(at)) : null };
   }
-  return { source: "routine", id: r.id, tab: r.department?.toLowerCase() === "inspection" ? "inspection" : isLawnReview(r.title) ? "lawn" : "maintenance",
+  return { source: "routine", id: r.id, tab: r.oldBacklog && !closed ? "old" : r.department?.toLowerCase() === "inspection" ? "inspection" : isLawnReview(r.title) ? "lawn" : "maintenance",
     title: r.title || "Maintenance review", property: r.property, status: closed ? "closed" : "open",
     due_on: r.due_on ?? (r.due_at ? centralDate(new Date(r.due_at)) : null) };
 }
