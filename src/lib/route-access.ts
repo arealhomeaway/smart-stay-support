@@ -73,6 +73,7 @@ const RULES: Rule[] = [
   { prefix: "/automations", capability: "automations_view" },
   { prefix: "/oversight-access-log", capability: "admin_pages" },
   { prefix: "/integrations", capability: "integrations" },
+  { prefix: "/breezeway-review", capability: "breezeway_review" },
   // The read only nightly Export check (register N10): Admin, Operations Supervisor, Directors.
   { prefix: "/export-check", capability: "export_check" },
   // The playbook library opens read only for every staff account; saving is checked separately.

@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { mirrorWorkStatus } from '@/lib/owner-home-records';
+import { shortDate } from '@/lib/owner-opportunity-board';
 import { loggedMinutes } from '@/lib/owner-portal-look';
 import { calendarWorkYearTotals, ownerWorkYear } from '@/lib/owner-participation';
 export type WorkHistoryRow = {
@@ -31,4 +34,51 @@ export function duplicateRemovalIds(rows: WorkHistoryRow[]): Set<string> {
  return new Set(duplicateGroups(rows).flatMap(group => group
   .sort((a,b) => a.savedAt.localeCompare(b.savedAt) || a.id.localeCompare(b.id))
   .slice(1).map(r => r.id)));
+}
+
+// Optional fields come only from the owner-safe publication reader.
+export type OwnerPortalWorkOrder = import('@/lib/owner-home-records').OwnerWorkOrder & {
+ name?: string | null;
+ department?: 'maintenance' | 'inspection' | 'cleaning' | null;
+ approvedDetails?: { answers?: string[]; publishedPhotoUrls?: string[] } | null;
+};
+
+/** Explicit projection: no raw order, answer objects, or attachment fallback. */
+export function ownerWorkPresentation(order: OwnerPortalWorkOrder) {
+ const department = order.department;
+ const type = department === 'inspection' ? 'Inspection' : department === 'cleaning' ? 'Cleaning' : 'Maintenance';
+ const details = order.status.trim().toLowerCase() === 'approved' ? order.approvedDetails : null;
+ const answers = Array.isArray(details?.answers)
+  ? details.answers.filter((answer): answer is string => typeof answer === 'string' && Boolean(answer.trim())) : [];
+ const photos = Array.isArray(details?.publishedPhotoUrls)
+  ? details.publishedPhotoUrls.filter((url): url is string => {
+   if (typeof url !== 'string') return false;
+   try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && !parsed.username && !parsed.password;
+   } catch { return false; }
+  }) : [];
+ return {
+  name: typeof order.name === 'string' && order.name.trim() ? order.name : `${type} work`,
+  type, status: mirrorWorkStatus(order.status),
+  scheduledDate: order.scheduled_date, completedDate: order.finished_at,
+  answers, photos,
+ };
+}
+
+/** Shared by linked and standalone orders in the existing Work at your home list. */
+export function OwnerWorkOrderSummary({ order }: { order: OwnerPortalWorkOrder }) {
+ const view = ownerWorkPresentation(order);
+ return createElement('div', { className: 'space-y-2 text-sm' },
+  createElement('h3', { className: 'break-words font-semibold' }, view.name),
+  createElement('p', { className: 'text-portal-muted' }, `${view.type} · ${view.status}`),
+  view.scheduledDate ? createElement('p', { className: 'text-portal-muted' }, `Scheduled ${shortDate(view.scheduledDate)}`) : null,
+  view.completedDate ? createElement('p', { className: 'text-portal-muted' }, `Completed ${shortDate(view.completedDate)}`) : null,
+  ...view.answers.map((answer, index) => createElement('p', { key: `answer-${index}`, className: 'whitespace-pre-wrap break-words' }, answer)),
+  view.photos.length ? createElement('div', { className: 'grid grid-cols-1 gap-3 sm:grid-cols-2' },
+   ...view.photos.map((url, index) => createElement('img', {
+    key: `${index}-${url}`, src: url, alt: `Shared work photo ${index + 1}`,
+    loading: 'lazy', referrerPolicy: 'no-referrer', className: 'h-auto w-full rounded-md',
+   }))) : null,
+ );
 }

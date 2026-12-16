@@ -55,6 +55,7 @@ export const DEPARTMENTS: Department[] = [
       { label: "Team", to: "/onboarding/team" },
       { label: "Workflow Templates", to: "/onboarding/templates", capability: "onboarding_templates" },
       { label: "Handoff standard", to: "/onboarding/handoff-standard" },
+      { label: "Breezeway review", to: "/breezeway-review", search: { scope: "onboarding" }, capability: "breezeway_review" },
     ],
   },
   {
@@ -352,6 +353,7 @@ const OPERATIONS_MENU: MenuGroup[] = [
  ]},
  {label:"Team B",items:[{key:"team-b-queue",label:"Queue",to:"/team-queue",search:{team:"b"},capability:"team_queue"}]},
  {label:"Both teams",items:[
+  {key:"breezeway-review",label:"Breezeway review",to:"/breezeway-review",search:{scope:"operations"},capability:"breezeway_review"},
   {key:"claims",label:"Claims",to:"/claims",capability:"claims_work",alsoActive:["/recovery"]},
   {key:"prepare-handoffs",label:"Handoffs",to:"/prepare-handoffs",capability:"team_queue"},
  ]},
@@ -555,6 +557,10 @@ export function buildTrail(input: {
   } else if (pathname.startsWith("/leads/")) {
     trail.push({label:"Leads · New from email",to:"/leads"});
     trail.push({label:pathname === "/leads/options-sent" ? "Options sent" : "Lead",to:pathname});
+  } else if (pathname === "/breezeway-review") {
+    const onboarding = search["scope"] === "onboarding";
+    trail.push({ label: onboarding ? "Onboarding" : "Operations", to: onboarding ? "/onboarding" : "/team-queue", ...(onboarding ? {} : { search: { team: "b" } }) });
+    trail.push({ label: "Breezeway review", to: pathname, search: { scope: onboarding ? "onboarding" : typeof search["scope"] === "string" ? search["scope"] : "operations" } });
   } else if (pathname.startsWith("/property/")) {
     trail.push({ label: "Properties", to: "/properties" });
     trail.push({ label: name, to: pathname });

@@ -26,6 +26,20 @@ export const testBreezewayConnection = createServerFn({ method: "POST" })
     return runBreezewayConnectionTest();
   });
 
+/** Read-only response-shape check for one mirrored, completed task. Answer contents never leave the server. */
+export const breezewayTaskRequirementsProbe = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { taskId: number }) => {
+    const taskId = Number(input?.taskId);
+    if (!Number.isSafeInteger(taskId) || taskId <= 0) throw new Error("Invalid Breezeway task ID.");
+    return { taskId };
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { probeCompletedTaskRequirements } = await import("@/lib/breezeway-requirements.server");
+    return probeCompletedTaskRequirements(data.taskId);
+  });
+
 /** Read-only property inventory comparison and proposed mappings. */
 export const breezewayInventoryReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -171,7 +171,9 @@ export type Capability =
   // Logic and Automations (register M6, B9; Emily, Dec 3): Admin and all Directors change;
   // the Operations Supervisor views. Mirrors private.can_edit_automations / can_view_automations.
   | "automations_view"
-  | "automations_edit";
+  | "automations_edit"
+  // One Breezeway review page, scoped to the staff member's department.
+  | "breezeway_review";
 
 // Creating a ticket is internal-staff work. Vendors and homeowners never get it.
 const STAFF_BASE: Capability[] = [
@@ -192,6 +194,7 @@ const STAFF_BASE: Capability[] = [
   "databases",
   // My reports: every staff member sees their own help tickets (register A20).
   "help_tickets_own",
+  "breezeway_review",
 ];
 
 const SUPERVISOR_CAPS: Capability[] = [
@@ -344,6 +347,7 @@ export function isFinanceOnly(roles: readonly AppRole[], seats: AccessSeats = {}
 
 /** What a Supervisor type account loses when Finance is its only work role. */
 const FINANCE_HIDDEN: Capability[] = [
+  "breezeway_review", // Department review work is not a Finance-only page.
   "ticket_create", // A5 Record work: Operations only
   "routines", // A5 Record routine work: Operations only
   "team_queue", // A6

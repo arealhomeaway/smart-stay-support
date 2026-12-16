@@ -66,6 +66,8 @@ export type OnboardingBreezewayState = {
     breezeway_task_id: number | null;
     breezeway_url: string | null;
     updated_at: string;
+    requires_breezeway_review?: boolean;
+    review_reopen_reason?: string | null;
   } | null;
   sentTaskId: number | null;
   mirror: {

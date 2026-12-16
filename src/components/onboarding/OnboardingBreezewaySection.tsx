@@ -228,6 +228,8 @@ export function OnboardingBreezewaySection({
               {/finish|complete|closed/i.test(`${data.mirror.status ?? ""} ${data.mirror.stage ?? ""}`) ? (
                 <p className="font-medium">Breezeway marked this finished. Check the work at the home before you count it as ready.</p>
               ) : null}
+              {data.link?.requires_breezeway_review ? <p className="font-medium text-warning">Breezeway review is required before this Task can complete.</p> : null}
+              {data.link?.review_reopen_reason ? <p className="font-medium text-late">Sent back: {data.link.review_reopen_reason}</p> : null}
               {data.reopenReason ? <p className="font-medium text-late">Reopened: {data.reopenReason}</p> : null}
               {data.instructionsError ? <p className="text-late">The instructions did not reach Breezeway: {data.instructionsError} Add them in Breezeway.</p> : null}
               <div className="space-y-1">

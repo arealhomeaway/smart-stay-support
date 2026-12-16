@@ -33,6 +33,7 @@
  * stage, and writes nothing back to Breezeway.
  */
 import { BreezewayError } from "./breezeway.server";
+import { breezewayCompleted } from "./breezeway-task-completion";
 
 /** The only company whose task detail may be retained. */
 export const PILOT_COMPANY_ID = 3641;
@@ -441,8 +442,17 @@ async function refreshMirroredWorkOrder(taskId: number) {
     const { refreshWorkOrder, syncWorkOrderComments } =
       await import("./breezeway-workorders.server");
     const mirrored = await refreshWorkOrder(taskId);
-    if (mirrored) await syncWorkOrderComments(mirrored.id);
-    else await recordMirrorFailure(taskId, "The work order copy could not be refreshed.");
+    if (mirrored) {
+      await syncWorkOrderComments(mirrored.id);
+      if (breezewayCompleted(mirrored.stage, mirrored.status)) {
+        try {
+          const { captureCompletedTaskRequirements } = await import("./breezeway-requirements.server");
+          await captureCompletedTaskRequirements(taskId);
+        } catch {
+          await recordMirrorFailure(taskId, "The completed checklist answers could not be captured.");
+        }
+      }
+    } else await recordMirrorFailure(taskId, "The work order copy could not be refreshed.");
   } catch {
     /* mirror refresh is best-effort; delivery must still succeed */
     await recordMirrorFailure(taskId, "The work order copy could not be refreshed.");

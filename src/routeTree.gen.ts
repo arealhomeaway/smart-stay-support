@@ -22,6 +22,7 @@ import { Route as AuthenticatedAutomationsRouteImport } from './routes/_authenti
 import { Route as AuthenticatedAvailabilityFinderRouteImport } from './routes/_authenticated/availability-finder'
 import { Route as AuthenticatedBonusSettingsRouteImport } from './routes/_authenticated/bonus-settings'
 import { Route as AuthenticatedBonusVerifyRouteImport } from './routes/_authenticated/bonus-verify'
+import { Route as AuthenticatedBreezewayReviewRouteImport } from './routes/_authenticated/breezeway-review'
 import { Route as AuthenticatedClaimsRouteImport } from './routes/_authenticated/claims'
 import { Route as AuthenticatedCleanerHoursRouteImport } from './routes/_authenticated/cleaner-hours'
 import { Route as AuthenticatedCoachRouteImport } from './routes/_authenticated/coach'
@@ -213,6 +214,12 @@ const AuthenticatedBonusVerifyRoute =
   AuthenticatedBonusVerifyRouteImport.update({
     id: '/bonus-verify',
     path: '/bonus-verify',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedBreezewayReviewRoute =
+  AuthenticatedBreezewayReviewRouteImport.update({
+    id: '/breezeway-review',
+    path: '/breezeway-review',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedClaimsRoute = AuthenticatedClaimsRouteImport.update({
@@ -931,6 +938,7 @@ export interface FileRoutesByFullPath {
   '/availability-finder': typeof AuthenticatedAvailabilityFinderRoute
   '/bonus-settings': typeof AuthenticatedBonusSettingsRoute
   '/bonus-verify': typeof AuthenticatedBonusVerifyRoute
+  '/breezeway-review': typeof AuthenticatedBreezewayReviewRoute
   '/claims': typeof AuthenticatedClaimsRouteWithChildren
   '/cleaner-hours': typeof AuthenticatedCleanerHoursRoute
   '/coach': typeof AuthenticatedCoachRoute
@@ -1068,6 +1076,7 @@ export interface FileRoutesByTo {
   '/availability-finder': typeof AuthenticatedAvailabilityFinderRoute
   '/bonus-settings': typeof AuthenticatedBonusSettingsRoute
   '/bonus-verify': typeof AuthenticatedBonusVerifyRoute
+  '/breezeway-review': typeof AuthenticatedBreezewayReviewRoute
   '/cleaner-hours': typeof AuthenticatedCleanerHoursRoute
   '/coach': typeof AuthenticatedCoachRoute
   '/coaching': typeof AuthenticatedCoachingRoute
@@ -1201,6 +1210,7 @@ export interface FileRoutesById {
   '/_authenticated/availability-finder': typeof AuthenticatedAvailabilityFinderRoute
   '/_authenticated/bonus-settings': typeof AuthenticatedBonusSettingsRoute
   '/_authenticated/bonus-verify': typeof AuthenticatedBonusVerifyRoute
+  '/_authenticated/breezeway-review': typeof AuthenticatedBreezewayReviewRoute
   '/_authenticated/claims': typeof AuthenticatedClaimsRouteWithChildren
   '/_authenticated/cleaner-hours': typeof AuthenticatedCleanerHoursRoute
   '/_authenticated/coach': typeof AuthenticatedCoachRoute
@@ -1340,6 +1350,7 @@ export interface FileRouteTypes {
     | '/availability-finder'
     | '/bonus-settings'
     | '/bonus-verify'
+    | '/breezeway-review'
     | '/claims'
     | '/cleaner-hours'
     | '/coach'
@@ -1477,6 +1488,7 @@ export interface FileRouteTypes {
     | '/availability-finder'
     | '/bonus-settings'
     | '/bonus-verify'
+    | '/breezeway-review'
     | '/cleaner-hours'
     | '/coach'
     | '/coaching'
@@ -1609,6 +1621,7 @@ export interface FileRouteTypes {
     | '/_authenticated/availability-finder'
     | '/_authenticated/bonus-settings'
     | '/_authenticated/bonus-verify'
+    | '/_authenticated/breezeway-review'
     | '/_authenticated/claims'
     | '/_authenticated/cleaner-hours'
     | '/_authenticated/coach'
@@ -1848,6 +1861,13 @@ declare module '@tanstack/react-router' {
       path: '/bonus-verify'
       fullPath: '/bonus-verify'
       preLoaderRoute: typeof AuthenticatedBonusVerifyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/breezeway-review': {
+      id: '/_authenticated/breezeway-review'
+      path: '/breezeway-review'
+      fullPath: '/breezeway-review'
+      preLoaderRoute: typeof AuthenticatedBreezewayReviewRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/claims': {
@@ -2901,6 +2921,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAvailabilityFinderRoute: typeof AuthenticatedAvailabilityFinderRoute
   AuthenticatedBonusSettingsRoute: typeof AuthenticatedBonusSettingsRoute
   AuthenticatedBonusVerifyRoute: typeof AuthenticatedBonusVerifyRoute
+  AuthenticatedBreezewayReviewRoute: typeof AuthenticatedBreezewayReviewRoute
   AuthenticatedClaimsRoute: typeof AuthenticatedClaimsRouteWithChildren
   AuthenticatedCleanerHoursRoute: typeof AuthenticatedCleanerHoursRoute
   AuthenticatedCoachRoute: typeof AuthenticatedCoachRoute
@@ -2986,6 +3007,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAvailabilityFinderRoute: AuthenticatedAvailabilityFinderRoute,
   AuthenticatedBonusSettingsRoute: AuthenticatedBonusSettingsRoute,
   AuthenticatedBonusVerifyRoute: AuthenticatedBonusVerifyRoute,
+  AuthenticatedBreezewayReviewRoute: AuthenticatedBreezewayReviewRoute,
   AuthenticatedClaimsRoute: AuthenticatedClaimsRouteWithChildren,
   AuthenticatedCleanerHoursRoute: AuthenticatedCleanerHoursRoute,
   AuthenticatedCoachRoute: AuthenticatedCoachRoute,

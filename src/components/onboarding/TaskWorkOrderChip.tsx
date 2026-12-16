@@ -30,7 +30,8 @@ export function TaskWorkOrderChip({ status }: { status: TaskWorkOrderStatus | un
       <span className={cn("inline-flex min-h-7 items-center rounded-full px-2.5 text-xs font-medium", TONE[status.label])}>
         Breezeway: {status.label}
       </span>
-      {status.reopenReason ? <span className="text-xs font-medium text-late">Reopened: {status.reopenReason}</span> : null}
+      {status.reviewRequired ? <span className="text-xs font-medium text-warning">Review required before Task completion</span> : null}
+      {status.reviewReason ? <span className="text-xs font-medium text-late">Sent back: {status.reviewReason}</span> : status.reopenReason ? <span className="text-xs font-medium text-late">Reopened: {status.reopenReason}</span> : null}
     </span>
   );
 }

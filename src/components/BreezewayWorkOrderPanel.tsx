@@ -57,7 +57,7 @@ function WhenLine({ order }: { order: BreezewayWorkOrder }) {
   );
 }
 
-function CommentThread({ workOrderId }: { workOrderId: string }) {
+function CommentThread({ workOrderId, readOnly = false }: { workOrderId: string; readOnly?: boolean }) {
   const load = useServerFn(workOrderComments);
   const reply = useServerFn(replyToWorkOrderFn);
   const qc = useQueryClient();
@@ -119,7 +119,7 @@ function CommentThread({ workOrderId }: { workOrderId: string }) {
           ))}
         </ul>
       )}
-      <div className="flex gap-2">
+      {!readOnly ? <div className="flex gap-2">
         <Textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -135,7 +135,7 @@ function CommentThread({ workOrderId }: { workOrderId: string }) {
         >
           <Send className="size-4" />
         </Button>
-      </div>
+      </div> : null}
     </div>
   );
 }
@@ -280,7 +280,7 @@ function PhotoStrip({ workOrderId, writable }: { workOrderId: string; writable: 
   );
 }
 
-function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writable: boolean }) {
+function WorkOrderCard({ order, writable, reviewMode = false }: { order: BreezewayWorkOrder; writable: boolean; reviewMode?: boolean }) {
   const [open, setOpen] = useState(false);
   const [showPhotos, setShowPhotos] = useState(false);
   const [showEvidence, setShowEvidence] = useState(false);
@@ -345,17 +345,17 @@ function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writabl
       )}
 
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <Button variant="ghost" size="sm" onClick={() => setOpen((v) => !v)}>
+        <Button variant="ghost" size="sm" className={reviewMode ? "min-h-11" : undefined} onClick={() => setOpen((v) => !v)}>
           <MessageSquare className="mr-1 size-3" />
           {order.commentCount > 0 ? `Comments (${order.commentCount})` : "Comments"}
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setShowPhotos((v) => !v)}>
+        <Button variant="ghost" size="sm" className={reviewMode ? "min-h-11" : undefined} onClick={() => setShowPhotos((v) => !v)}>
           <Camera className="mr-1 size-3" />
           {order.photoCount > 0 ? `Photos (${order.photoCount})` : "Photos"}
         </Button>
-        <Button variant="ghost" size="sm" onClick={() => setShowEvidence((v) => !v)}>
+        {!reviewMode ? <Button variant="ghost" size="sm" onClick={() => setShowEvidence((v) => !v)}>
           <ShieldCheck className="mr-1 size-3" /> Evidence
-        </Button>
+        </Button> : null}
         {writable && (
           <>
             <Button
@@ -384,7 +384,7 @@ function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writabl
             </Button>
           </>
         )}
-        {!order.linkedTicketId && (
+        {!reviewMode && !order.linkedTicketId && (
           <Button
             variant="outline"
             size="sm"
@@ -395,7 +395,7 @@ function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writabl
             {escalate.isPending ? "Creating Ticket…" : "Create Resolve Ticket"}
           </Button>
         )}
-        {order.needsAttention && (
+        {!reviewMode && order.needsAttention && (
           <Button variant="ghost" size="sm" onClick={() => lifecycle.mutate("acknowledge")}>
             Mark read
           </Button>
@@ -403,7 +403,7 @@ function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writabl
       </div>
 
       {showPhotos && <PhotoStrip workOrderId={order.id} writable={writable} />}
-      {showEvidence && order.propertyId && (
+      {!reviewMode && showEvidence && order.propertyId && (
         <EvidenceQualityGate
           subjectType="work_order"
           subjectId={order.id}
@@ -413,9 +413,14 @@ function WorkOrderCard({ order, writable }: { order: BreezewayWorkOrder; writabl
           description="Resolve's own proof that the work is done. Checked against the same standard everywhere."
         />
       )}
-      {open && <CommentThread workOrderId={order.id} />}
+      {open && <CommentThread workOrderId={order.id} readOnly={reviewMode} />}
     </div>
   );
+}
+
+/** Read-only panel content for the guarded review page; no parallel lifecycle or upload actions. */
+export function BreezewayWorkOrderReviewSummary({ order }: { order: BreezewayWorkOrder }) {
+  return <WorkOrderCard order={order} writable={false} reviewMode />;
 }
 
 export function BreezewayWorkOrderPanel({ propertyId }: { propertyId: string }) {

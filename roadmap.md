@@ -1,3 +1,11 @@
+# Breezeway review and approved homeowner details (approved plan, Dec 16)
+- [x] Confirmed the checklist-response endpoint and read completed tasks without writing property records or Breezeway work.
+- [x] Staged additive capture/mapping/review/owner-publication storage with exact live-function capture, undo, preflight and checksums; top-level SQL parses locally.
+- [x] Built Admin mappings and the department-scoped shared review page over existing guarded actions; staged browser checks show no external writes.
+- [x] Coded approval-only completion for newly linked onboarding Tasks while preserving existing links, completed Tasks and canonical guards.
+- [ ] Run isolated practice, then apply only after Emily's exact `Approved: apply breezeway-owner-review`; real approval/send-back and property writes need separate verification-send approval.
+- [ ] Finish full regression after extending Work at your home with approved, owner-safe answers/photos only. No publishing without separate approval.
+
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
 - [x] Applied 0425 after Emily's exact approval: 55 Direct Bookings expired with one grouped in-app Supervisor alert; 151 arrival checks and 151 linked Tickets closed off scorecards; exact approved SQL, permissions, history and audit verified.
