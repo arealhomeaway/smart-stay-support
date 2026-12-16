@@ -3058,6 +3058,81 @@ export type Database = {
           },
         ]
       }
+      breezeway_owner_publications: {
+        Row: {
+          answers: NonNullable<Json>
+          completed_at: string | null
+          id: string
+          photos: NonNullable<Json>
+          property_id: string
+          published_at: string
+          published_by: string
+          review_id: string
+          scheduled_date: string | null
+          task_name: string
+          work_order_id: string
+          work_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          completed_at?: string | null
+          id?: string
+          photos?: NonNullable<Json>
+          property_id: string
+          published_at?: string
+          published_by: string
+          review_id: string
+          scheduled_date?: string | null
+          task_name: string
+          work_order_id: string
+          work_type: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          completed_at?: string | null
+          id?: string
+          photos?: NonNullable<Json>
+          property_id?: string
+          published_at?: string
+          published_by?: string
+          review_id?: string
+          scheduled_date?: string | null
+          task_name?: string
+          work_order_id?: string
+          work_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_owner_publications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "guest_recovery_ledger"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "breezeway_owner_publications_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breezeway_owner_publications_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: true
+            referencedRelation: "breezeway_work_order_reviews"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breezeway_owner_publications_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       breezeway_people: {
         Row: {
           active: boolean
@@ -3097,6 +3172,310 @@ export type Database = {
           synced_at?: string
         }
         Relationships: []
+      }
+      breezeway_requirement_answers: {
+        Row: {
+          action_text: string
+          capture_id: string
+          external_requirement_id: string | null
+          home_element_name: string | null
+          id: string
+          note_present: boolean
+          note_text: string | null
+          occurrence: number
+          photo_required: boolean
+          position: number
+          requirement_type: string
+          response_present: boolean
+          response_text: string | null
+          section_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_text: string
+          capture_id: string
+          external_requirement_id?: string | null
+          home_element_name?: string | null
+          id?: string
+          note_present: boolean
+          note_text?: string | null
+          occurrence: number
+          photo_required?: boolean
+          position: number
+          requirement_type: string
+          response_present: boolean
+          response_text?: string | null
+          section_name: string
+        }
+        Update: {
+          action_text?: string
+          capture_id?: string
+          external_requirement_id?: string | null
+          home_element_name?: string | null
+          id?: string
+          note_present?: boolean
+          note_text?: string | null
+          occurrence?: number
+          photo_required?: boolean
+          position?: number
+          requirement_type?: string
+          response_present?: boolean
+          response_text?: string | null
+          section_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_requirement_answers_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_requirement_captures"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breezeway_requirement_captures: {
+        Row: {
+          breezeway_task_id: number
+          captured_at: string
+          captured_by: string | null
+          id: string
+          property_id: string
+          response_fingerprint: string
+          source_updated_at: string | null
+          source_version: string
+          status: string
+          template_key: string
+          work_order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          breezeway_task_id: number
+          captured_at?: string
+          captured_by?: string | null
+          id?: string
+          property_id: string
+          response_fingerprint: string
+          source_updated_at?: string | null
+          source_version: string
+          status?: string
+          template_key: string
+          work_order_id: string
+        }
+        Update: {
+          breezeway_task_id?: number
+          captured_at?: string
+          captured_by?: string | null
+          id?: string
+          property_id?: string
+          response_fingerprint?: string
+          source_updated_at?: string | null
+          source_version?: string
+          status?: string
+          template_key?: string
+          work_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_requirement_captures_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "guest_recovery_ledger"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "breezeway_requirement_captures_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breezeway_requirement_captures_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breezeway_requirement_mappings: {
+        Row: {
+          action_text: string
+          created_at: string
+          created_by: string
+          current: boolean
+          destination_item_key: string
+          id: string
+          lineage_id: string
+          occurrence: number
+          owner_visible: boolean
+          requirement_type: string
+          section_name: string
+          superseded_at: string | null
+          template_key: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          action_text: string
+          created_at?: string
+          created_by: string
+          current?: boolean
+          destination_item_key: string
+          id?: string
+          lineage_id?: string
+          occurrence: number
+          owner_visible?: boolean
+          requirement_type: string
+          section_name: string
+          superseded_at?: string | null
+          template_key: string
+          version: number
+        }
+        Update: {
+          action_text?: string
+          created_at?: string
+          created_by?: string
+          current?: boolean
+          destination_item_key?: string
+          id?: string
+          lineage_id?: string
+          occurrence?: number
+          owner_visible?: boolean
+          requirement_type?: string
+          section_name?: string
+          superseded_at?: string | null
+          template_key?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      breezeway_requirement_photos: {
+        Row: {
+          answer_id: string
+          id: string
+          position: number
+          report_eligible: boolean
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer_id: string
+          id?: string
+          position: number
+          report_eligible?: boolean
+          url: string
+        }
+        Update: {
+          answer_id?: string
+          id?: string
+          position?: number
+          report_eligible?: boolean
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_requirement_photos_answer_id_fkey"
+            columns: ["answer_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_requirement_answers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breezeway_review_attempts: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string
+          error_message: string | null
+          expected_property_updated_at: string | null
+          id: string
+          review_id: string
+          selection: NonNullable<Json>
+          settled_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          created_by: string
+          error_message?: string | null
+          expected_property_updated_at?: string | null
+          id?: string
+          review_id: string
+          selection: NonNullable<Json>
+          settled_at?: string | null
+          status?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string
+          error_message?: string | null
+          expected_property_updated_at?: string | null
+          id?: string
+          review_id?: string
+          selection?: NonNullable<Json>
+          settled_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_review_attempts_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_work_order_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breezeway_review_events: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          detail: NonNullable<Json>
+          event_type: string
+          id: string
+          mapping_id: string | null
+          review_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type: string
+          id?: string
+          mapping_id?: string | null
+          review_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type?: string
+          id?: string
+          mapping_id?: string | null
+          review_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_review_events_mapping_id_fkey"
+            columns: ["mapping_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_requirement_mappings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breezeway_review_events_review_id_fkey"
+            columns: ["review_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_work_order_reviews"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       breezeway_sending_history: {
         Row: {
@@ -3364,6 +3743,78 @@ export type Database = {
           },
           {
             foreignKeyName: "breezeway_work_order_photos_work_order_id_fkey"
+            columns: ["work_order_id"]
+            isOneToOne: false
+            referencedRelation: "breezeway_work_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      breezeway_work_order_reviews: {
+        Row: {
+          capture_id: string
+          completed_task_count: number
+          created_at: string
+          department_scope: string
+          id: string
+          property_id: string
+          review_comment: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          work_order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          capture_id: string
+          completed_task_count?: number
+          created_at?: string
+          department_scope: string
+          id?: string
+          property_id: string
+          review_comment?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          work_order_id: string
+        }
+        Update: {
+          capture_id?: string
+          completed_task_count?: number
+          created_at?: string
+          department_scope?: string
+          id?: string
+          property_id?: string
+          review_comment?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          work_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "breezeway_work_order_reviews_capture_id_fkey"
+            columns: ["capture_id"]
+            isOneToOne: true
+            referencedRelation: "breezeway_requirement_captures"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breezeway_work_order_reviews_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "guest_recovery_ledger"
+            referencedColumns: ["property_id"]
+          },
+          {
+            foreignKeyName: "breezeway_work_order_reviews_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "breezeway_work_order_reviews_work_order_id_fkey"
             columns: ["work_order_id"]
             isOneToOne: false
             referencedRelation: "breezeway_work_orders"
@@ -10963,6 +11414,9 @@ export type Database = {
           created_by: string
           is_demo: boolean
           property_id: string
+          requires_breezeway_review: boolean
+          review_reopen_reason: string | null
+          review_reopened_at: string | null
           task_id: string
           tentative_date: string | null
           updated_at: string
@@ -10979,6 +11433,9 @@ export type Database = {
           created_by: string
           is_demo?: boolean
           property_id: string
+          requires_breezeway_review?: boolean
+          review_reopen_reason?: string | null
+          review_reopened_at?: string | null
           task_id: string
           tentative_date?: string | null
           updated_at?: string
@@ -10994,6 +11451,9 @@ export type Database = {
           created_by?: string
           is_demo?: boolean
           property_id?: string
+          requires_breezeway_review?: boolean
+          review_reopen_reason?: string | null
+          review_reopened_at?: string | null
           task_id?: string
           tentative_date?: string | null
           updated_at?: string
@@ -21397,6 +21857,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      breezeway_mapping_requirements: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      breezeway_review_queue: { Args: { _filters: Json }; Returns: Json }
+      breezeway_review_scopes: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      breezeway_review_scopes_for: {
+        Args: { _actor_id: string }
+        Returns: string[]
+      }
       bulk_close_overdue_arrival_checks: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -21503,6 +21976,7 @@ export type Database = {
         Args: { _library_id: string }
         Returns: boolean
       }
+      capture_breezeway_requirements: { Args: { _input: Json }; Returns: Json }
       change_owner_program: {
         Args: {
           _action: string
@@ -22054,6 +22528,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      finalize_breezeway_review: {
+        Args: { _actor_id: string; _attempt_id: string }
+        Returns: Json
+      }
       finish_email_job_run: {
         Args: { _errors: Json; _run_id: string }
         Returns: Json
@@ -22216,6 +22694,10 @@ export type Database = {
       manual_tracker_save_settings: {
         Args: { _key: string; _value: Json }
         Returns: Json
+      }
+      mark_breezeway_review_read: {
+        Args: { _review_id: string }
+        Returns: undefined
       }
       mark_contract_fell_through: {
         Args: { _project_id: string; _reason: string }
@@ -23302,6 +23784,15 @@ export type Database = {
         Args: { _demo: boolean; _ends: string; _note: string; _starts: string }
         Returns: string
       }
+      reserve_breezeway_review_action: {
+        Args: {
+          _action: string
+          _actor_id: string
+          _review_id: string
+          _selection: Json
+        }
+        Returns: Json
+      }
       reserve_sop_upload: {
         Args: { _effective_on: string; _name: string; _owner: string }
         Returns: Json
@@ -23421,6 +23912,10 @@ export type Database = {
           _recheck?: boolean
           _step: string
         }
+        Returns: Json
+      }
+      save_breezeway_requirement_mapping: {
+        Args: { _input: Json }
         Returns: Json
       }
       save_breezeway_sending: {
@@ -23681,6 +24176,15 @@ export type Database = {
       set_weekly_update_switch: {
         Args: { _auto_send?: boolean; _paused?: boolean; _property_id: string }
         Returns: undefined
+      }
+      settle_breezeway_review_attempt: {
+        Args: {
+          _actor_id: string
+          _attempt_id: string
+          _error?: string
+          _status: string
+        }
+        Returns: Json
       }
       shift_handoff_defaults: {
         Args: { _at?: string }

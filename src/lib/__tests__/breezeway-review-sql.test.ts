@@ -39,6 +39,18 @@ describe("staged Breezeway review database contract", () => {
     }
   });
 
+  test("mapping list ordering preserves its mixed-case response fields", () => {
+    expect(sql).toContain(
+      'ORDER BY x."latestCapturedAt" DESC, x."templateKey", x."sectionName", x."actionText", x.occurrence',
+    );
+  });
+
+  test("mapping history has a covering foreign-key index", () => {
+    expect(sql).toContain(
+      "CREATE INDEX breezeway_review_events_mapping ON public.breezeway_review_events(mapping_id);",
+    );
+  });
+
   test("owner work reads only the latest approved publication and never review internals", () => {
     const ownerReader = sql.slice(
       sql.indexOf("CREATE OR REPLACE FUNCTION public.owner_home_work_orders"),

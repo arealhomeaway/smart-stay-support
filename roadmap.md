@@ -3,8 +3,8 @@
 - [x] Staged additive capture/mapping/review/owner-publication storage with exact live-function capture, undo, preflight and checksums; top-level SQL parses locally.
 - [x] Built Admin mappings and the department-scoped shared review page over existing guarded actions; staged browser checks show no external writes.
 - [x] Coded approval-only completion for newly linked onboarding Tasks while preserving existing links, completed Tasks and canonical guards.
-- [ ] Run isolated practice, then apply only after Emily's exact `Approved: apply breezeway-owner-review`; real approval/send-back and property writes need separate verification-send approval.
-- [x] Final full regression passed: 5,515 passed, 5 skipped, 0 failed across 612 files. Updated menu checks and review/privacy tests pass; typecheck and staged checksums passed before this documentation-only update. Isolated database execution and external approval/send-back remain unverified. No publishing without separate approval.
+- [x] Isolated structural and behavior practice passed before application. Applied 0427 after Emily's exact approval and 0428 for the advised mapping-history index; live RLS, privileges, audit, zero-backfill and signed-in read-only page checks passed. Real approval/send-back and property writes still need separate verification-send approval.
+- [ ] Post-application full regression is running. Pre-application full regression passed: 5,515 passed, 5 skipped, 0 failed across 612 files; corrected SQL contract tests and builds pass. No publishing without separate approval.
 
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.

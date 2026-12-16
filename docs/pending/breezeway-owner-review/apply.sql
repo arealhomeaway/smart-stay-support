@@ -143,6 +143,7 @@ CREATE TABLE public.breezeway_review_events (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX breezeway_review_events_review ON public.breezeway_review_events(review_id, created_at DESC, id);
+CREATE INDEX breezeway_review_events_mapping ON public.breezeway_review_events(mapping_id);
 GRANT ALL ON public.breezeway_review_events TO service_role;
 ALTER TABLE public.breezeway_review_events ENABLE ROW LEVEL SECURITY;
 
@@ -277,7 +278,7 @@ GRANT EXECUTE ON FUNCTION public.capture_breezeway_requirements(jsonb) TO servic
 
 CREATE OR REPLACE FUNCTION public.breezeway_mapping_requirements() RETURNS jsonb
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT coalesce(jsonb_agg(row_to_json(x) ORDER BY x.latestCapturedAt DESC, x.templateKey, x.sectionName, x.actionText, x.occurrence), '[]'::jsonb)
+  SELECT coalesce(jsonb_agg(row_to_json(x) ORDER BY x."latestCapturedAt" DESC, x."templateKey", x."sectionName", x."actionText", x.occurrence), '[]'::jsonb)
   FROM (
     SELECT c.template_key AS "templateKey",a.section_name AS "sectionName",a.action_text AS "actionText",
       a.requirement_type AS "requirementType",a.occurrence,count(*)::int AS "answerCount",max(c.captured_at) AS "latestCapturedAt"
