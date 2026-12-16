@@ -19,8 +19,8 @@ Code and live Lovable Cloud checked December 16:
 
 ## Choices awaiting Emily
 
-1. Approval-only completion replaces done-on-create: new links only, retaining existing completed Tasks, or a separately staged review of all linked Tasks? No automatic reopening during rollout.
-2. All-staff cross-department access conflicts with register A1/A8: keep current department access, or approve a read-only exception for this queue? Other pages and action permissions stay unchanged.
+1. Settled Dec 16: approval-only completion applies to new links only. Existing completed Tasks stay as they are; no reopening and no backfill.
+2. All-staff cross-department access conflicts with register A1/A8: keep current department access, or approve a read-only exception for this queue? Other pages and action permissions stay unchanged. Still open. Emily's direction so far: onboarding work stays with Onboarding and Operations work stays with Operations.
 
 Reviewer proposals remain open: extend Work at your home, reuse Fix 2/panel and links/watch, test writes on approved marked test homes only.
 

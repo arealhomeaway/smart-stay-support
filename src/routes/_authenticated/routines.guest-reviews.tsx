@@ -10,7 +10,7 @@ import { formatPropertyLabel } from '@/lib/property-label';
 import { reviewProgressLabel } from '@/lib/guest-review-steps';
 
 export const Route=createFileRoute('/_authenticated/routines/guest-reviews')({
-  validateSearch: (search: Record<string, unknown>): { rating?: string } => ({ ...(typeof search['rating'] === 'string' ? { rating: search['rating'] } : {}) }),
+  validateSearch: (search: Record<string, unknown>): { rating?: string } => ({ ...(typeof search['rating'] === 'string' || typeof search['rating'] === 'number' ? { rating: String(search['rating']) } : {}) }),
   head:()=>({meta:[
     {title:'Guest reviews · Resolve Operations'},
     {name:'description',content:'Team A guest reviews, responses and linked maintenance follow-up.'},
