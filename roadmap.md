@@ -4,7 +4,7 @@
 - [x] Built Admin mappings and the department-scoped shared review page over existing guarded actions; staged browser checks show no external writes.
 - [x] Coded approval-only completion for newly linked onboarding Tasks while preserving existing links, completed Tasks and canonical guards.
 - [x] Isolated structural and behavior practice passed before application. Applied 0427 after Emily's exact approval and 0428 for the advised mapping-history index; live RLS, privileges, audit, zero-backfill and signed-in read-only page checks passed. Real approval/send-back and property writes still need separate verification-send approval.
-- [ ] Post-application full regression is running. Pre-application full regression passed: 5,515 passed, 5 skipped, 0 failed across 612 files; corrected SQL contract tests and builds pass. No publishing without separate approval.
+- [x] Post-application full regression passed: 5,517 passed, 5 skipped, 0 failed across 612 files; final typecheck passed. Pre-application regression passed with 5,515 passing tests. No publishing without separate approval.
 
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
