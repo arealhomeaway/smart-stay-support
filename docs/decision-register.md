@@ -184,3 +184,9 @@ The Nov 30 Resolve Operations Page Spec and its uploaded HTML mockup govern this
 - C6/T14: Team B Queue includes cleaning, inspection and lawn reviews as specified, reusing canonical review records; preserve history and no duplicate reviews.
 - BN10/arrival-check spec: four saved arrival steps replace the old checklist. Creation timing, locked due dates, alerts and accurate scorecard capture stay unchanged.
 - Operations ticket areas must be clearly organized, with important home, work, responsibility and history information easy to find.
+
+## Operations Fix 3 of 3, Dec 15, 2026 (Emily)
+- T8, T10, T11: one simple New ticket form at /new-ticket replaces the Record work layout for both teams: Property (homes live in Operations, search by address), Ticket type (Guest complaint, Cleaning complaint, Lockout or access problem, Booking or reservation issue, Maintenance: guest-impacting, Maintenance: standard, Pest control, Cleaning review, Inspection review, Lawn care review, Other), Description, Send Breezeway work order now. Priority, response times, playbook steps, the OwnerRez stay lookup and routing stay the existing rules. One touch is removed from the form; past entries stay in the property history. The insurance Escalate box (T9) stays.
+- T7: the Team A queue uses the Team B page design with tabs Guest issues, Guest touch base, Reviews and surveys, Other; Team A tickets only; no All team, Team B or Unassigned tabs. The cross-team view stays in Oversight.
+- D1, D3, M2: Direct Bookings is the only place for booking requests. Email leads show there as they are (Open, or Waiting on the partner once options are sent); D3 is unchanged. The Leads menu entries are removed and the old Leads addresses land on Direct Bookings.
+- T2, T3: a My work row for a booking request opens the request itself.

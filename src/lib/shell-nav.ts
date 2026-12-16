@@ -348,8 +348,6 @@ const OPERATIONS_MENU: MenuGroup[] = [
  ]},
  {label:"Team A",items:[
   {key:"routines",label:"Routine Work",to:"/routines",capability:"routines",alsoActive:["/routines"]},
-  {key:"leads-new",label:"Leads · New from email",to:"/leads",capability:"direct_bookings_work"},
-  {key:"leads-sent",label:"Leads · Options sent",to:"/leads/options-sent",capability:"direct_bookings_work"},
   {key:"team-queue",label:"Team A Queue",to:"/team-queue",search:{team:"a"},capability:"team_queue"},
  ]},
  {label:"Team B",items:[{key:"team-b-queue",label:"Queue",to:"/team-queue",search:{team:"b"},capability:"team_queue"}]},
@@ -600,13 +598,13 @@ export function topBarWorkActions(
   a: TopBarWorkAccess,
 ): { recordWork: boolean; recordRoutine: boolean } {
   const operationsSurface =
-    !departmentFor(pathname) && a.canOpen(pathname) && a.canOpen("/tickets/new");
+    !departmentFor(pathname) && a.canOpen(pathname) && a.canOpen("/new-ticket");
   const recordWork =
     !a.vendorMode &&
     !a.ownerMode &&
     !a.readOnly &&
     operationsSurface &&
     a.can("ticket_create") &&
-    pathname !== "/tickets/new";
+    pathname !== "/new-ticket";
   return { recordWork, recordRoutine: recordWork && a.can("routines") };
 }

@@ -128,7 +128,8 @@ export function CoordinatorHome({ rows, userId, team, walkRows, originSearch }: 
     const dueAt = r.reply_sent_at ? followUpDueAt(r) : r.created_at;
     const due = dueAt ? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(dueAt)) : null;
     const item: WorkLine = { id: `booking:${r.id}`, title, property: '', due,
-      content: <Button variant="ghost" className={ROW_CLASS} onClick={() => setPanel({ kind: 'booking', id: `booking:${r.id}`, title, detail: homeBookingLine(r), bookingId: r.id })}><span>{lineContent(title, '', due)}</span></Button> };
+      // Ops Fix 3: the row opens the request itself, with no side panel in between.
+      content: <Button asChild variant="ghost" className={ROW_CLASS}><Link to="/direct-bookings/$requestId" params={{ requestId: r.id }}><span>{lineContent(title, '', due)}<span className="mt-1 block text-sm text-muted-foreground">{homeBookingLine(r)}</span></span></Link></Button> };
     if (r.owned_by === userId) my.push(item);
     else if (team === 'guest_experience' && r.waitingForStart) waitingBookings.push({ ...item, take: async () => {
       const result = await startBooking({ data: { id: r.id } });

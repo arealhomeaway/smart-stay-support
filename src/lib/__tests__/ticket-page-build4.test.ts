@@ -188,13 +188,9 @@ describe("One touch asks What did you do? (T11)", () => {
     expect(oneTouchOutcome("   ")).toBeNull();
     expect(oneTouchOutcome("  Reset   the breaker ")).toBe("Reset the breaker");
     expect(oneTouchOutcome("x".repeat(400))?.length).toBe(ONE_TOUCH_DID.max);
-    const panel = read("src/routes/_authenticated/tickets.new.tsx");
-    expect(panel).toContain("ONE_TOUCH_DID.label");
     expect(ONE_TOUCH_DID.label).toBe("What did you do?");
-    const oneTouch = panel.slice(panel.indexOf("async function onOneTouch"), panel.indexOf("function toggleSpeak"));
-    expect(oneTouch).toContain("outcome: did,");
-    expect(oneTouch).not.toContain('from("tickets")');
-    expect(oneTouch).not.toContain("due_at");
+    // Emily, Dec 15 (Ops Fix 3): the New ticket form no longer saves One touch entries; past ones stay.
+    expect(read("src/components/work-entry/NewTicketForm.tsx")).not.toContain("onOneTouch");
   });
   test("the repeat line detail shows what was done", () => {
     const flags = read("src/components/work-entry/HomeRepeatFlags.tsx");

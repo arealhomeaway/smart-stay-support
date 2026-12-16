@@ -12,7 +12,7 @@ import {
 } from "react";
 import { ReportedIssuesPanel } from "@/components/tickets/ReportedIssuesPanel";
 import { reportedIssueIds } from "@/lib/reported-issue-group";
-import type { NewTicketSearch } from "@/routes/_authenticated/tickets.new";
+import { parseNewTicketSearch, type NewTicketSearch } from "@/lib/new-ticket-types";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ExternalLink, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -24,7 +24,7 @@ const TicketWorkspace = lazy(() =>
 );
 
 const NewTicketForm = lazy(() =>
-  import("@/routes/_authenticated/tickets.new").then((m) => ({ default: m.NewTicketForm })),
+  import("@/components/work-entry/NewTicketForm").then((m) => ({ default: m.NewTicketForm })),
 );
 
 type DrawerApi = {
@@ -51,20 +51,16 @@ export function drawerTicketId(href: string | null, origin: string): string | nu
   }
 }
 
-/** Pure: a link to Record work opens the same form in the panel, keeping its context. */
+const NEW_TICKET_PATHS = ["/new-ticket", "/tickets/new", "/team-b/new-ticket"];
+
+/** Pure: a link to New ticket opens the same form in the panel, keeping its context. */
 export function drawerNewTicketContext(href: string | null, origin: string): NewTicketSearch | null {
   if (!href) return null;
   try {
     const url = new URL(href, origin);
-    if (url.origin !== origin || url.pathname.replace(/\/$/, "") !== "/tickets/new") return null;
-    const out: NewTicketSearch = {};
-    for (const k of ["property", "lead", "project", "from", "origin", "feedback", "departureReview", "workOrder"] as const) {
-      const v = url.searchParams.get(k);
-      if (v) out[k] = v;
-    }
-    const kind = url.searchParams.get("kind");
-    if (kind === "activity" || kind === "ops" || kind === "maintenance") out.kind = kind;
-    return out;
+    // Ops Fix 3: /new-ticket is the one form; the two old addresses still open it.
+    if (url.origin !== origin || !NEW_TICKET_PATHS.includes(url.pathname.replace(/\/$/, ""))) return null;
+    return parseNewTicketSearch(Object.fromEntries(url.searchParams));
   } catch {
     return null;
   }
@@ -107,7 +103,7 @@ export function TicketDrawerHost({ children }: { children: ReactNode }) {
       const a = (e.target as Element | null)?.closest?.("a");
       if (!a || a.target === "_blank" || a.hasAttribute("data-full-page")) return;
       const newCtx = drawerNewTicketContext(a.getAttribute("href"), window.location.origin);
-      if (newCtx && window.location.pathname !== "/tickets/new") {
+      if (newCtx && window.location.pathname !== "/new-ticket") {
         e.preventDefault();
         e.stopPropagation();
         setTicketIdRaw(null);
@@ -150,9 +146,9 @@ export function TicketDrawerHost({ children }: { children: ReactNode }) {
         >
           <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
             {/* Record work shows its own heading in the form, so the panel title is for screen readers only (Build 16 D). */}
-            <SheetTitle className={newCtx ? "sr-only" : "text-base"}>{newCtx ? "Record work" : "Ticket"}</SheetTitle>
+            <SheetTitle className={newCtx ? "sr-only" : "text-base"}>{newCtx ? "New ticket" : "Ticket"}</SheetTitle>
             <SheetDescription className="sr-only">
-              {newCtx ? "Record work at a home." : "Work this Ticket without leaving the page you were on."}
+              {newCtx ? "Create a ticket for a property." : "Work this Ticket without leaving the page you were on."}
             </SheetDescription>
             <div className="flex items-center gap-2">
               {ticketId && (

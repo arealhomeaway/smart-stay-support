@@ -64,7 +64,7 @@ function PrepareHandoffs() {
     <header className="flex flex-wrap items-start justify-between gap-3"><div>
       <p className="text-xs font-semibold text-muted-foreground">Replaces the Telegram handoff chat</p>
       <h1 className="mt-1 text-3xl font-bold">Prepare your handoffs</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Your open tickets with a same-day SLA. Each goes to the next person on your team's schedule.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Your open tickets due today. Each goes to the next person on your team's schedule.</p>
     </div><Button className="min-h-11" data-tour="hand-off-all" disabled={!ready.data||role.readOnly||!available.length||available.some(t=>!receiver(t)?.user_id)||busy!==null} onClick={()=>void send(available,'all')}>Hand off all</Button></header>
     {(due.isError||defaults.isError)&&<p role="alert">Handoffs could not be loaded. Try again.</p>}
     {!ready.data && <p role="status" className="text-sm text-muted-foreground">Immediate handoffs are not ready yet.</p>}

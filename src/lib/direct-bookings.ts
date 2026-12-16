@@ -833,7 +833,7 @@ export const OVERNIGHT_COPY = {
   clockStarts: (time: string) => `Reply clock starts at ${time}.`,
   queueTitle: "Direct Bookings from overnight",
   queueHint: "Arrived after hours. The first to press Start owns it.",
-  urgency: "P1",
+  urgency: "Right now",
   team: "Team A",
 } as const;
 

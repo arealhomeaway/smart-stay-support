@@ -32,7 +32,7 @@ const basics = [
     icon: ClipboardList,
     title: "One ticket per issue",
     body: "Log it once. Resolve pulls live occupancy from OwnerRez and sets the priority floor, so nobody has to guess how urgent it is.",
-    to: "/tickets/new" as const,
+    to: "/new-ticket" as const,
     cta: "Report an issue",
   },
   {

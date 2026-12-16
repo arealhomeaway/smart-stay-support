@@ -29,7 +29,7 @@ describe("AppShell menu: My day and tab pages", () => {
     const all = menuFor(["admin"]).flatMap((g) => g.items.map((i) => i.to));
     for (const gone of ["/map", "/availability-finder", "/recovery", "/str-dispatch-check"])
       expect(all).not.toContain(gone);
-    expect(menuFor(['admin']).find(g=>g.label==='Team A')?.items.map(i=>i.to)).toEqual(['/routines','/leads','/leads/options-sent','/team-queue']);
+    expect(menuFor(['admin']).find(g=>g.label==='Team A')?.items.map(i=>i.to)).toEqual(['/routines','/team-queue']);
     const tabs = PAGE_TAB_GROUPS.flatMap((g) => g.tabs.map((t) => t.to));
     for (const tab of ["/map", "/routines", "/recovery", "/vendors"]) expect(tabs).toContain(tab);
   });

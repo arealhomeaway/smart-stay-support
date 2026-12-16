@@ -7,6 +7,8 @@ export const OPERATIONS_SEARCH_KEYS = [
   "team",
   // Team B view tab and due filter (change 2 of 5).
   "bTab", "bDue",
+  // Team A tab (Ops Fix 3); it shares the Due filter key.
+  "aTab",
   // Team Queue table grouping: priority, status or person.
   "groupBy",
   // Team B ticket panel: the open ticket and whether its work-order composer should open.

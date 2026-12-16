@@ -326,7 +326,7 @@ export function LeadDrawer({
               Something operational to handle for this lead?
             </p>
             <Button asChild size="sm" variant="outline">
-              <Link to="/tickets/new" search={{ lead: lead.id, from: "lead" }}>
+              <Link to="/new-ticket" search={{ lead: lead.id, from: "lead" }}>
                 Report an issue
               </Link>
             </Button>

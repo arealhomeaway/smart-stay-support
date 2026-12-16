@@ -125,7 +125,8 @@ type Db = { from: (t: string) => any };
 
 function TeamQueuePage() {
   const search = Route.useSearch();
-  return search.team === "a" ? <TeamQueueBoard /> : <TeamBQueue />;
+  // Ops Fix 3: Team A uses the same page design as Team B. The older board stays for the Supervisor check.
+  return search.team === "a" ? <TeamBQueue team="a" /> : <TeamBQueue />;
 }
 
 /**

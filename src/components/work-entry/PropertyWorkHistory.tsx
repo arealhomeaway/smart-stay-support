@@ -121,7 +121,7 @@ export function PropertyWorkHistory({ propertyId }: { propertyId: string }) {
         </div>
         {drawer && (
           <Button size="sm" variant="outline" onClick={() => drawer.openNewTicket({ property: propertyId, from: "property_hub" })}>
-            <Plus className="size-4" /> Record work
+            <Plus className="size-4" /> New ticket
           </Button>
         )}
       </CardHeader>

@@ -32,7 +32,7 @@ describe("who sees what", () => {
       // Databases (Nov 8, register M1, M2); Guest Claims & Refunds back in My day (change 5 of 5).
       // Vendors left the menu (Nov 9, register M1): it opens from the Databases card.
       ["My day", ["Home", "Direct Bookings", "Databases"]],
-      ["Team A", ["Routine Work", "Leads · New from email", "Leads · Options sent", "Team A Queue"]],
+      ["Team A", ["Routine Work", "Team A Queue"]],
       ["Team B", ["Queue"]],
       ["Both teams", ["Claims", "Handoffs"]],
       // Fix batch 2 (Nov 8): coordinators open the Team group read only.
@@ -44,7 +44,7 @@ describe("who sees what", () => {
   it("a Supervisor", () => {
     expect(shape(operationsMenu(accessFor(["manager"])))).toEqual([
       ["My day", ["Home", "Direct Bookings", "Databases"]],
-      ["Team A", ["Routine Work", "Leads · New from email", "Leads · Options sent", "Team A Queue"]],
+      ["Team A", ["Routine Work", "Team A Queue"]],
       ["Team B", ["Queue"]],
       ["Both teams", ["Claims", "Handoffs"]],
       ["Supervisors", ["Oversight", "Team & coverage", "Guest-ready standards"]],
@@ -59,7 +59,7 @@ describe("who sees what", () => {
   it("an Admin", () => {
     expect(shape(operationsMenu(accessFor(["admin"])))).toEqual([
       ["My day", ["Home", "Direct Bookings", "Databases"]],
-      ["Team A", ["Routine Work", "Leads · New from email", "Leads · Options sent", "Team A Queue"]],
+      ["Team A", ["Routine Work", "Team A Queue"]],
       ["Team B", ["Queue"]],
       ["Both teams", ["Claims", "Handoffs"]],
       ["Supervisors", ["Oversight", "Team & coverage", "Guest-ready standards"]],

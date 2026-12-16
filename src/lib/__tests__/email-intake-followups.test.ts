@@ -106,7 +106,7 @@ describe("(a) Direct Bookings", () => {
     expect(dbFns).toContain('if (isEmailTestLead(lead) && !(await canSeeEmailTests(db, context.userId))) {\n      throw new Error("This request was not found.");');
   });
   it("the board, its counts and tiles read only real requests; tests show in the separate list with the Test chip", () => {
-    expect(dbList).toContain("const counts = viewCounts(board);");
+    expect(dbList).toContain("const boardCounts = viewCounts(board);");
     expect(dbList).toContain("const board = requests.map(");
     expect(dbList).toContain("seesEmailTestRecords(roles, seats) && !demoMode ? (data?.tests ?? []) : []");
     expect(dbList).toContain("<div className=\"space-y-3\">{testBoard.map(card)}</div>");

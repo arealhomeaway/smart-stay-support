@@ -145,7 +145,7 @@ describe("Repeat line and one touch filing", () => {
   });
 });
 
-const PANEL = readFileSync("src/routes/_authenticated/tickets.new.tsx", "utf8");
+const PANEL = readFileSync("src/components/work-entry/NewTicketForm.tsx", "utf8");
 const stripComments = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
 
 describe("The Record work panel", () => {
@@ -153,33 +153,33 @@ describe("The Record work panel", () => {
     expect(PANEL).not.toContain("ENTRY_KINDS");
     expect(PANEL).not.toContain("ModeCard");
     expect(PANEL).not.toContain("What are you recording?");
-    for (const text of ["Which home?", "Describe the problem or request.", "Add photo", "Speak",
-      "Short sentences are fine. Example: The refrigerator is not cold.", "Resolve understood</strong>", "Change the problem",
-      "Repair needed at the home", "How urgent", "Who will do it",
+    // Ops Fix 3 (Emily, Dec 15): one simple New ticket form for both teams replaces the Record work layout.
+    for (const text of ["Property", "Ticket type", "Description", "Add photo", "Speak", "Search by address",
+      "Repair needed at the home", "How urgent", "Send Breezeway work order now",
       "This could be an insurance claim. Escalate this ticket before taking action.", "Escalate now",
       "A supervisor has been told. Wait for their answer before you act.", "Create ticket",
-      "One touch: nothing more to do. Save to home history.", "Ticket created.", "Saved to home history.",
-      "Open ticket", "Record another at this home", "Ask the Coach"])
+      "Ticket created.",
+      "Open ticket", "New ticket at this property"])
       expect(PANEL).toContain(text);
+    for (const gone of ["Ask the Coach", "Owning functional role", "Rubric says", "clocks running", "Record work</h1>"])
+      expect(stripComments(PANEL)).not.toContain(gone);
   });
   test("the label is set from Repair needed at the home, never asked", () => {
     expect(PANEL).toContain("entry_kind: entryKind");
     expect(PANEL).toContain("const entryKind = understood.entryKind");
   });
-  test("one touch writes home history only: no ticket insert, no clocks", () => {
-    const oneTouch = PANEL.slice(PANEL.indexOf("async function onOneTouch"), PANEL.indexOf("function toggleSpeak"));
-    expect(oneTouch).toContain('from("property_activity_log").insert');
-    expect(oneTouch).toContain("one_touch: true");
-    expect(oneTouch).not.toContain('from("tickets")');
-    expect(oneTouch).not.toContain("due_at");
-    expect(oneTouch).not.toContain("createTicket");
+  test("One touch is removed from the form (Emily, Dec 15): it only creates tickets", () => {
+    expect(PANEL).not.toContain("onOneTouch");
+    expect(PANEL).not.toContain("one_touch: true");
+    expect(PANEL).not.toContain("What did you do?");
+    expect(stripComments(PANEL)).not.toContain("One touch");
   });
-  test("Create ticket and One touch wait for a home and a description", () => {
-    expect(PANEL).toContain("const ready = Boolean(propertyId) && description.trim().length > 0;");
+  test("Create ticket waits for a property, a ticket type and a description", () => {
+    expect(PANEL).toContain("const ready = Boolean(propertyId) && Boolean(type) && description.trim().length > 0 && !readOnly;");
     // Create ticket and Escalate wait for a home and a description; One touch
     // also waits for What did you do? (register T11, Nov 10).
-    expect((PANEL.match(/disabled=\{!ready \|\| saving !== null\}/g) ?? []).length).toBe(2);
-    expect((PANEL.match(/disabled=\{!ready \|\| saving !== null \|\| !oneTouchOutcome\(didWhat\)\}/g) ?? []).length).toBe(1);
+    expect((PANEL.match(/disabled=\{!ready \|\| saving !== null\}/g) ?? []).length).toBe(1);
+    expect(PANEL).toContain("disabled={!ready || !typeReady || saving !== null || (sendWorkOrder && instructions.loading)}");
   });
   test("a ticket is created once: a second press reuses the same ticket", () => {
     expect(PANEL).toContain("if (createdTicketId) return createdTicketId;");

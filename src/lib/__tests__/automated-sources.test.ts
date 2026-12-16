@@ -31,7 +31,7 @@ describe("which tickets come from an automated source", () => {
     expect(intake).toContain("external_source: source,");
     expect(intake).toContain('(payload.source ?? "email")');
     expect(read("src/lib/breezeway-routing.server.ts")).toContain('external_source: "breezeway",');
-    expect(read("src/routes/_authenticated/tickets.new.tsx")).not.toContain("external_source");
+    expect(read("src/components/work-entry/NewTicketForm.tsx")).not.toContain("external_source");
   });
   it("an OwnerRez review follow up is marked as from OwnerRez; a survey follow up is not", () => {
     expect(followUpSource({ id: "f1", source: "ownerrez" } as never)).toEqual({ external_source: "ownerrez", external_id: "review_followup:f1", source_channel: "ownerrez" });

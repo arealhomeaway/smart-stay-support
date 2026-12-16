@@ -93,7 +93,8 @@ describe("Ops Fix 1: one ticket-only count everywhere", () => {
   test("Team B labels review counts separately and Team A keeps work orders outside ticket tabs", () => {
     const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
     const teamB = read("../../components/operations/TeamBQueue.tsx");
-    expect(teamB).toContain("view.reviewCounts[key]");
+    expect(teamB).toContain("reviewCountOf(key)");
+    expect(teamB).toContain("(view.reviewCounts as Record<string, number>)[key]");
     expect(teamB).toContain("workTable(view.reviewRows");
     const teamA = read("../../routes/_authenticated/team-queue.tsx");
     expect(teamA).toContain("out[tab] = filterTickets(t.mine, f).length;");

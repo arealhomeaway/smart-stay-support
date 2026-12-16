@@ -1,3 +1,4 @@
+import { EmailLeadRows, useEmailLeadCounts } from "@/components/operations/OperationsLeads";
 import { EmailTestChip } from "@/components/EmailTestChip";
 import { isEmailTestLead, seesEmailTestRecords } from "@/lib/email-intake";
 import { EmailTestRecords } from "@/components/EmailTestRecords";
@@ -124,7 +125,10 @@ function DirectBookingsPage() {
     status: requestStatus({ ...r, pending_approval: pending.has(r.id) }),
   }));
   const canReopen = Boolean(data?.isSupervisor || data?.isDirector || isSupervisorRole);
-  const counts = viewCounts(board);
+  // Ops Fix 3: email leads show here too, counted in their view, never in a tile or a clock.
+  const emailLeads = useEmailLeadCounts();
+  const boardCounts = viewCounts(board);
+  const counts = { ...boardCounts, open: boardCounts.open + emailLeads.open, partner: boardCounts.partner + emailLeads.partner };
   const tiles = boardTiles(board, now, data?.settings.replyTargetMinutes, data?.settings.overnightClockStart);
   const shown = board
     .filter((r) => viewOf(r.status) === view)
@@ -256,10 +260,12 @@ function DirectBookingsPage() {
 
       <div className="space-y-3">
         {shown.map(card)}
-        {shown.length === 0 ? (
+        {shown.length === 0 && counts[view] === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-7 text-center text-[15px] text-muted-foreground">{DB_COPY.empty}</div>
         ) : null}
       </div>
+
+      {view === "open" ? <EmailLeadRows /> : view === "partner" ? <EmailLeadRows sent /> : null}
 
       {testBoard.length > 0 ? (
         <EmailTestRecords>

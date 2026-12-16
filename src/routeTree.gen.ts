@@ -43,6 +43,7 @@ import { Route as AuthenticatedJoinRouteImport } from './routes/_authenticated/j
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedMapRouteImport } from './routes/_authenticated/map'
 import { Route as AuthenticatedMyScorecardRouteImport } from './routes/_authenticated/my-scorecard'
+import { Route as AuthenticatedNewTicketRouteImport } from './routes/_authenticated/new-ticket'
 import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedOpsAnalyticsRouteImport } from './routes/_authenticated/ops-analytics'
@@ -328,6 +329,11 @@ const AuthenticatedMyScorecardRoute =
     path: '/my-scorecard',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedNewTicketRoute = AuthenticatedNewTicketRouteImport.update({
+  id: '/new-ticket',
+  path: '/new-ticket',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedNotificationsRoute =
   AuthenticatedNotificationsRouteImport.update({
     id: '/notifications',
@@ -946,6 +952,7 @@ export interface FileRoutesByFullPath {
   '/leads': typeof AuthenticatedLeadsRouteWithChildren
   '/map': typeof AuthenticatedMapRoute
   '/my-scorecard': typeof AuthenticatedMyScorecardRoute
+  '/new-ticket': typeof AuthenticatedNewTicketRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/onboarding': typeof AuthenticatedOnboardingRouteWithChildren
   '/ops-analytics': typeof AuthenticatedOpsAnalyticsRoute
@@ -1080,6 +1087,7 @@ export interface FileRoutesByTo {
   '/join': typeof AuthenticatedJoinRoute
   '/map': typeof AuthenticatedMapRoute
   '/my-scorecard': typeof AuthenticatedMyScorecardRoute
+  '/new-ticket': typeof AuthenticatedNewTicketRoute
   '/notifications': typeof AuthenticatedNotificationsRoute
   '/ops-analytics': typeof AuthenticatedOpsAnalyticsRoute
   '/oversight': typeof AuthenticatedOversightRoute
@@ -1214,6 +1222,7 @@ export interface FileRoutesById {
   '/_authenticated/leads': typeof AuthenticatedLeadsRouteWithChildren
   '/_authenticated/map': typeof AuthenticatedMapRoute
   '/_authenticated/my-scorecard': typeof AuthenticatedMyScorecardRoute
+  '/_authenticated/new-ticket': typeof AuthenticatedNewTicketRoute
   '/_authenticated/notifications': typeof AuthenticatedNotificationsRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRouteWithChildren
   '/_authenticated/ops-analytics': typeof AuthenticatedOpsAnalyticsRoute
@@ -1352,6 +1361,7 @@ export interface FileRouteTypes {
     | '/leads'
     | '/map'
     | '/my-scorecard'
+    | '/new-ticket'
     | '/notifications'
     | '/onboarding'
     | '/ops-analytics'
@@ -1486,6 +1496,7 @@ export interface FileRouteTypes {
     | '/join'
     | '/map'
     | '/my-scorecard'
+    | '/new-ticket'
     | '/notifications'
     | '/ops-analytics'
     | '/oversight'
@@ -1619,6 +1630,7 @@ export interface FileRouteTypes {
     | '/_authenticated/leads'
     | '/_authenticated/map'
     | '/_authenticated/my-scorecard'
+    | '/_authenticated/new-ticket'
     | '/_authenticated/notifications'
     | '/_authenticated/onboarding'
     | '/_authenticated/ops-analytics'
@@ -1983,6 +1995,13 @@ declare module '@tanstack/react-router' {
       path: '/my-scorecard'
       fullPath: '/my-scorecard'
       preLoaderRoute: typeof AuthenticatedMyScorecardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/new-ticket': {
+      id: '/_authenticated/new-ticket'
+      path: '/new-ticket'
+      fullPath: '/new-ticket'
+      preLoaderRoute: typeof AuthenticatedNewTicketRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/notifications': {
@@ -2903,6 +2922,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRouteWithChildren
   AuthenticatedMapRoute: typeof AuthenticatedMapRoute
   AuthenticatedMyScorecardRoute: typeof AuthenticatedMyScorecardRoute
+  AuthenticatedNewTicketRoute: typeof AuthenticatedNewTicketRoute
   AuthenticatedNotificationsRoute: typeof AuthenticatedNotificationsRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRouteWithChildren
   AuthenticatedOpsAnalyticsRoute: typeof AuthenticatedOpsAnalyticsRoute
@@ -2987,6 +3007,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedLeadsRoute: AuthenticatedLeadsRouteWithChildren,
   AuthenticatedMapRoute: AuthenticatedMapRoute,
   AuthenticatedMyScorecardRoute: AuthenticatedMyScorecardRoute,
+  AuthenticatedNewTicketRoute: AuthenticatedNewTicketRoute,
   AuthenticatedNotificationsRoute: AuthenticatedNotificationsRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRouteWithChildren,
   AuthenticatedOpsAnalyticsRoute: AuthenticatedOpsAnalyticsRoute,

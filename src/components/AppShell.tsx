@@ -365,7 +365,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                             to={item.to}
                             // Logging work is a detour: carry the page they left.
                             search={
-                              (item.to === "/tickets/new"
+                              (item.to === "/new-ticket"
                                 ? { ...ticketContext }
                                 : item.to === "/map"
                                   ? mapSearch
@@ -422,7 +422,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         variant={quietLogTicket ? "outline" : "default"}
                         className="min-h-11"
                       >
-                        <Link to="/team-b/new-ticket" search={ticketContext.property ? { property: ticketContext.property } : {}}>
+                        <Link to="/new-ticket" search={ticketContext.property ? { property: ticketContext.property } : {}}>
                           <Plus className="size-4" aria-hidden="true" /> New ticket
                         </Link>
                       </Button>

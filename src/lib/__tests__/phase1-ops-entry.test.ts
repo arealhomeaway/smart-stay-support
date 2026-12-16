@@ -7,7 +7,7 @@ describe("Phase 1 Operations entry points", () => {
     const s = read("src/lib/shell-nav.ts");
     expect(read("src/components/AppShell.tsx")).toContain("topBarWorkActions(");
     expect(s).not.toContain('!pathname.startsWith("/tickets");');
-    expect(s).toContain('pathname !== "/tickets/new"');
+    expect(s).toContain('pathname !== "/new-ticket"');
   });
   it("Home and My Work no longer link to the issue form", () => {
     expect(read("src/routes/_authenticated/dashboard.tsx")).not.toContain('to="/tickets/new"');

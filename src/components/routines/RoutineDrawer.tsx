@@ -172,7 +172,7 @@ export function RoutineDrawer({
       drawer.openNewTicket(followUp);
       return;
     }
-    void navigate({ to: "/tickets/new", search: followUp });
+    void navigate({ to: "/new-ticket", search: followUp });
   }
 
   if (!row || !config) return null;

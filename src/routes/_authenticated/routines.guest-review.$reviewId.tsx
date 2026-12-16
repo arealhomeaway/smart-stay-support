@@ -98,7 +98,7 @@ function GuestReviewPage() {
           <span className="min-w-0 break-words text-sm">{q.data?.ticket?.title ?? q.data?.ticket?.description ?? 'Ticket'}</span>
           <Link to="/team-queue" search={{ team: 'b', ticket: steps.ticketId }} className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">Open ticket</Link>
         </div> : <div className="flex flex-wrap items-center gap-4">
-          <Button className="min-h-11" disabled={locked || steps.noMaintenance} onClick={() => void navigate({ to: '/team-b/new-ticket', search: { review: review.id, ...(review.property_id ? { property: review.property_id } : {}), description: reviewTicketDescription(review.summary ?? '') } })}>Create ticket from this review</Button>
+          <Button className="min-h-11" disabled={locked || steps.noMaintenance} onClick={() => void navigate({ to: '/new-ticket', search: { review: review.id, ...(review.property_id ? { property: review.property_id } : {}), description: reviewTicketDescription(review.summary ?? '') } })}>Create ticket from this review</Button>
           <label className="flex min-h-11 items-center gap-3 text-sm"><Checkbox checked={steps.noMaintenance} disabled={locked} onCheckedChange={v => void save({ no_maintenance: v === true })} />No maintenance item</label>
         </div>}
       </div>

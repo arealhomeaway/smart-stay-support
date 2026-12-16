@@ -389,11 +389,13 @@
 - [x] 7. Overdue chip, Due today only today, faster Team B load
 - [x] 8. Cleaning reviews: cause fixed in code; real homes switch turned on Dec 15 6:02 PM Central at Emily's approval, new departures only (reviews start after publish)
 - [x] `ops-fix-2-arrival-upcoming` applied Dec 15 (migration 0426), Coming up shows 16 check-ins
-- [ ] Publish Fix 2 once the full test run passes (Emily approved "Publish after tests")
+- [x] Fix 2 published Dec 15 after the full run passed (5,462 pass, 0 fail)
 
-## Operations Fix 3 of 3: one place and one way for each job (queued Dec 15, start after Fix 2 is reported)
-- [ ] 1. Team A queue rebuilt on the Team B page design (tabs Guest issues, Guest touch base, Reviews and surveys, Other; opens on Team A; no All team/Team B/Unassigned tabs; overnight Direct Bookings banner stays)
-- [ ] 2. Leads: move email leads into Direct Bookings (staged, before/after counts, Emily approves), then remove Leads menu entries and redirect /leads and /leads/options-sent
-- [ ] 3. One New ticket form at /new-ticket (redirect /team-b/new-ticket and /tickets/new, both-team ticket types, live Operations homes with address search, keep Send Breezeway work order now, retire old /tickets/new wording)
-- [ ] 4. Home My work click opens the item itself
-- [ ] 5. Wording check on every Property Coordinator Operations page with before/after list
+## Operations Fix 3 of 3: one place and one way for each job (Dec 15)
+- [x] 1. Team A queue on the Team B page design (four tabs, Team A tickets only, overnight Direct Bookings banner on top)
+- [x] 2. Leads: checked live, every lead is already a Direct Booking request (7 Open, 1 Waiting on the partner, 55 Expired by Fix 1), so no move was needed; Leads menu entries removed, /leads and /leads/options-sent redirect; any future plain email lead shows in Direct Bookings as it is (Emily: "Show them as they are")
+- [x] 3. One New ticket form at /new-ticket, old addresses redirect, 11 types, 157 live homes with address search, Send Breezeway work order now kept; One touch removed (Emily, Dec 15)
+- [x] 4. Home booking request row opens the request itself
+- [x] 5. Wording fixes on coordinator pages
+- [ ] Not tested: creating a real ticket from the new form (no ticket was created on live data)
+- [ ] Publish Fix 3 needs Emily's approval

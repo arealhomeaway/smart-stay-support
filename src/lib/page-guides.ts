@@ -477,7 +477,7 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
   "/prepare-handoffs": {
     "name": "Handoffs",
     "steps": [
-      "Before your shift ends, every open ticket with a same-day SLA shows here.",
+      "Before your shift ends, every open ticket due today shows here.",
       "Hand each one off. It goes to the next person on the schedule, with a note on the ticket."
     ]
   },
@@ -580,10 +580,17 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
       "Open the related item to keep the next action and history together."
     ]
   },
+  "/new-ticket": {
+    "name": "New ticket",
+    "steps": [
+      "Pick the property and ticket type. Priority and due date fill in for you.",
+      "Check “Send Breezeway work order now” to dispatch the vendor in the same step."
+    ]
+  },
   "/team-b/new-ticket": {
     "name": "New ticket",
     "steps": [
-      "Pick the property and ticket type. Priority and due date fill in from the guest-ready standards.",
+      "Pick the property and ticket type. Priority and due date fill in for you.",
       "Check “Send Breezeway work order now” to dispatch the vendor in the same step."
     ]
   },
@@ -631,10 +638,10 @@ export const PAGE_GUIDES: Record<string,{name:string;steps:string[]}> = {
     ]
   },
   "/tickets/new": {
-    "name": "Record work",
+    "name": "New ticket",
     "steps": [
-      "Choose the home and describe the work or issue.",
-      "Review the details, then save the record using the available action."
+      "Pick the property and ticket type. Priority and due date fill in for you.",
+      "Check “Send Breezeway work order now” to dispatch the vendor in the same step."
     ]
   },
   "/vendor/$ticketId": {

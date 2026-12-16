@@ -1503,7 +1503,7 @@ export function TicketWorkspace({ ticketId, onClose }: { ticketId: string; onClo
                       else if (action === "fix_flow" || action === "work_order") { setChecklistTools(true); setTimeout(() => scrollTo("[data-checklist-tools]"), 50); }
                       else if (action === "close") setCloseOpen(true);
                       else if (action === "escalate") { setWaitOn("supervisor"); toast.message("Use Waiting on someone? to send this to the Supervisor with a reason."); }
-                      else if (action === "follow_up") void navigate({ to: "/tickets/new", search: { from: `ticket:${ticketId}` } as never });
+                      else if (action === "follow_up") void navigate({ to: "/new-ticket", search: { from: `ticket:${ticketId}` } });
                       else if (action === "purchase") void navigate({ to: "/finance" });
                       else if (action === "calendar_block") toast.message("Block the dates in OwnerRez, then let the owner know.");
                     }}
