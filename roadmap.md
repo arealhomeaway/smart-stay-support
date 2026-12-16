@@ -3,8 +3,11 @@
 - [x] Staged additive capture/mapping/review/owner-publication storage with exact live-function capture, undo, preflight and checksums; top-level SQL parses locally.
 - [x] Built Admin mappings and the department-scoped shared review page over existing guarded actions; staged browser checks show no external writes.
 - [x] Coded approval-only completion for newly linked onboarding Tasks while preserving existing links, completed Tasks and canonical guards.
-- [x] Isolated structural and behavior practice passed before application. Applied 0427 after Emily's exact approval and 0428 for the advised mapping-history index; live RLS, privileges, audit, zero-backfill and signed-in read-only page checks passed. Real approval/send-back and property writes still need separate verification-send approval.
-- [x] Post-application full regression passed: 5,517 passed, 5 skipped, 0 failed across 612 files; final typecheck passed. Pre-application regression passed with 5,515 passing tests. No publishing without separate approval.
+- [x] Isolated structural and behavior practice passed before application. Applied 0427 after Emily's exact approval and 0428 for the advised mapping-history index; live RLS, privileges, audit, zero-backfill and signed-in read-only page checks passed. Emily approved verification at 9211 Fitzgerald on Dec 16; real property writes remain outside that approval.
+- [x] Post-application full regression passed: 5,517 passed, 5 skipped, 0 failed across 612 files; final typecheck passed. Pre-application regression passed with 5,515 passing tests. Publishing approved by Emily Dec 16.
+
+- [ ] Fitzgerald Onboarding verification (Emily Dec 16): use a new marked test only. Live home is verified but handoff accepted and project complete, so the canonical new-Task path is locked; no existing work reopened. Waiting for a new marked Breezeway fixture ID created directly in Breezeway.
+- [ ] Publish approved saved changes after security, job-run and build checks.
 
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
