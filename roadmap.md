@@ -387,8 +387,9 @@
 - [x] 5. Close in one tap, Done, on time / Done, late; tested on the 9211 Fitzgerald test check
 - [x] 6. Looks good approves the Breezeway work order; tested once at 9211 Fitzgerald Dr (approved)
 - [x] 7. Overdue chip, Due today only today, faster Team B load
-- [ ] 8. Cleaning reviews: cause fixed in code (matching step, off until the switch is on); waits on Emily approving the real homes switch after reviewing the preview list
-- [ ] Waits on Emily: "Approved: apply ops-fix-2-arrival-upcoming"
+- [x] 8. Cleaning reviews: cause fixed in code; real homes switch turned on Dec 15 6:02 PM Central at Emily's approval, new departures only (reviews start after publish)
+- [x] `ops-fix-2-arrival-upcoming` applied Dec 15 (migration 0426), Coming up shows 16 check-ins
+- [ ] Publish Fix 2 once the full test run passes (Emily approved "Publish after tests")
 
 ## Operations Fix 3 of 3: one place and one way for each job (queued Dec 15, start after Fix 2 is reported)
 - [ ] 1. Team A queue rebuilt on the Team B page design (tabs Guest issues, Guest touch base, Reviews and surveys, Other; opens on Team A; no All team/Team B/Unassigned tabs; overnight Direct Bookings banner stays)
