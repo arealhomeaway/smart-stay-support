@@ -15,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { formatPropertyLabel } from '@/lib/property-label';
 import { reviewCheckKey } from '@/lib/record-routine';
 import { canCloseReview, reviewStepsFrom, reviewTicketDescription, type ReviewSteps } from '@/lib/guest-review-steps';
+import { ownerRezBookingUrl } from '@/lib/ownerrez-links';
 
 export const Route = createFileRoute('/_authenticated/routines/guest-review/$reviewId')({
   head: () => ({ meta: [
@@ -41,7 +42,7 @@ function GuestReviewPage() {
   const key = reviewCheckKey(reviewId);
   const q = useQuery({ queryKey: ['guest-review', reviewId], enabled: demoReady, queryFn: async () => {
     const [r, c] = await Promise.all([
-      supabase.from('guest_feedback').select(`id, property_id, rating, summary, submitted_at, booking_platform, source_url, properties(${PROP})`).eq('id', reviewId).maybeSingle(),
+      supabase.from('guest_feedback').select(`id, property_id, ownerrez_booking_id, rating, summary, submitted_at, booking_platform, source_url, properties(${PROP})`).eq('id', reviewId).maybeSingle(),
       supabase.from('routine_controls').select('id, status, answers, follow_up_ticket_id').eq('kind', 'guest_review').eq('event_key', key).maybeSingle(),
     ]);
     if (r.error || c.error) throw new Error('This review could not load.');
@@ -62,6 +63,7 @@ function GuestReviewPage() {
   const steps: ReviewSteps = reviewStepsFrom(check?.answers, check?.follow_up_ticket_id);
   const closed = check?.status === 'completed' || check?.status === 'cancelled';
   const channel = review.booking_platform ?? 'the booking channel';
+  const bookingUrl = ownerRezBookingUrl(review.ownerrez_booking_id);
   const locked = closed || role.readOnly || busy;
 
   async function save(patch: Partial<{ responded: boolean; no_maintenance: boolean }>, close = false) {
@@ -83,11 +85,16 @@ function GuestReviewPage() {
       <h1 className="break-words text-2xl font-bold">{address}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{review.rating === null ? 'Not rated' : `${review.rating} stars`} · {review.booking_platform ?? 'Booking channel'} · {shortDate(review.submitted_at)}</p>
     </header>
-    <section className="rounded-xl border border-border bg-card p-5"><p className="whitespace-pre-wrap break-words text-sm">“{review.summary ?? 'Review text is not available.'}”</p></section>
+    <section className="space-y-3 rounded-xl border border-border bg-card p-5"><h2 className="font-semibold">Public review</h2><p className="whitespace-pre-wrap break-words text-sm">“{review.summary ?? 'Review text is not available.'}”</p></section>
+    <section className="space-y-2 rounded-xl border border-border bg-card p-5" aria-label="Private feedback">
+      <h2 className="font-semibold">Private feedback</h2>
+      {bookingUrl ? <a href={bookingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">Read private feedback in OwnerRez <ExternalLink className="size-3.5" aria-hidden="true" /></a> : <p className="text-sm text-muted-foreground">Check private feedback in OwnerRez.</p>}
+    </section>
     <section className="divide-y divide-border rounded-xl border border-border bg-card" aria-label="Review steps">
       <div className="space-y-2 p-5">
         <label className="flex min-h-11 items-center gap-3 font-semibold"><Checkbox checked={steps.responded} disabled={locked} onCheckedChange={v => void save({ responded: v === true })} />1. Responded to the review</label>
-        <p className="text-sm text-muted-foreground">Reply in {channel}, then check this.</p>
+        <p className="text-sm text-muted-foreground">Reply to the review in OwnerRez, then check this.</p>
+        {bookingUrl && <a href={bookingUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">Open booking in OwnerRez <ExternalLink className="size-3.5" aria-hidden="true" /></a>}
         {review.source_url && <a href={review.source_url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">Open review in {channel} <ExternalLink className="size-3.5" aria-hidden="true" /></a>}
       </div>
       <div className="space-y-3 p-5">

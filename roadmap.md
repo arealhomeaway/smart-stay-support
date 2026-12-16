@@ -399,3 +399,10 @@
 - [x] 5. Wording fixes on coordinator pages
 - [ ] Not tested: creating a real ticket from the new form (no ticket was created on live data)
 - [ ] Publish Fix 3 needs Emily's approval
+
+## Help #89 and #92–#94 (Emily, Dec 16)
+- [ ] Verify #89 Closed with attributed history and no email.
+- [ ] #92: point the response step to OwnerRez using the existing booking link; never post responses.
+- [ ] #93: rating filter, not forced low-rating-first sorting; highlight below-five ratings.
+- [ ] #94: OwnerRez link only, per Emily; no private-feedback storage or live review edits.
+- [ ] Check desktop/phone and focused tests; draft replies to James. Leave #92–#94 open and do not publish.

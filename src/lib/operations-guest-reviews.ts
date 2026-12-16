@@ -14,6 +14,14 @@ export type OperationsReviewCheck = {
   event_key:string; status:string; completed_at:string|null; updated_at:string;
   id?:string; answers?:unknown; follow_up_ticket_id?:string|null;
 };
+export function filterReviewRating<T extends { rating: number | null }>(rows: T[], rating: string) {
+  return rows.filter(row => {
+    if (rating === 'below5') return row.rating !== null && row.rating < 5;
+    if (rating === 'unrated') return row.rating === null;
+    if (['1', '2', '3', '4', '5'].includes(rating)) return row.rating === Number(rating);
+    return true;
+  });
+}
 export function operationsReviewRows(reviews:OperationsReview[], checks:OperationsReviewCheck[], now = Date.now()) {
   const byKey = new Map<string,OperationsReviewCheck>();
   for(const check of checks) {

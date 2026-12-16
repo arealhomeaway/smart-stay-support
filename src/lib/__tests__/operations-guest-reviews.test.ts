@@ -1,8 +1,20 @@
 import { describe,expect,it } from 'bun:test';
-import { operationsReviewRows,type OperationsReview } from '../operations-guest-reviews';
+import { operationsReviewRows,filterReviewRating,type OperationsReview } from '../operations-guest-reviews';
 const now=Date.parse('2026-12-04T12:00:00Z');
 const review:OperationsReview={id:'review-one',property_id:null,rating:4,summary:'The light is broken.',submitted_at:'2026-12-03T12:00:00Z',published_date_known:true,feedback_type:'external_review',booking_platform:'Airbnb',source_url:null,response_text:null,properties:null};
 describe('Operations Guest reviews displayed population',()=>{
+  const ratings=[5,4,3,2,1,null].map((rating,index)=>({...review,id:String(index),rating}));
+  it('filters below five without including unrated reviews or changing order',()=>{
+    expect(filterReviewRating(ratings,'below5').map(r=>r.rating)).toEqual([4,3,2,1]);
+  });
+  it('filters each exact rating',()=>{
+    for(const rating of ['1','2','3','4','5']) expect(filterReviewRating(ratings,rating).map(r=>r.rating)).toEqual([Number(rating)]);
+  });
+  it('shows unrated separately and all ratings by default',()=>{
+    expect(filterReviewRating(ratings,'unrated').map(r=>r.rating)).toEqual([null]);
+    expect(filterReviewRating(ratings,'all')).toEqual(ratings);
+    expect(filterReviewRating(ratings,'unknown')).toEqual(ratings);
+  });
   it('keeps a closed review for fewer than seven days',()=>{
     expect(operationsReviewRows([review],[{event_key:'review:review-one',status:'completed',completed_at:'2026-11-28T12:00:00Z',updated_at:'2026-11-28T12:00:00Z'}],now)[0]?.closed).toBe(true);
   });
