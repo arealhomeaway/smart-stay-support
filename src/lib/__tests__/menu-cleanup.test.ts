@@ -34,7 +34,7 @@ describe("who sees what", () => {
       ["My day", ["Home", "Direct Bookings", "Databases"]],
       ["Team A", ["Routine Work", "Team A Queue"]],
       ["Team B", ["Queue"]],
-      ["Both teams", ["Claims", "Handoffs"]],
+      ["Both teams", ["Breezeway review", "Claims", "Handoffs"]],
       // Fix batch 2 (Nov 8): coordinators open the Team group read only.
       ["Team", ["Team and Coverage", "Playbooks"]],
       ["Homes and owners", ["Properties"]],
@@ -46,7 +46,7 @@ describe("who sees what", () => {
       ["My day", ["Home", "Direct Bookings", "Databases"]],
       ["Team A", ["Routine Work", "Team A Queue"]],
       ["Team B", ["Queue"]],
-      ["Both teams", ["Claims", "Handoffs"]],
+      ["Both teams", ["Breezeway review", "Claims", "Handoffs"]],
       ["Supervisors", ["Oversight", "Team & coverage", "Guest-ready standards"]],
       ["Team", ["Playbooks"]],
       // Build 5 (Emily, Nov 9): the Supervisor sees Onboarding only through the read only Handoffs page.
@@ -61,7 +61,7 @@ describe("who sees what", () => {
       ["My day", ["Home", "Direct Bookings", "Databases"]],
       ["Team A", ["Routine Work", "Team A Queue"]],
       ["Team B", ["Queue"]],
-      ["Both teams", ["Claims", "Handoffs"]],
+      ["Both teams", ["Breezeway review", "Claims", "Handoffs"]],
       ["Supervisors", ["Oversight", "Team & coverage", "Guest-ready standards"]],
       ["Team", ["Playbooks"]],
       ["Homes and owners", ["Properties", "Onboarding", "Active Owner"]],
@@ -70,7 +70,7 @@ describe("who sees what", () => {
     ]);
   });
 
-  it("an onboarding-only account keeps its menu as it was", () => {
+  it("an onboarding-only account keeps its menu and adds department-scoped Breezeway review", () => {
     const menu = onboardingOnlyMenu(accessFor(["onboarding"]));
     expect(menu[0]?.label).toBe("Onboarding");
     expect(menu[0]?.items.map((i) => i.label)).toEqual([
@@ -81,6 +81,7 @@ describe("who sees what", () => {
       "Owner Completions",
       "Team",
       "Handoff standard",
+      "Breezeway review",
     ]);
     // Active Owner only for people who can open it (e.g. the Onboarding Director).
     expect(menu.map((g) => g.label)).not.toContain("Active Owner");

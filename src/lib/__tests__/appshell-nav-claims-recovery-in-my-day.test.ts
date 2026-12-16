@@ -40,14 +40,15 @@ describe("AppShell menu: My day and tab pages", () => {
     const on = operationsMenu({ can: (c) => can(["tech"], c), canOpen: (p) => canOpenPath(p, { roles: ["tech"] }), flagEnabled: () => false })
       .find((g) => g.label === "Both teams")?.items ?? [];
     const paths = on.map((i) => i.to);
-    expect(paths).toEqual(['/claims','/prepare-handoffs']);
+    expect(paths).toEqual(['/breezeway-review','/claims','/prepare-handoffs']);
     const sup = operationsMenu({ can: (c) => can(["manager"], c), canOpen: (p) => canOpenPath(p, { roles: ["manager"] }), flagEnabled: () => false })
       .find((g) => g.label === "Both teams")?.items.map((i) => i.to);
-    expect(sup).toEqual(['/claims','/prepare-handoffs']);
+    expect(sup).toEqual(['/breezeway-review','/claims','/prepare-handoffs']);
     const claims = on.find((i) => i.to === "/claims");
     expect(claims?.label).toBe("Claims");
     expect(claims?.capability).toBe("claims_work");
-    expect(on[0]?.to).toBe("/claims");
+    expect(on[0]?.to).toBe("/breezeway-review");
+    expect(on[0]?.search).toEqual({ scope: "operations" });
     expect(canOpenPath("/claims", { roles: ["tech"] })).toBe(true);
     expect(myDay(["onboarding"]).map((i) => i.to)).not.toContain("/claims");
   });

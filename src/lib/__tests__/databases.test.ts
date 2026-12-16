@@ -235,7 +235,7 @@ describe("menu", () => {
       expect(myDay.indexOf("Databases")).toBe(myDay.indexOf("Direct Bookings") + 1);
       expect(myDay).not.toContain("Vendors");
       expect(myDay).toEqual(["Home", "Direct Bookings", "Databases"]);
-      expect(operationsMenu(access(roles)).find(g => g.label === "Both teams")?.items.map(i => [i.label, i.to])).toEqual([["Claims", "/claims"], ["Handoffs", "/prepare-handoffs"]]);
+      expect(operationsMenu(access(roles)).find(g => g.label === "Both teams")?.items.map(i => [i.label, i.to])).toEqual([["Breezeway review", "/breezeway-review"], ["Claims", "/claims"], ["Handoffs", "/prepare-handoffs"]]);
     }
     expect(canOpenPath("/claims", { roles: ["tech"] })).toBe(true);
   });
