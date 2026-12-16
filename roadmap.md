@@ -7,7 +7,7 @@
 - [x] Post-application full regression passed: 5,517 passed, 5 skipped, 0 failed across 612 files; final typecheck passed. Pre-application regression passed with 5,515 passing tests. Publishing approved by Emily Dec 16.
 
 - [ ] Fitzgerald Onboarding verification (Emily Dec 16): use a new marked test only. Live home is verified but handoff accepted and project complete, so the canonical new-Task path is locked; no existing work reopened. Waiting for a new marked Breezeway fixture ID created directly in Breezeway.
-- [ ] Publish approved saved changes after security, job-run and build checks.
+- [x] Publishing requested Dec 16 at 23:36 UTC for smart-stay-support.lovable.app after clean build/typecheck, no running build, zero unfinished email_job_runs and a fresh quick security scan (three warnings, no critical findings). Deployment completion not yet verified.
 
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
