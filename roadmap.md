@@ -4,7 +4,7 @@
 - [x] Built Admin mappings and the department-scoped shared review page over existing guarded actions; staged browser checks show no external writes.
 - [x] Coded approval-only completion for newly linked onboarding Tasks while preserving existing links, completed Tasks and canonical guards.
 - [ ] Run isolated practice, then apply only after Emily's exact `Approved: apply breezeway-owner-review`; real approval/send-back and property writes need separate verification-send approval.
-- [ ] Final full regression rerun in progress: initial run 5,505 passed, 5 skipped, 6 failed because exact menu expectations omitted the approved Breezeway review link. All six updated checks and review/privacy tests now pass (76 tests); typecheck and staged checksums pass. Isolated database execution and external approval/send-back remain unverified. No publishing without separate approval.
+- [x] Final full regression passed: 5,515 passed, 5 skipped, 0 failed across 612 files. Updated menu checks and review/privacy tests pass; typecheck and staged checksums passed before this documentation-only update. Isolated database execution and external approval/send-back remain unverified. No publishing without separate approval.
 
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)
 - [x] Code built: Expired view/Reopen, waiting text, supervisor message, overnight banner window, Home order, handoff window, Old backlog tab + Close all, shared open rule, Escalated label.
