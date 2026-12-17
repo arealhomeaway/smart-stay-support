@@ -7,7 +7,6 @@ import {
   CALENDAR_PAD_MS,
   HORIZON_MS,
   normalizeAlert,
-  outlookCategories,
   parseGridpoint,
   toCalEntry,
   validTimeZone,
@@ -24,9 +23,10 @@ import {
   FORECAST_MAX_AGE_MS,
   type EvaluateInput,
   type IncidentState,
+  type PostRef,
 } from "./plan";
 import { gridKeyOf, stateCode, type GridPoint } from "./nws.server";
-import type { TgResult } from "./telegram.server";
+import type { EditResult, TgResult } from "./telegram.server";
 
 const GRID_MAX_AGE_MS = 30 * 86400_000;
 const FORECAST_REFRESH_MS = 55 * 60_000;
@@ -107,7 +107,10 @@ export type Deps = {
   point(lat: number, lon: number, contact: string | null): Promise<GridPoint>;
   gridpoint(gridKey: string, contact: string | null): Promise<unknown>;
   destinationProblem(pinned: { chatId: number; botId: number }): Promise<string | null>;
-  send(chatId: number, text: string): Promise<TgResult<{ message_id: number }>>;
+  /** Telegram HTML. `silent` delivers without a notification (extra parts of an edited post). */
+  send(chatId: number, html: string, silent?: boolean): Promise<TgResult<{ message_id: number }>>;
+  /** Replaces the text of one of this bot's own earlier messages. Never notifies anyone. */
+  edit(chatId: number, messageId: number, html: string): Promise<EditResult>;
 };
 export type RunSummary = {
   ran: boolean;
@@ -229,8 +232,7 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
 
     /* Alerts: the active feed is the truth for what is in effect; the recent feed only finds warnings that ended between scans. */
     const states = [...new Set(homes.map((h) => h.state).filter(Boolean))].sort();
-    const alerts: WxAlert[] = [],
-      outlooks: NonNullable<EvaluateInput["outlooks"]> = [];
+    const alerts: WxAlert[] = [];
     if (states.length === 0) gaps.push("No home has a state, so NWS alerts could not be read.");
     else
       try {
@@ -248,16 +250,8 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
           seen = new Set<string>();
         for (const f of active.features) {
           const p = (f as { properties?: Record<string, unknown> }).properties ?? {};
-          if (p["event"] === "Hazardous Weather Outlook" && p["status"] === "Actual") {
-            const categories = outlookCategories(String(p["description"] ?? "")),
-              ends = Date.parse(String(p["expires"] ?? ""));
-            const zones = (Array.isArray(p["affectedZones"]) ? p["affectedZones"] : []).map((z) =>
-              String(z).split("/").pop()!.toUpperCase(),
-            );
-            if (categories.length && Number.isFinite(ends))
-              outlooks.push({ zones, categories, office: String(p["senderName"] ?? "NWS"), ends });
-            continue;
-          }
+          // A Hazardous Weather Outlook is a routine, low-confidence outlook: never a post.
+          if (p["event"] === "Hazardous Weather Outlook") continue;
           const a = normalizeAlert(f);
           if (!a || seen.has(a.id)) continue;
           seen.add(a.id);
@@ -315,7 +309,7 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
         `${noForecast} homes have no current NWS forecast, so forecast freeze risk is not checked for them.`,
       );
 
-    /* Calendar: read only when cold or winter weather needs it. Guest details are never requested or kept. */
+    /* Calendar: read only when cold weather needs it. Guest details are never requested or kept. */
     const calendarWindow = {
       start: now - CALENDAR_PAD_MS,
       end: now + HORIZON_MS + CALENDAR_PAD_MS,
@@ -323,7 +317,6 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
     const input: EvaluateInput = {
       homes,
       alerts,
-      outlooks,
       forecasts,
       calendars: null,
       calendarWindow,
@@ -350,7 +343,7 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
       } catch {
         calendar = "unavailable";
         gaps.push(
-          "The OwnerRez calendar could not be read in full, so cold weather homes are listed as occupancy not checked.",
+          "The OwnerRez calendar could not be read in full, so cold weather homes are listed under Confirm occupancy and a posted list is left as it was.",
         );
       }
     }
@@ -369,16 +362,20 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
       planned: plan.messages.map((m) => ({
         key: m.key,
         kind: m.kind,
+        mode: m.mode,
         reason: m.reason,
         parts: m.parts.length,
       })),
     });
 
     /* Delivery. */
-    const counts = { sent: 0, failed: 0, uncertain: 0, skipped: 0, dryRun: 0 };
+    const counts = { sent: 0, edited: 0, failed: 0, uncertain: 0, skipped: 0, dryRun: 0 };
     const delivered = new Map<string, boolean>();
+    // Where each heads-up now lives in Telegram: a reference to edit later, or null when the
+    // post can no longer be edited or its message ids are not all known.
+    const refs = new Map<string, PostRef | null>();
     if (mode === "dry_run") {
-      for (const m of plan.messages)
+      for (const m of plan.messages.filter((x) => x.mode === "post"))
         for (const [i, body] of m.parts.entries()) {
           await store.claim(
             runId,
@@ -405,9 +402,26 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
         }
       }
       for (const m of plan.messages) {
-        let ok = !blocked;
+        let ok = !blocked,
+          lost = false;
+        const ids: (number | null)[] = [];
         for (const [i, body] of m.parts.entries()) {
-          if (!ok) break;
+          if (!ok || lost) break;
+          const target = m.targets[i];
+          if (target !== undefined) {
+            const res = await deps.edit(settings.chatId!, target, body);
+            if (res.ok) {
+              ids.push(target);
+              counts.edited++;
+            } else if (res.lost) lost = true;
+            else {
+              ok = false;
+              if (res.uncertain) counts.uncertain++;
+              else counts.failed++;
+              if (res.retryAfter) blocked = "Telegram asked us to slow down.";
+            }
+            continue;
+          }
           const claim = await store.claim(
             runId,
             m.key,
@@ -421,15 +435,20 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
           if (!claim.claimed) {
             // Already sent or result unknown: never send again. Tried five times: stop. Another scan is sending it: leave it to that scan.
             if (claim.status === "sending") ok = false;
-            else counts.skipped++;
+            else {
+              counts.skipped++;
+              ids.push(null);
+            }
             continue;
           }
-          const res = await deps.send(settings.chatId!, body);
+          const res = await deps.send(settings.chatId!, body, m.mode === "edit");
           if (res.ok) {
             await store.settle(claim.id, "sent", res.result.message_id, null);
+            ids.push(res.result.message_id);
             counts.sent++;
           } else if (res.uncertain) {
             await store.settle(claim.id, "uncertain", null, res.error);
+            ids.push(null);
             counts.uncertain++;
           } else {
             await store.settle(claim.id, "failed", null, res.error);
@@ -439,9 +458,21 @@ export async function runScan(mode: "scheduled" | "dry_run", deps: Deps): Promis
           }
         }
         delivered.set(m.key, (delivered.get(m.key) ?? true) && ok);
+        if (m.kind === "heads_up" && ok) {
+          const known = ids.filter((id): id is number => id !== null);
+          refs.set(
+            m.key,
+            !lost && known.length === m.parts.length ? { messageIds: known, hash: m.hash } : null,
+          );
+        }
       }
       for (const [key, next] of plan.posted) {
-        const state = delivered.get(key) === false ? plan.unposted.get(key)! : next;
+        let state = delivered.get(key) === false ? plan.unposted.get(key)! : next;
+        if (delivered.get(key) !== false && refs.has(key)) {
+          const ref = refs.get(key);
+          const { post: _old, ...rest } = state;
+          state = ref ? { ...rest, post: ref } : rest;
+        }
         if (JSON.stringify(state) !== JSON.stringify(priorStates.get(key)))
           await store.saveIncident(key, state);
       }

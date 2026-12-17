@@ -283,6 +283,39 @@ export function formatLocal(ms: number, tz: string) {
     timeZoneName: "short",
   }).format(new Date(ms));
 }
+function clockParts(ms: number, tz: string) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz,
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+    timeZoneName: "short",
+  }).formatToParts(new Date(ms));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  const minute = get("minute");
+  return {
+    day: get("weekday"),
+    date: `${get("month")} ${get("day")}`,
+    time: `${get("hour")}${minute === "00" ? "" : `:${minute}`} ${/^p/i.test(get("dayPeriod")) ? "p.m." : "a.m."}`,
+    zone: get("timeZoneName"),
+  };
+}
+/** "Thu 7 a.m. to Fri 8 a.m. CST": weekday, clock time and one time zone, the date only when a weekday could repeat. */
+export function formatRange(start: number, end: number, tz: string) {
+  const a = clockParts(start, tz),
+    b = clockParts(end, tz);
+  const far = end - start >= 6 * 86400_000;
+  const day = (c: typeof a) => (far ? `${c.day} ${c.date},` : c.day);
+  const sameDay = !far && localDate(start, tz) === localDate(end, tz);
+  return `${day(a)} ${a.time} to ${sameDay ? "" : `${day(b)} `}${b.time} ${b.zone}`;
+}
+export function formatMoment(ms: number, tz: string) {
+  const c = clockParts(ms, tz);
+  return `${c.day} ${c.time} ${c.zone}`;
+}
 export function validTimeZone(tz: string | null | undefined): string | null {
   if (!tz) return null;
   try {

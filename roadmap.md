@@ -425,4 +425,5 @@
 - [x] Schedule weather-watch-scan every 10 minutes held in the draft (starts only when the draft is accepted)
 - [ ] Waits on Emily: add secret ARHA_WEATHER_TELEGRAM_BOT_TOKEN (Project Settings, Secrets)
 - [ ] Then, as Admin on Integrations: Verify bot and group, Send test message, Turn sending on. Not tested: real Telegram calls (no token yet)
+- [x] Action-first Telegram posts (Emily, Dec 17): what to do, when, which homes; one post per event, silent edits, quiet routine weather; no database change; made-up fixtures only, nothing sent
 - [ ] Accept the draft to bring Weather Watch into the app; publish needs Emily's approval

@@ -168,6 +168,51 @@ export async function destinationStillValid(
   return null;
 }
 
+const HTML = { parse_mode: "HTML", link_preview_options: { is_disabled: true } } as const;
+/** Sends Telegram HTML with link previews off. `silent` sends without a notification. */
+export function sendHtml(
+  chatId: number,
+  html: string,
+  silent = false,
+  call: TgCall = telegramCall,
+) {
+  return call<{ message_id: number }>("sendMessage", {
+    chat_id: chatId,
+    text: html,
+    ...HTML,
+    ...(silent ? { disable_notification: true } : {}),
+  });
+}
+/** `lost` means that message can no longer be edited, so it is left alone for good. */
+export type EditResult =
+  | { ok: true }
+  | { ok: false; lost: boolean; uncertain: boolean; error: string; retryAfter?: number };
+/** Edits one of this bot's own messages in place. Telegram never notifies anyone of an edit. */
+export async function editHtml(
+  chatId: number,
+  messageId: number,
+  html: string,
+  call: TgCall = telegramCall,
+): Promise<EditResult> {
+  const res = await call<unknown>("editMessageText", {
+    chat_id: chatId,
+    message_id: messageId,
+    text: html,
+    ...HTML,
+  });
+  if (res.ok || /message is not modified/i.test(res.error)) return { ok: true };
+  const lost =
+    !res.uncertain &&
+    /message to edit not found|message can't be edited|MESSAGE_ID_INVALID/i.test(res.error);
+  return {
+    ok: false,
+    lost,
+    uncertain: res.uncertain,
+    error: res.error,
+    ...(res.retryAfter ? { retryAfter: res.retryAfter } : {}),
+  };
+}
+
 export function sendText(chatId: number, text: string, call: TgCall = telegramCall) {
   return call<{ message_id: number }>("sendMessage", {
     chat_id: chatId,

@@ -18,3 +18,6 @@ Additive server feature. Posts weather heads-ups to the Daily Operations Telegra
 2. Verify bot and group.
 3. Send test message (one clearly labeled test to Daily Operations).
 4. Turn sending on.
+
+## Dec 17 2026: action-first posts
+Code only, no database change (apply.sql, undo.sql and checksums unchanged). The posted Telegram message ids and text hash are kept inside the existing `weather_watch_incidents.state` JSON; saved states without them are carried forward and never replayed. Send-once keys for after-event lists are unchanged.

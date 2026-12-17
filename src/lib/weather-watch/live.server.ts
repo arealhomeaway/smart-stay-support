@@ -5,7 +5,7 @@ import { formatPropertyLabel } from "@/lib/property-label";
 import type { Forecast, RawBooking } from "./core";
 import type { IncidentState } from "./plan";
 import { nwsCollection, nwsPoint, nwsGridpoint, nwsUserAgent } from "./nws.server";
-import { botTokenSet, destinationStillValid, sendText } from "./telegram.server";
+import { botTokenSet, destinationStillValid, editHtml, sendHtml } from "./telegram.server";
 import type { Claim, Deps, GridRow, OrProperty, ResolveHome, Settings, Store } from "./run.server";
 
 type Db = SupabaseClient;
@@ -265,6 +265,7 @@ export async function liveDeps(): Promise<Deps> {
     point: (lat, lon, contact) => nwsPoint(lat, lon, agent(contact)),
     gridpoint: (gridKey, contact) => nwsGridpoint(gridKey, agent(contact)),
     destinationProblem: (pinned) => destinationStillValid(pinned),
-    send: (chatId, text) => sendText(chatId, text),
+    send: (chatId, html, silent) => sendHtml(chatId, html, silent === true),
+    edit: (chatId, messageId, html) => editHtml(chatId, messageId, html),
   };
 }

@@ -17,7 +17,18 @@ import {
   type RawBooking,
   type WxAlert,
 } from "@/lib/weather-watch/core";
-import { chunk, evaluate, planScan, type IncidentState } from "@/lib/weather-watch/plan";
+import {
+  afterEventParts,
+  evaluate,
+  headsUpParts,
+  paginate,
+  parsedLength,
+  plainText,
+  planScan,
+  type Incident,
+  type IncidentState,
+  type ScanPlan,
+} from "@/lib/weather-watch/plan";
 import {
   runScan,
   type Deps,
@@ -27,6 +38,8 @@ import {
 } from "@/lib/weather-watch/run.server";
 import {
   resolveDestination,
+  editHtml,
+  sendHtml,
   CHAT_CANDIDATES,
   type TgCall,
   type TgResult,
@@ -110,6 +123,16 @@ const scan = (over: Partial<Parameters<typeof evaluate>[0]> = {}) =>
     now: NOW,
     ...over,
   });
+
+/** What the scan saves once Telegram accepted a plan: the post's message ids, for later edits. */
+const deliver = (plan: ScanPlan, firstId = 100) => {
+  const out = new Map(plan.posted);
+  for (const m of plan.messages.filter((x) => x.kind === "heads_up")) {
+    const ids = m.parts.map((_, i) => m.targets[i] ?? firstId + i);
+    out.set(m.key, { ...out.get(m.key)!, post: { messageIds: ids, hash: m.hash } });
+  }
+  return out;
+};
 
 describe("Weather Watch vacancy rule", () => {
   it("exactly seven unbooked nights overlapping the cold is flagged", () => {
@@ -366,13 +389,15 @@ describe("Weather Watch incidents and messages", () => {
       category: "freeze",
       level: "outlook",
       forecastOnly: true,
-      events: ["Forecast low 28 F"],
+      minF: 28,
+      events: [],
     });
     expect(incidents[0]?.homes.map((h) => h.id)).toEqual(["1"]);
     const text = planScan({ incidents, ended: [] }, new Map(), NOW, true).messages[0]!.parts[0]!;
-    expect(text).toContain("FORECAST RISK. No watch or warning issued yet.");
-    expect(text).toContain("VACANT");
-    expect(text).toContain("Market: Test market");
+    expect(text).toContain("<b>Test market · Winterization check</b>");
+    expect(text).toContain("28°F forecast · Mon 12 a.m. to 10 a.m. CST");
+    expect(text).toContain("1 home shows 7+ unbooked nights.");
+    expect(text).toContain("• Fixture 1 · ≥");
   });
   it("a freeze warning is a warning, a freeze watch is a watch, and Confirm occupancy is listed apart", () => {
     const zoneAlert = alert({
@@ -402,8 +427,10 @@ describe("Weather Watch incidents and messages", () => {
       vacancy: { status: "confirm" },
     });
     const text = planScan(res, new Map(), NOW, true).messages[0]!.parts[0]!;
-    expect(text).toContain("CONFIRM OCCUPANCY");
-    expect(text).toContain("by county or zone");
+    expect(text).toContain("Freeze Warning · ");
+    expect(text).toContain("Confirm occupancy at 1 home.");
+    expect(text).toContain("<b>Confirm occupancy (1)</b>");
+    expect(text).not.toContain("Vacant 7+ nights");
     expect(
       scan({ alerts: [{ ...zoneAlert, event: "Freeze Watch", level: "watch" }], calendars })
         .incidents[0]?.level,
@@ -430,7 +457,7 @@ describe("Weather Watch incidents and messages", () => {
       basis: null,
     });
     const plan = planScan(scan({ alerts: [red] }), new Map(), NOW, true);
-    expect(plan.messages[0]!.parts[0]).toContain("Fire weather (not a confirmed fire)");
+    expect(plan.messages[0]!.parts[0]).toContain("Red Flag Warning (fire weather, not a fire)");
     const later = planScan(
       scan({ alerts: [], now: NOW + 5 * 3600_000 }),
       plan.posted,
@@ -439,7 +466,7 @@ describe("Weather Watch incidents and messages", () => {
     );
     expect(later.messages).toHaveLength(0);
   });
-  it("repeat scans post once; an upgrade, more homes or a new warning area post again", () => {
+  it("repeat scans post once; an upgrade or a warning reaching new homes posts again", () => {
     const watch = alert({
       key: "KOUN.SV.A.0001.2027",
       event: "Severe Thunderstorm Watch",
@@ -450,7 +477,7 @@ describe("Weather Watch incidents and messages", () => {
       ends: NOW + 6 * 3600_000,
     });
     const first = planScan(scan({ alerts: [watch] }), new Map(), NOW, true);
-    expect(first.messages.map((m) => m.reason)).toEqual(["Watch"]);
+    expect(first.messages.map((m) => m.reason)).toEqual(["New event"]);
     const again = planScan(
       scan({ alerts: [watch], now: NOW + 600_000 }),
       first.posted,
@@ -464,7 +491,7 @@ describe("Weather Watch incidents and messages", () => {
       NOW + 1200_000,
       true,
     );
-    expect(upgraded.messages.map((m) => m.reason)).toEqual(["WARNING (upgraded)"]);
+    expect(upgraded.messages.map((m) => m.reason)).toEqual(["Upgraded"]);
     const second = planScan(
       scan({
         homes: [home("1"), home("2")],
@@ -475,7 +502,7 @@ describe("Weather Watch incidents and messages", () => {
       NOW + 1800_000,
       true,
     );
-    expect(second.messages.map((m) => m.reason)).toEqual(["WARNING (new warning area)"]);
+    expect(second.messages.map((m) => m.reason)).toEqual(["Upgraded"]);
     const same = planScan(
       scan({
         homes: [home("1"), home("2")],
@@ -505,7 +532,7 @@ describe("Weather Watch incidents and messages", () => {
     const done = planScan(scan({ alerts: [], now: t }), first.posted, t, true);
     expect(done.messages.map((m) => m.kind)).toEqual(["after_event"]);
     expect(done.messages[0]!.parts[0]).toContain("Damage is not confirmed.");
-    expect(done.messages[0]!.parts[0]).toContain("- Fixture 1, Testville");
+    expect(done.messages[0]!.parts[0]).toContain("• Fixture 1");
     expect(
       planScan(scan({ alerts: [], now: t + 600_000 }), done.posted, t + 600_000, true).messages,
     ).toHaveLength(0);
@@ -519,12 +546,20 @@ describe("Weather Watch incidents and messages", () => {
     expect(planScan(scan({ alerts: [gone] }), plan.posted, NOW, true).messages).toHaveLength(0);
   });
   it("splits a long home list into safe parts with every home listed once", () => {
-    const lines = Array.from({ length: 400 }, (_, i) => `- Fixture home number ${i}, Testville`);
-    const parts = chunk(["Header"], lines, ["Footer"]);
+    const parts = paginate({
+      title: "Header",
+      lead: ["Lead"],
+      entries: Array.from({ length: 400 }, (_, i) => ({
+        section: "Homes",
+        city: "Testville",
+        text: `Fixture home number ${i}`,
+      })),
+      footer: ["Footer"],
+    });
     expect(parts.length).toBeGreaterThan(1);
-    for (const p of parts) expect(p.length < 4096).toBe(true);
-    expect(parts.join("\n").match(/- Fixture home number/g)).toHaveLength(400);
-    expect(parts[0]).toContain(`Part 1 of ${parts.length}`);
+    for (const p of parts) expect(parsedLength(p) < 4096).toBe(true);
+    expect(parts.join("\n").match(/• Fixture home number/g)).toHaveLength(400);
+    expect(parts[0]).toContain(`(1 of ${parts.length})`);
   });
   it("messages carry no guest, rate, code or booking details and no emoji or long dash", () => {
     const text = planScan(
@@ -535,9 +570,530 @@ describe("Weather Watch incidents and messages", () => {
     ).messages[0]!.parts.join("\n");
     expect(text).not.toMatch(/guest name|\$|door code|booking id|reservation/i);
     expect(text).not.toMatch(/[\u2013\u2014]|\p{Extended_Pictographic}/u);
-    expect(text).toContain("Next action:");
-    expect(text).toContain("Source: NWS Norman OK");
-    expect(text).toMatch(/Starts: .*C[SD]T/);
+    expect(text).toContain("Tell guests in residence to shelter.");
+    expect(plainText(text)).toContain("Source: NWS Norman OK");
+    expect(text).toMatch(/Severe Thunderstorm Warning · Sun 12 p\.m\. to 1 p\.m\. CST/);
+  });
+});
+
+/* ----------------------- action-first Telegram posts ----------------------- */
+const vac = (nights: number, open = false) => ({ status: "vacant" as const, nights, open });
+const hold = { status: "confirm" as const, nights: 9, open: false };
+const fx = (
+  id: number,
+  label: string,
+  city: string,
+  vacancy: Incident["homes"][number]["vacancy"],
+) => ({
+  id: String(id),
+  label,
+  city,
+  matchedBy: "forecast" as const,
+  ...(vacancy ? { vacancy } : {}),
+});
+const OKC_HOMES = [
+  fx(1, "1204 Fixture Oak St", "Edmond", vac(9)),
+  fx(2, "55 Fixture Pine Ave", "Edmond", vac(16, true)),
+  fx(3, "810 Fixture Elm Ct", "Edmond", vac(7)),
+  fx(4, "9 Fixture Main St", "Oklahoma City", vac(12)),
+  fx(5, "2210 Fixture NW 5th St", "Oklahoma City", vac(8)),
+  fx(6, "317 Fixture Birch Ln", "Oklahoma City", vac(16, true)),
+  fx(7, "4400 Fixture Walnut Dr", "Oklahoma City", vac(10)),
+  fx(8, "62 Fixture Cedar Pl", "Oklahoma City", vac(7)),
+  fx(9, "1501 Fixture May Ave", "Oklahoma City", vac(11)),
+  fx(10, "73 Fixture Rock Rd", "Yukon", vac(16, true)),
+  fx(11, "908 Fixture Lake Blvd", "Yukon", vac(9)),
+  fx(12, "18 Fixture Hill St", "Moore", vac(14)),
+  fx(13, "640 Fixture Park Ave", "Norman", hold),
+  fx(14, "27 Fixture Mill Rd", "Oklahoma City", hold),
+];
+const okcFreeze = (over: Partial<Incident> = {}): Incident => ({
+  key: "OKC|freeze",
+  market: "OKC",
+  category: "freeze",
+  level: "outlook",
+  events: [],
+  sources: [],
+  onset: at("2027-01-14", "07:00"),
+  ends: at("2027-01-15", "08:00"),
+  basis: null,
+  tz: TZ,
+  alertKeys: [],
+  warningKeys: [],
+  homes: OKC_HOMES,
+  warningHomes: [],
+  forecastOnly: true,
+  minF: 31,
+  wfo: "OUN",
+  ...over,
+});
+/** Tags Telegram accepts, each opened and closed inside the one message. */
+function validHtml(html: string) {
+  const stack: string[] = [];
+  for (const m of html.matchAll(/<(\/?)([a-z]+)([^>]*)>/g)) {
+    const name = m[2]!;
+    if (!["b", "a", "blockquote"].includes(name)) return false;
+    if (m[1]) {
+      if (stack.pop() !== name) return false;
+    } else stack.push(name);
+  }
+  return stack.length === 0 && !/<(?!\/?(b|a|blockquote)\b)/.test(html);
+}
+const freezeAlert = (over: Partial<WxAlert> = {}) =>
+  alert({
+    id: "fz1",
+    key: "KOUN.FZ.W.0002.2027",
+    event: "Freeze Warning",
+    category: "freeze",
+    polygons: null,
+    zones: ["OKZ025"],
+    basis: null,
+    onset: COLD.start,
+    ends: COLD.end,
+    ...over,
+  });
+const watchAlert = (over: Partial<WxAlert> = {}) =>
+  alert({
+    id: "w0",
+    key: "KOUN.TO.A.0001.2027",
+    event: "Tornado Watch",
+    category: "tornado",
+    level: "watch",
+    polygons: null,
+    zones: ["OKZ025"],
+    basis: null,
+    ends: NOW + 6 * 3600_000,
+    ...over,
+  });
+
+describe("Weather Watch action-first posts", () => {
+  it("the 14 home freeze post reads exactly as approved: what to do, when, then the homes", () => {
+    const parts = headsUpParts(okcFreeze());
+    expect(parts).toHaveLength(1);
+    expect(parts[0]).toBe(
+      [
+        "<b>OKC · Winterization check</b>",
+        "31°F forecast · Thu 7 a.m. to Fri 8 a.m. CST",
+        "",
+        "12 homes show 7+ unbooked nights. Confirm occupancy at 2 more.",
+        "Check the vacancy list and confirm winterization before the freeze.",
+        "",
+        "<b>Vacant 7+ nights (12)</b>",
+        "<blockquote expandable><b>Edmond</b>",
+        "• 1204 Fixture Oak St · 9 nights",
+        "• 55 Fixture Pine Ave · ≥16 nights",
+        "• 810 Fixture Elm Ct · 7 nights",
+        "",
+        "<b>Moore</b>",
+        "• 18 Fixture Hill St · 14 nights",
+        "",
+        "<b>Oklahoma City</b>",
+        "• 1501 Fixture May Ave · 11 nights",
+        "• 2210 Fixture NW 5th St · 8 nights",
+        "• 317 Fixture Birch Ln · ≥16 nights",
+        "• 4400 Fixture Walnut Dr · 10 nights",
+        "• 62 Fixture Cedar Pl · 7 nights",
+        "• 9 Fixture Main St · 12 nights",
+        "",
+        "<b>Yukon</b>",
+        "• 73 Fixture Rock Rd · ≥16 nights",
+        "• 908 Fixture Lake Blvd · 9 nights</blockquote>",
+        "",
+        "<b>Confirm occupancy (2)</b>",
+        "<b>Norman</b>",
+        "• 640 Fixture Park Ave",
+        "",
+        "<b>Oklahoma City</b>",
+        "• 27 Fixture Mill Rd",
+        "",
+        'Source: <a href="https://www.weather.gov/oun/">NWS forecast</a>',
+      ].join("\n"),
+    );
+    // The action and the count sit above the folded list, in the first five lines.
+    expect(plainText(parts[0]!).split("\n").slice(0, 5).join(" ")).toContain(
+      "Check the vacancy list",
+    );
+    expect(validHtml(parts[0]!)).toBe(true);
+  });
+  it("a short list uses plain bullets and no folded block", () => {
+    const text = headsUpParts(okcFreeze({ homes: OKC_HOMES.slice(0, 3) }))[0]!;
+    expect(text).not.toContain("blockquote");
+    expect(text).toContain("3 homes show 7+ unbooked nights.");
+    expect(text).toContain("<b>Edmond</b>\n• 1204 Fixture Oak St · 9 nights");
+  });
+  it("every name is escaped, every part is valid HTML inside the limit, and no home is lost", () => {
+    const homes = Array.from({ length: 320 }, (_, i) =>
+      fx(i, `${i} <Fixture> & "Sons" Rd`, i % 3 ? "Fixture <City>" : "A&B Town", vac(7 + (i % 9))),
+    );
+    const parts = headsUpParts(okcFreeze({ homes, market: "Big <Metro> & Co" }));
+    expect(parts.length).toBeGreaterThan(1);
+    for (const p of parts) {
+      expect(parsedLength(p)).toBeLessThanOrEqual(4096);
+      expect(validHtml(p)).toBe(true);
+      expect(p).toContain("Big &lt;Metro&gt; &amp; Co · Winterization check");
+      expect(p).not.toMatch(/<Fixture>|<City>|<Metro>|"Sons"/);
+    }
+    const seen = parts.flatMap((p) =>
+      [...plainText(p).matchAll(/^• (\d+) <Fixture>/gm)].map((m) => m[1]),
+    );
+    expect(seen).toHaveLength(320);
+    expect(new Set(seen).size).toBe(320);
+    // The action stays in the first message only; later parts carry the title and homes.
+    expect(parts[0]).toContain("Check the vacancy list");
+    expect(parts[1]).not.toContain("Check the vacancy list");
+    expect(parts[1]).toContain(`(2 of ${parts.length})`);
+  });
+  it("the after-event list is one short post that keeps warning area apart from damage", () => {
+    const text = afterEventParts("OKC|tornado", {
+      homes: OKC_HOMES.slice(0, 2),
+      onset: at("2027-01-14", "17:10"),
+      ends: at("2027-01-14", "17:45"),
+      events: ["Tornado Warning"],
+      sources: ["NWS Norman OK"],
+      alertKeys: ["k"],
+      tz: TZ,
+    })[0]!;
+    expect(text).toBe(
+      [
+        "<b>OKC · Home check after the warning</b>",
+        "Tornado Warning · ended Thu 5:45 p.m. CST",
+        "",
+        "2 homes were in the warning area. Damage is not confirmed.",
+        "Check each home once it is safe and open a ticket for anything found.",
+        "",
+        "<b>Homes to check (2)</b>",
+        "<b>Edmond</b>",
+        "• 1204 Fixture Oak St",
+        "• 55 Fixture Pine Ave",
+        "",
+        "Source: NWS Norman OK",
+      ].join("\n"),
+    );
+  });
+
+  it("routine weather stays quiet: advisories, a fire weather watch and forecast hazard grids", () => {
+    const quiet = [
+      alert({ event: "Wind Advisory", category: "wind", level: "advisory" }),
+      alert({ event: "Flood Advisory", category: "flood", level: "advisory" }),
+      alert({ event: "Winter Weather Advisory", category: "winter", level: "advisory" }),
+      alert({ event: "Cold Weather Advisory", category: "freeze", level: "advisory" }),
+      alert({ event: "Fire Weather Watch", category: "fire_weather", level: "watch" }),
+    ].map((a, i) => ({ ...a, id: `q${i}`, key: `q${i}` }));
+    const grid: Forecast = {
+      fetchedAt: NOW,
+      hours: [{ start: NOW, end: NOW + 48 * 3600_000, tempF: 50 }],
+      hazards: [
+        { start: NOW, end: NOW + 3600_000, code: "SV", sig: "A" },
+        { start: NOW, end: NOW + 3600_000, code: "FW", sig: "W" },
+      ],
+    };
+    const res = scan({ alerts: quiet, forecasts: new Map([["OUN/1,1", grid]]) });
+    expect(res.incidents).toHaveLength(0);
+    expect(planScan(res, new Map(), NOW, true).messages).toHaveLength(0);
+  });
+  it("high-impact watches and warnings list every home in the area, booked or not", () => {
+    const booked = new Map([["1", entries([stay("2027-01-08", "2027-01-14")])]]);
+    for (const [event, category] of [
+      ["Tornado Watch", "tornado"],
+      ["Flash Flood Warning", "flood"],
+      ["High Wind Warning", "wind"],
+      ["Winter Storm Watch", "winter"],
+      ["Fire Warning", "wildfire"],
+      ["Red Flag Warning", "fire_weather"],
+    ] as const) {
+      const level = event.endsWith("Watch") ? "watch" : "warning";
+      const res = scan({ alerts: [alert({ event, category, level })], calendars: booked });
+      expect(res.incidents.map((i) => i.homes.map((h) => h.id))).toEqual([["1"]]);
+      expect(planScan(res, new Map(), NOW, true).messages.map((m) => m.mode)).toEqual(["post"]);
+    }
+  });
+  it("exactly seven nights qualifies; cancelled, owner and hold entries each land where they belong", () => {
+    const homes = ["1", "2", "3", "4", "5"].map((id) => home(id, { label: `Fixture ${id}` }));
+    const calendars = new Map([
+      ["1", entries([stay("2027-01-02", "2027-01-08"), stay("2027-01-15", "2027-01-20")])], // 7 nights
+      ["2", entries([stay("2027-01-02", "2027-01-08"), stay("2027-01-14", "2027-01-20")])], // 6 nights
+      [
+        "3",
+        entries([
+          stay("2027-01-02", "2027-01-05"),
+          stay("2027-01-09", "2027-01-13", { status: "cancelled" }),
+          stay("2027-01-16", "2027-01-20"),
+        ]),
+      ],
+      [
+        "4",
+        entries([
+          stay("2027-01-02", "2027-01-05"),
+          stay("2027-01-09", "2027-01-13", { title: "Owner stay", is_block: true, type: "block" }),
+          stay("2027-01-16", "2027-01-20"),
+        ]),
+      ],
+      [
+        "5",
+        entries([
+          stay("2027-01-02", "2027-01-05"),
+          stay("2027-01-09", "2027-01-13", { is_block: true, type: "block", title: "Blocked" }),
+          stay("2027-01-16", "2027-01-20"),
+        ]),
+      ],
+    ]);
+    const res = scan({ homes, forecasts: new Map([["OUN/1,1", coldForecast()]]), calendars });
+    const byId = new Map(res.incidents[0]!.homes.map((h) => [h.id, h.vacancy]));
+    expect([...byId.keys()].sort()).toEqual(["1", "3", "5"]);
+    expect(byId.get("1")).toEqual({ status: "vacant", nights: 7, open: false });
+    expect(byId.get("3")?.status).toBe("vacant");
+    expect(byId.get("5")?.status).toBe("confirm");
+    const text = planScan(res, new Map(), NOW, true).messages[0]!.parts[0]!;
+    expect(text).toContain("2 homes show 7+ unbooked nights. Confirm occupancy at 1 more.");
+    expect(text).toContain("• Fixture 1 · 7 nights");
+    expect(text).toContain("<b>Confirm occupancy (1)</b>\n<b>Testville</b>\n• Fixture 5");
+    expect(text).not.toMatch(/Fixture 2|Fixture 4/);
+  });
+  it("a forecast, a Freeze Watch and a Freeze Warning for one market are one event and one post", () => {
+    const res = scan({
+      alerts: [
+        freezeAlert(),
+        freezeAlert({
+          id: "fz0",
+          key: "KOUN.FZ.A.0001.2027",
+          event: "Freeze Watch",
+          level: "watch",
+        }),
+      ],
+      forecasts: new Map([["OUN/1,1", coldForecast()]]),
+    });
+    expect(res.incidents.map((i) => i.key)).toEqual(["Test market|freeze"]);
+    const plan = planScan(res, new Map(), NOW, true);
+    expect(plan.messages).toHaveLength(1);
+    expect(plan.messages[0]!.parts[0]).toContain(
+      "28°F forecast · Freeze Warning · Freeze Watch · ",
+    );
+  });
+
+  it("rolling forecasts never repost: hours pass in silence and a new low is an edit of the first post", () => {
+    const cold = (now: number, low: number): Forecast => ({
+      fetchedAt: now,
+      hazards: [],
+      hours: Array.from({ length: 48 }, (_, i) => ({
+        start: NOW + i * 3600_000,
+        end: NOW + (i + 1) * 3600_000,
+        tempF: i >= 2 && i <= 30 ? low : 45,
+      })).filter((h) => h.end > now),
+    });
+    const run = (now: number, low: number, states: Map<string, IncidentState>) =>
+      planScan(scan({ now, forecasts: new Map([["OUN/1,1", cold(now, low)]]) }), states, now, true);
+    const first = run(NOW, 28, new Map());
+    expect(first.messages.map((m) => m.mode)).toEqual(["post"]);
+    let states = deliver(first);
+    for (const hours of [1, 3, 5, 8]) {
+      const again = run(NOW + hours * 3600_000, 28, states);
+      expect(again.messages).toHaveLength(0);
+      states = deliver(again);
+    }
+    const colder = run(NOW + 9 * 3600_000, 22, states);
+    expect(colder.messages.map((m) => [m.mode, m.targets])).toEqual([["edit", [100]]]);
+    expect(colder.messages[0]!.parts[0]).toContain("22°F forecast · Sun 2 p.m. to Mon 7 p.m. CST");
+    expect(run(NOW + 10 * 3600_000, 22, deliver(colder)).messages).toHaveLength(0);
+  });
+  it("a roster change edits the first post and keeps every home reachable", () => {
+    const fc = new Map([["OUN/1,1", coldForecast()]]);
+    const first = planScan(scan({ forecasts: fc }), new Map(), NOW, true);
+    const grown = planScan(
+      scan({ homes: [home("1"), home("2"), home("3")], forecasts: fc, now: NOW + 600_000 }),
+      deliver(first),
+      NOW + 600_000,
+      true,
+    );
+    expect(grown.messages.map((m) => m.mode)).toEqual(["edit"]);
+    expect(grown.messages[0]!.parts[0]).toMatch(/Fixture 1[\s\S]*Fixture 2[\s\S]*Fixture 3/);
+    const shrunk = planScan(
+      scan({ homes: [home("1"), home("3")], forecasts: fc, now: NOW + 1200_000 }),
+      deliver(grown),
+      NOW + 1200_000,
+      true,
+    );
+    expect(shrunk.messages.map((m) => m.mode)).toEqual(["edit"]);
+    expect(shrunk.messages[0]!.parts[0]).not.toContain("Fixture 2");
+    expect(shrunk.posted.get("Test market|freeze")?.homeIds).toEqual(["1", "2", "3"]);
+  });
+  it("a list that outgrows one message edits the first and adds the rest; when it shrinks nothing dangles", () => {
+    const many = Array.from({ length: 260 }, (_, i) =>
+      home(String(i), { label: `Fixture long street name ${i}` }),
+    );
+    const fc = new Map([["OUN/1,1", coldForecast()]]);
+    const first = planScan(scan({ forecasts: fc, homes: many.slice(0, 1) }), new Map(), NOW, true);
+    const big = planScan(scan({ forecasts: fc, homes: many }), deliver(first), NOW, true);
+    expect(big.messages[0]!.mode).toBe("edit");
+    expect(big.messages[0]!.parts.length).toBeGreaterThan(1);
+    expect(big.messages[0]!.targets).toEqual([100]);
+    const states = deliver(big, 200);
+    const small = planScan(scan({ forecasts: fc, homes: many.slice(0, 1) }), states, NOW, true);
+    expect(small.messages[0]!.parts).toHaveLength(
+      states.get("Test market|freeze")!.post!.messageIds.length,
+    );
+    expect(small.messages[0]!.parts[1]).toContain("The current list is in the first message.");
+  });
+  it("a watch that becomes a warning is one new post; the same warning afterwards is silent", () => {
+    const first = planScan(
+      scan({ alerts: [watchAlert()], homes: [home("1"), home("2", { lat: 40, lon: -90 })] }),
+      new Map(),
+      NOW,
+      true,
+    );
+    expect(first.messages[0]!.parts[0]).toContain("<b>Test market · Tornado prep</b>");
+    const warning = alert({
+      id: "w1",
+      key: "KOUN.TO.W.0009.2027",
+      event: "Tornado Warning",
+      category: "tornado",
+    });
+    const input = {
+      alerts: [watchAlert(), warning],
+      homes: [home("1"), home("2", { lat: 40, lon: -90 })],
+    };
+    const up = planScan(
+      scan({ ...input, now: NOW + 600_000 }),
+      deliver(first),
+      NOW + 600_000,
+      true,
+    );
+    expect(up.messages.map((m) => [m.mode, m.reason])).toEqual([["post", "Upgraded"]]);
+    const text = up.messages[0]!.parts[0]!;
+    expect(text).toContain("<b>Test market · Tornado warning</b>");
+    expect(text).toContain("Upgraded: Tornado Warning, Tornado Watch · ");
+    expect(text).toContain("1 home in the warning area, 1 more in the watch area.");
+    expect(text).toContain("<b>Warning area (1)</b>");
+    expect(text).toContain("<b>Watch area (1)</b>");
+    const after = planScan(
+      scan({ ...input, now: NOW + 1200_000 }),
+      deliver(up, 300),
+      NOW + 1200_000,
+      true,
+    );
+    expect(after.messages).toHaveLength(0);
+    // The warning is reissued under a new number for the same home: still nothing new to do.
+    const reissued = planScan(
+      scan({
+        ...input,
+        alerts: [watchAlert(), { ...warning, id: "w2", key: "KOUN.TO.W.0010.2027" }],
+        now: NOW + 1800_000,
+      }),
+      deliver(after),
+      NOW + 1800_000,
+      true,
+    );
+    expect(reissued.messages.every((m) => m.mode === "edit")).toBe(true);
+  });
+  it("an event that fades and returns inside its window is the same event, and nothing announces an all clear", () => {
+    const first = planScan(scan({ alerts: [watchAlert()] }), new Map(), NOW, true);
+    const gone = planScan(
+      scan({ alerts: [], now: NOW + 3600_000 }),
+      deliver(first),
+      NOW + 3600_000,
+      true,
+    );
+    expect(gone.messages).toHaveLength(0);
+    expect(gone.posted.get("Test market|tornado")?.active).toBe(true);
+    const back = planScan(
+      scan({ alerts: [watchAlert()], now: NOW + 7200_000 }),
+      gone.posted,
+      NOW + 7200_000,
+      true,
+    );
+    expect(back.messages.filter((m) => m.mode === "post")).toHaveLength(0);
+    const late = NOW + 13 * 3600_000;
+    const closed = planScan(scan({ alerts: [], now: late }), gone.posted, late, true);
+    expect(closed.messages).toHaveLength(0);
+    expect(closed.posted.get("Test market|tornado")?.active).toBe(false);
+    const fresh = planScan(
+      scan({
+        alerts: [watchAlert({ key: "KOUN.TO.A.0002.2027", ends: late + 7200_000 })],
+        now: late + 600_000,
+      }),
+      closed.posted,
+      late + 600_000,
+      true,
+    );
+    expect(fresh.messages.map((m) => m.reason)).toEqual(["New event"]);
+  });
+  it("with no calendar a far-off freeze waits, a near one posts as Confirm occupancy, and a posted list is left alone", () => {
+    const fc = new Map([["OUN/1,1", coldForecast()]]); // cold starts 12 hours out
+    const farNow = NOW - 3600_000;
+    const far = scan({
+      now: farNow,
+      forecasts: new Map([["OUN/1,1", { ...coldForecast(), fetchedAt: farNow }]]),
+      calendars: null,
+    });
+    expect(planScan(far, new Map(), farNow, true).messages).toHaveLength(0);
+    const near = planScan(scan({ forecasts: fc, calendars: null }), new Map(), NOW, true);
+    expect(near.messages[0]!.parts[0]).toContain(
+      "The calendar could not be read. Confirm occupancy at 1 home.",
+    );
+    const posted = deliver(planScan(scan({ forecasts: fc }), new Map(), NOW, true));
+    expect(
+      planScan(
+        scan({ forecasts: fc, calendars: null, now: NOW + 600_000 }),
+        posted,
+        NOW + 600_000,
+        true,
+      ).messages,
+    ).toHaveLength(0);
+  });
+  it("events posted before this version are carried forward: no replay, no catch-up, history kept", () => {
+    const legacy = (over: Partial<IncidentState> = {}): IncidentState => ({
+      market: "Test market",
+      category: "freeze",
+      active: true,
+      level: "outlook",
+      homeIds: ["1"],
+      alertKeys: [],
+      onset: NOW,
+      ends: NOW + 20 * 3600_000,
+      postedAt: NOW - 3600_000,
+      firstSeen: NOW - 3600_000,
+      lastSeen: NOW - 600_000,
+      warn: null,
+      reported: ["KOUN.SV.W.0001.2027"],
+      ...over,
+    });
+    const fc = new Map([["OUN/1,1", coldForecast()]]);
+    const same = planScan(
+      scan({ forecasts: fc }),
+      new Map([["Test market|freeze", legacy()]]),
+      NOW,
+      true,
+    );
+    expect(same.messages).toHaveLength(0);
+    expect(same.posted.get("Test market|freeze")).toMatchObject({
+      active: true,
+      postedAt: NOW - 3600_000,
+      reported: ["KOUN.SV.W.0001.2027"],
+    });
+    const more = planScan(
+      scan({ forecasts: fc, homes: [home("1"), home("2")] }),
+      new Map([["Test market|freeze", legacy()]]),
+      NOW,
+      true,
+    );
+    expect(more.messages.map((m) => [m.mode, m.reason])).toEqual([["post", "More homes"]]);
+    expect(
+      planScan(scan({ forecasts: fc, homes: [home("1"), home("2")] }), deliver(more), NOW, true)
+        .messages,
+    ).toHaveLength(0);
+    // An outlook-level topic the old version posted is simply left to age out.
+    const old = new Map([
+      ["Test market|severe_storm", legacy({ category: "severe_storm", level: "outlook" })],
+    ]);
+    expect(planScan(scan({}), old, NOW, true).messages).toHaveLength(0);
+    // A warning the old version already reported never gets a second after-event list.
+    const gone = alert({ cancelled: true, onset: NOW - 1800_000, ends: NOW - 600_000 });
+    const reported = new Map([
+      [
+        "Test market|severe_storm",
+        legacy({ category: "severe_storm", level: "warning", active: false }),
+      ],
+    ]);
+    expect(planScan(scan({ alerts: [gone] }), reported, NOW, true).messages).toHaveLength(0);
   });
 });
 
@@ -700,6 +1256,7 @@ function deps(
       sent.push(text);
       return { ok: true, result: { message_id: sent.length } };
     },
+    edit: async () => ({ ok: true }),
     ...over,
   };
 }
@@ -711,7 +1268,7 @@ describe("Weather Watch scan", () => {
     const first = await runScan("scheduled", deps(store, { sent }));
     expect(first).toMatchObject({ ran: true, status: "ok", sending: true });
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toContain("- 1 Fixture St, Testville");
+    expect(sent[0]).toContain("• 1 Fixture St");
     await runScan("scheduled", deps(store, { sent }));
     m.incidents.clear(); // state lost: the delivery record alone still prevents a duplicate
     await runScan("scheduled", deps(store, { sent }));
@@ -806,7 +1363,7 @@ describe("Weather Watch scan", () => {
     expect(m.incidents.get("Test market|severe_storm")?.active).toBe(true);
     expect(String((r.summary?.["gaps"] as string[])[0])).toContain("NWS alerts could not be read");
   });
-  it("an OwnerRez calendar outage lists cold homes as not checked", async () => {
+  it("an OwnerRez calendar outage lists cold homes under Confirm occupancy, never as cleared", async () => {
     const { store } = memory();
     const sent: string[] = [];
     const cold = {
@@ -828,7 +1385,7 @@ describe("Weather Watch scan", () => {
         },
       }),
     );
-    expect(sent[0]).toContain("occupancy not checked, calendar unavailable");
+    expect(sent[0]).toContain("The calendar could not be read. Confirm occupancy at 1 home.");
   });
   it("an OwnerRez home list outage fails the scan and sends nothing", async () => {
     const { store } = memory();
@@ -844,6 +1401,167 @@ describe("Weather Watch scan", () => {
     );
     expect(r.status).toBe("failed");
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe("Weather Watch silent updates", () => {
+  const coldAt = (c: number) => ({
+    properties: {
+      temperature: {
+        uom: "wmoUnit:degC",
+        values: [{ validTime: `${new Date(NOW).toISOString()}/PT48H`, value: c }],
+      },
+    },
+  });
+  const freezeDeps = (
+    store: Store,
+    sent: string[],
+    edits: [number, string][],
+    over: Partial<Deps> = {},
+  ) =>
+    deps(store, {
+      sent,
+      features: [],
+      gridpoint: async () => coldAt(-4),
+      edit: async (_chat, id, text) => {
+        edits.push([id, text]);
+        return { ok: true };
+      },
+      ...over,
+    });
+  it("one post, then silence, then an in-place edit when the forecast moves; never a second post", async () => {
+    const { m, store } = memory();
+    const sent: string[] = [],
+      edits: [number, string][] = [];
+    await runScan("scheduled", freezeDeps(store, sent, edits));
+    await runScan("scheduled", freezeDeps(store, sent, edits, { now: () => NOW + 600_000 }));
+    expect([sent.length, edits.length]).toEqual([1, 0]);
+    expect(m.incidents.get("Test market|freeze")?.post?.messageIds).toEqual([1]);
+    m.forecasts.clear();
+    const r = await runScan(
+      "scheduled",
+      freezeDeps(store, sent, edits, {
+        now: () => NOW + 1200_000,
+        gridpoint: async () => coldAt(-9),
+      }),
+    );
+    expect([sent.length, edits.length]).toEqual([1, 1]);
+    expect(edits[0]![0]).toBe(1);
+    expect(edits[0]![1]).toContain("16°F forecast");
+    expect(r.summary?.["edited"]).toBe(1);
+    await runScan("scheduled", freezeDeps(store, sent, edits, { now: () => NOW + 1800_000 }));
+    expect([sent.length, edits.length]).toEqual([1, 1]);
+    expect(m.deliveries.size).toBe(1);
+  });
+  it("an edit Telegram may not have applied is tried again; a post that can no longer be edited is never re-sent", async () => {
+    const { m, store } = memory();
+    const sent: string[] = [],
+      edits: [number, string][] = [];
+    await runScan("scheduled", freezeDeps(store, sent, edits));
+    m.forecasts.clear();
+    const colder = { now: () => NOW + 600_000, gridpoint: async () => coldAt(-9) };
+    let calls = 0;
+    await runScan(
+      "scheduled",
+      freezeDeps(store, sent, edits, {
+        ...colder,
+        edit: async () => {
+          calls++;
+          return { ok: false, lost: false, uncertain: true, error: "Telegram timed out" };
+        },
+      }),
+    );
+    await runScan(
+      "scheduled",
+      freezeDeps(store, sent, edits, { ...colder, now: () => NOW + 1200_000 }),
+    );
+    expect([calls, edits.length, sent.length]).toEqual([1, 1, 1]);
+    m.forecasts.clear();
+    const lost = {
+      now: () => NOW + 1800_000,
+      gridpoint: async () => coldAt(-12),
+      edit: async () => ({
+        ok: false as const,
+        lost: true,
+        uncertain: false,
+        error: "Telegram answered 400",
+      }),
+    };
+    await runScan("scheduled", freezeDeps(store, sent, edits, lost));
+    expect(m.incidents.get("Test market|freeze")?.post ?? null).toBeNull();
+    expect(m.incidents.get("Test market|freeze")?.active).toBe(true);
+    await runScan(
+      "scheduled",
+      freezeDeps(store, sent, edits, { ...lost, now: () => NOW + 2400_000 }),
+    );
+    expect(sent).toHaveLength(1);
+  });
+  it("a Hazardous Weather Outlook alone sends nothing", async () => {
+    const { store } = memory();
+    const sent: string[] = [];
+    const outlook = {
+      properties: {
+        id: "hwo",
+        status: "Actual",
+        event: "Hazardous Weather Outlook",
+        description:
+          ".DAY ONE...Today and Tonight. Large hail and tornadoes are possible. .DAYS TWO THROUGH SEVEN... None.",
+        expires: new Date(NOW + 6 * 3600_000).toISOString(),
+        affectedZones: ["https://api.weather.gov/zones/forecast/OKZ025"],
+        senderName: "NWS Norman OK",
+      },
+    };
+    const r = await runScan("scheduled", deps(store, { sent, features: [outlook] }));
+    expect(sent).toHaveLength(0);
+    expect(r.summary?.["planned"]).toEqual([]);
+  });
+  it("Telegram calls use HTML with link previews off, edits never notify, and an unchanged edit counts as done", async () => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const call: TgCall = async <T>(method: string, body?: Record<string, unknown>) => {
+      calls.push([method, body ?? {}]);
+      return (
+        method === "editMessageText"
+          ? {
+              ok: false,
+              uncertain: false,
+              error: "Telegram answered 400: Bad Request: message is not modified",
+            }
+          : { ok: true, result: { message_id: 5 } }
+      ) as TgResult<T>;
+    };
+    await sendHtml(CHAT_CANDIDATES[0]!, "<b>x</b>", false, call);
+    await sendHtml(CHAT_CANDIDATES[0]!, "<b>x</b>", true, call);
+    expect(await editHtml(CHAT_CANDIDATES[0]!, 5, "<b>x</b>", call)).toEqual({ ok: true });
+    expect(calls[0]).toEqual([
+      "sendMessage",
+      {
+        chat_id: CHAT_CANDIDATES[0],
+        text: "<b>x</b>",
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      },
+    ]);
+    expect(calls[1]![1]["disable_notification"]).toBe(true);
+    expect(calls[2]).toEqual([
+      "editMessageText",
+      {
+        chat_id: CHAT_CANDIDATES[0],
+        message_id: 5,
+        text: "<b>x</b>",
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      },
+    ]);
+    const gone: TgCall = async <T>() =>
+      ({
+        ok: false,
+        uncertain: false,
+        error: "Telegram answered 400: Bad Request: message to edit not found",
+      }) as TgResult<T>;
+    expect(await editHtml(CHAT_CANDIDATES[0]!, 5, "x", gone)).toMatchObject({
+      ok: false,
+      lost: true,
+    });
   });
 });
 

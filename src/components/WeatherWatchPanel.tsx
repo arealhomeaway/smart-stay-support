@@ -10,6 +10,7 @@ import {
   saveWeatherWatchContact,
   runWeatherWatchPractice,
 } from "@/lib/weather-watch.functions";
+import { plainText } from "@/lib/weather-watch/plan";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -215,11 +216,11 @@ export function WeatherWatchPanel() {
             <details key={m.id} className="border-b border-border py-2 text-sm">
               <summary className="min-h-11 cursor-pointer content-center">
                 {central(m.createdAt)} · {MESSAGE_STATUS[m.status] ?? m.status} ·{" "}
-                {m.body.split("\n")[0]}
+                {plainText(m.body).split("\n")[0]}
                 {m.parts > 1 ? ` (part ${m.part} of ${m.parts})` : ""}
               </summary>
               {m.error && <p className="text-destructive">{m.error}</p>}
-              <pre className="whitespace-pre-wrap font-sans">{m.body}</pre>
+              <pre className="whitespace-pre-wrap font-sans">{plainText(m.body)}</pre>
             </details>
           ))}
         </>
