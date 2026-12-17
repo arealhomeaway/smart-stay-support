@@ -66,3 +66,17 @@ describe("staged Breezeway review database contract", () => {
     expect(ownerReader).not.toContain("review_comment");
   });
 });
+
+describe("checklist capture save", () => {
+  test("the capture call keeps its database client so a completed work order is saved", () => {
+    const source = readFileSync(
+      new URL("../breezeway-requirements.server.ts", import.meta.url),
+      "utf8",
+    );
+    const call = source.slice(
+      source.indexOf("const rpc ="),
+      source.indexOf('rpc("capture_breezeway_requirements"'),
+    );
+    expect(call).toContain(".bind(supabaseAdmin)");
+  });
+});

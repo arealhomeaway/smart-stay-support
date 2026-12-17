@@ -138,10 +138,13 @@ export async function captureCompletedTaskRequirements(
   const sourceVersion = sourceUpdatedAt
     ? new Date(sourceUpdatedAt).toISOString()
     : `fingerprint:${fingerprint}`;
-  const rpc = supabaseAdmin.rpc as unknown as (
-    name: string,
-    args: Record<string, unknown>,
-  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+  // Bound: a detached rpc loses its client and throws before any save.
+  const rpc = (
+    supabaseAdmin.rpc as unknown as (
+      name: string,
+      args: Record<string, unknown>,
+    ) => Promise<{ data: unknown; error: { message: string } | null }>
+  ).bind(supabaseAdmin);
   const result = await rpc("capture_breezeway_requirements", {
     _input: {
       workOrderId: row.id,
