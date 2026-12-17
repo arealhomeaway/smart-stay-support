@@ -28,6 +28,7 @@ import { BreezewaySyncReviewPanel } from "@/components/BreezewaySyncReviewPanel"
 import { DocumentCompletionPanel } from "@/components/DocumentCompletionPanel";
 import { BreezewaySendingPanel } from "@/components/BreezewaySendingPanel";
 import { BreezewayRequirementMappingPanel } from "@/components/BreezewayRequirementMappingPanel";
+import { WeatherWatchPanel } from "@/components/WeatherWatchPanel";
 import { ReviewImportStatusPanel } from "@/components/feedback/ReviewImportStatusPanel";
 import { notionStatusLabel } from "@/lib/notion-ticket-display";
 import { ArchivedTicketsPanel } from "@/components/scorecard/ArchivedTicketsPanel";
@@ -129,6 +130,7 @@ function IntegrationsPage() {
       <ArrivalHiddenNamesPanel />
       <BreezewaySendingPanel />
       <BreezewayRequirementMappingPanel />
+      <WeatherWatchPanel />
       <BreezewayWebhookPanel />
       <BreezewayOutboundReviewPanel />
       <BreezewaySyncReviewPanel />

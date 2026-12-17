@@ -417,3 +417,11 @@
 - [x] #93: rating filter, not forced low-rating-first sorting; highlight below-five ratings.
 - [x] #94: OwnerRez link only, per Emily; no private-feedback storage or live review edits.
 - [x] Check desktop/phone and focused tests; draft replies to James. Leave #92–#94 open and do not publish.
+
+## ARHA Weather Watch (Emily, Dec 16)
+- [x] Rules, scan, Telegram destination checks, Admin panel on Integrations, private status tables (draft only, migration 0429)
+- [x] 46 tests on made-up homes and events pass; database send-once and access rules checked in the draft; three practice scans read live NWS and OwnerRez and sent nothing
+- [x] Schedule weather-watch-scan every 10 minutes held in the draft (starts only when the draft is accepted)
+- [ ] Waits on Emily: add secret ARHA_WEATHER_TELEGRAM_BOT_TOKEN (Project Settings, Secrets)
+- [ ] Then, as Admin on Integrations: Verify bot and group, Send test message, Turn sending on. Not tested: real Telegram calls (no token yet)
+- [ ] Accept the draft to bring Weather Watch into the app; publish needs Emily's approval

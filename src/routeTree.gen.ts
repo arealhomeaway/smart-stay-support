@@ -141,6 +141,7 @@ import { Route as ApiPublicHooksOwnerNotificationEmailRouteImport } from './rout
 import { Route as ApiPublicHooksOwnerNotifyRouteImport } from './routes/api/public/hooks/owner-notify'
 import { Route as ApiPublicHooksQuarterlySchedulerRouteImport } from './routes/api/public/hooks/quarterly-scheduler'
 import { Route as ApiPublicHooksTeamQueueAlertEmailRouteImport } from './routes/api/public/hooks/team-queue-alert-email'
+import { Route as ApiPublicHooksWeatherWatchRouteImport } from './routes/api/public/hooks/weather-watch'
 import { Route as ApiPublicIntakeEmailRouteImport } from './routes/api/public/intake/email'
 import { Route as ApiPublicMarketingPhotosTokenRouteImport } from './routes/api/public/marketing-photos.$token'
 import { Route as ApiPublicSyncMailboxRouteImport } from './routes/api/public/sync/mailbox'
@@ -896,6 +897,12 @@ const ApiPublicHooksTeamQueueAlertEmailRoute =
     path: '/api/public/hooks/team-queue-alert-email',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksWeatherWatchRoute =
+  ApiPublicHooksWeatherWatchRouteImport.update({
+    id: '/api/public/hooks/weather-watch',
+    path: '/api/public/hooks/weather-watch',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicIntakeEmailRoute = ApiPublicIntakeEmailRouteImport.update({
   id: '/api/public/intake/email',
   path: '/api/public/intake/email',
@@ -1057,6 +1064,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/owner-notify': typeof ApiPublicHooksOwnerNotifyRoute
   '/api/public/hooks/quarterly-scheduler': typeof ApiPublicHooksQuarterlySchedulerRoute
   '/api/public/hooks/team-queue-alert-email': typeof ApiPublicHooksTeamQueueAlertEmailRoute
+  '/api/public/hooks/weather-watch': typeof ApiPublicHooksWeatherWatchRoute
   '/api/public/intake/email': typeof ApiPublicIntakeEmailRoute
   '/api/public/marketing-photos/$token': typeof ApiPublicMarketingPhotosTokenRoute
   '/api/public/sync/mailbox': typeof ApiPublicSyncMailboxRoute
@@ -1189,6 +1197,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/owner-notify': typeof ApiPublicHooksOwnerNotifyRoute
   '/api/public/hooks/quarterly-scheduler': typeof ApiPublicHooksQuarterlySchedulerRoute
   '/api/public/hooks/team-queue-alert-email': typeof ApiPublicHooksTeamQueueAlertEmailRoute
+  '/api/public/hooks/weather-watch': typeof ApiPublicHooksWeatherWatchRoute
   '/api/public/intake/email': typeof ApiPublicIntakeEmailRoute
   '/api/public/marketing-photos/$token': typeof ApiPublicMarketingPhotosTokenRoute
   '/api/public/sync/mailbox': typeof ApiPublicSyncMailboxRoute
@@ -1329,6 +1338,7 @@ export interface FileRoutesById {
   '/api/public/hooks/owner-notify': typeof ApiPublicHooksOwnerNotifyRoute
   '/api/public/hooks/quarterly-scheduler': typeof ApiPublicHooksQuarterlySchedulerRoute
   '/api/public/hooks/team-queue-alert-email': typeof ApiPublicHooksTeamQueueAlertEmailRoute
+  '/api/public/hooks/weather-watch': typeof ApiPublicHooksWeatherWatchRoute
   '/api/public/intake/email': typeof ApiPublicIntakeEmailRoute
   '/api/public/marketing-photos/$token': typeof ApiPublicMarketingPhotosTokenRoute
   '/api/public/sync/mailbox': typeof ApiPublicSyncMailboxRoute
@@ -1469,6 +1479,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/owner-notify'
     | '/api/public/hooks/quarterly-scheduler'
     | '/api/public/hooks/team-queue-alert-email'
+    | '/api/public/hooks/weather-watch'
     | '/api/public/intake/email'
     | '/api/public/marketing-photos/$token'
     | '/api/public/sync/mailbox'
@@ -1601,6 +1612,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/owner-notify'
     | '/api/public/hooks/quarterly-scheduler'
     | '/api/public/hooks/team-queue-alert-email'
+    | '/api/public/hooks/weather-watch'
     | '/api/public/intake/email'
     | '/api/public/marketing-photos/$token'
     | '/api/public/sync/mailbox'
@@ -1740,6 +1752,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/owner-notify'
     | '/api/public/hooks/quarterly-scheduler'
     | '/api/public/hooks/team-queue-alert-email'
+    | '/api/public/hooks/weather-watch'
     | '/api/public/intake/email'
     | '/api/public/marketing-photos/$token'
     | '/api/public/sync/mailbox'
@@ -1763,6 +1776,7 @@ export interface RootRouteChildren {
   ApiPublicHooksOwnerNotifyRoute: typeof ApiPublicHooksOwnerNotifyRoute
   ApiPublicHooksQuarterlySchedulerRoute: typeof ApiPublicHooksQuarterlySchedulerRoute
   ApiPublicHooksTeamQueueAlertEmailRoute: typeof ApiPublicHooksTeamQueueAlertEmailRoute
+  ApiPublicHooksWeatherWatchRoute: typeof ApiPublicHooksWeatherWatchRoute
   ApiPublicIntakeEmailRoute: typeof ApiPublicIntakeEmailRoute
   ApiPublicMarketingPhotosTokenRoute: typeof ApiPublicMarketingPhotosTokenRoute
   ApiPublicSyncMailboxRoute: typeof ApiPublicSyncMailboxRoute
@@ -2696,6 +2710,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksTeamQueueAlertEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/weather-watch': {
+      id: '/api/public/hooks/weather-watch'
+      path: '/api/public/hooks/weather-watch'
+      fullPath: '/api/public/hooks/weather-watch'
+      preLoaderRoute: typeof ApiPublicHooksWeatherWatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/intake/email': {
       id: '/api/public/intake/email'
       path: '/api/public/intake/email'
@@ -3111,6 +3132,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksQuarterlySchedulerRoute: ApiPublicHooksQuarterlySchedulerRoute,
   ApiPublicHooksTeamQueueAlertEmailRoute:
     ApiPublicHooksTeamQueueAlertEmailRoute,
+  ApiPublicHooksWeatherWatchRoute: ApiPublicHooksWeatherWatchRoute,
   ApiPublicIntakeEmailRoute: ApiPublicIntakeEmailRoute,
   ApiPublicMarketingPhotosTokenRoute: ApiPublicMarketingPhotosTokenRoute,
   ApiPublicSyncMailboxRoute: ApiPublicSyncMailboxRoute,
