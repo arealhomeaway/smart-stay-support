@@ -6,6 +6,7 @@ import {
   loadWeatherWatch,
   verifyWeatherWatchGroup,
   sendWeatherWatchTest,
+  refreshWeatherWatchTestPreview,
   setWeatherWatchAutoSend,
   saveWeatherWatchContact,
   runWeatherWatchPractice,
@@ -44,7 +45,8 @@ export function WeatherWatchPanel() {
   const { isAdmin, readOnly } = useRole();
   const load = useServerFn(loadWeatherWatch),
     verify = useServerFn(verifyWeatherWatchGroup),
-    test = useServerFn(sendWeatherWatchTest);
+    test = useServerFn(sendWeatherWatchTest),
+    refreshTest = useServerFn(refreshWeatherWatchTestPreview);
   const auto = useServerFn(setWeatherWatchAutoSend),
     contact = useServerFn(saveWeatherWatchContact),
     practice = useServerFn(runWeatherWatchPractice);
@@ -95,7 +97,20 @@ export function WeatherWatchPanel() {
             </div>
             <div>
               <dt className="text-muted-foreground">Test message</dt>
-              <dd>{d.testSentAt ? `Sent ${central(d.testSentAt)}` : "Not sent"}</dd>
+              <dd className="flex flex-wrap items-center gap-2">
+                <span>{d.testSentAt ? `Sent ${central(d.testSentAt)}` : "Not sent"}</span>
+                {d.canRefreshTest && (
+                  <Button
+                    className="min-h-11"
+                    variant="outline"
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => action.mutate(() => refreshTest())}
+                  >
+                    Refresh test preview
+                  </Button>
+                )}
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Automatic sending</dt>

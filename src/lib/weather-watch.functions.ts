@@ -37,7 +37,9 @@ export const loadWeatherWatch = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const db = await adminDb(context);
     const { botTokenSet } = await import("./weather-watch/telegram.server");
-    const [settings, runs, deliveries] = await Promise.all([
+    const { findTestTarget, testPreviewReaders } =
+      await import("./weather-watch/test-preview.server");
+    const [settings, runs, deliveries, testTarget] = await Promise.all([
       db
         .from("weather_watch_settings")
         .select(
@@ -54,6 +56,7 @@ export const loadWeatherWatch = createServerFn({ method: "GET" })
         .select("id,kind,mode,status,part,parts,body,error,attempts,created_at")
         .order("created_at", { ascending: false })
         .limit(20),
+      findTestTarget(testPreviewReaders(db)),
     ]);
     if (settings.error || runs.error || deliveries.error)
       throw new Error("Could not read Weather Watch status.");
@@ -67,6 +70,7 @@ export const loadWeatherWatch = createServerFn({ method: "GET" })
       botUsername: (s?.bot_username as string | null) ?? null,
       verifiedAt: (s?.verified_at as string | null) ?? null,
       testSentAt: (s?.test_sent_at as string | null) ?? null,
+      canRefreshTest: testTarget.ok,
       nwsContact: (s?.nws_contact as string | null) ?? "",
       runs: (runs.data ?? []).map((r) => ({
         id: r.id as string,
@@ -138,8 +142,8 @@ export const sendWeatherWatchTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await adminDb(context);
-    const { destinationStillValid, sendText } = await import("./weather-watch/telegram.server");
-    const { TEST_TEXT } = await import("./weather-watch/plan");
+    const { destinationStillValid, sendHtml } = await import("./weather-watch/telegram.server");
+    const { TEST_HTML } = await import("./weather-watch/plan");
     const s = (
       await db
         .from("weather_watch_settings")
@@ -162,7 +166,7 @@ export const sendWeatherWatchTest = createServerFn({ method: "POST" })
       _dedupe: `test:${s.verified_at as string}`,
       _part: 1,
       _parts: 1,
-      _body: TEST_TEXT,
+      _body: TEST_HTML,
     });
     const row = (
       claim.data as { delivery_id: string; claimed: boolean; delivery_status: string }[] | null
@@ -177,7 +181,7 @@ export const sendWeatherWatchTest = createServerFn({ method: "POST" })
             ? "An earlier test may have reached the group. Check the group, then verify again before another test."
             : "A test is already recorded for this verification.",
       };
-    const res = await sendText(s.chat_id as number, TEST_TEXT);
+    const res = await sendHtml(s.chat_id as number, TEST_HTML);
     const now = new Date().toISOString();
     if (!res.ok) {
       await db
@@ -209,6 +213,23 @@ export const sendWeatherWatchTest = createServerFn({ method: "POST" })
       })
       .eq("id", true);
     await audit(db, context.userId, "test_sent", { messageId: res.result.message_id });
+    return { ok: true as const };
+  });
+
+/**
+ * Silently edits the test message already in the group so it shows the current preview.
+ * Takes no input: the group, bot and message come only from the saved, proven test.
+ * It never sends, and it leaves the settings row and the test receipt as they are.
+ */
+export const refreshWeatherWatchTestPreview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await adminDb(context);
+    const { refreshTestPreview, testPreviewReaders } =
+      await import("./weather-watch/test-preview.server");
+    const res = await refreshTestPreview(testPreviewReaders(db));
+    if (!res.ok) return { ok: false as const, error: res.error };
+    await audit(db, context.userId, "test_preview_refreshed", { messageId: res.messageId });
     return { ok: true as const };
   });
 

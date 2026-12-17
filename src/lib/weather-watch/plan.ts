@@ -366,7 +366,7 @@ function renderPart(layout: Layout, entries: Entry[], part: number, count: numbe
   for (const s of sections) {
     const total = totals.get(s.name) ?? 0;
     const body = s.cities
-      .map((c) => [`<b>${esc(c.name)}</b>`, ...c.lines.map((l) => `• ${l}`)].join("\n"))
+      .map((c) => [`<b>${esc(c.name)}</b>`, ...c.lines.map(bulletLine)].join("\n"))
       .join("\n\n");
     out.push("", `<b>${esc(s.name)} (${total})</b>`);
     out.push(total > LONG_LIST ? `<blockquote expandable>${body}</blockquote>` : body);
@@ -400,10 +400,14 @@ const byCity = <T extends { city: string; label: string }>(homes: T[]) =>
   [...homes].sort(
     (a, b) => (a.city || "~").localeCompare(b.city || "~") || a.label.localeCompare(b.label),
   );
+/** One home per bullet. Real alerts and the test preview both use it, so they read the same. */
+const homeText = (label: string, note = "") => `${esc(tidy(label))}${note}`;
+const bulletLine = (text: string) => `• ${text}`;
+export const homeBullet = (label: string, note = "") => bulletLine(homeText(label, note));
 const entry = (section: string, h: { city: string; label: string }, note = ""): Entry => ({
   section,
   city: tidy(h.city, 60) || "City not set",
-  text: `${esc(tidy(h.label))}${note}`,
+  text: homeText(h.label, note),
 });
 
 function headsUpLayout(i: Incident, upgraded: boolean): Layout {
@@ -497,19 +501,25 @@ export function afterEventParts(key: string, w: WarnState): string[] {
     footer: [sourceLine(w.sources.slice(0, 2).join(", ") || "NWS", null)],
   });
 }
-/** One home per line; the test message uses it too, so both always read the same. */
-function plainHomeLine(label: string, city?: string | null): string {
-  return `- ${label}${city ? `, ${city}` : ""}`;
-}
-export const TEST_TEXT = [
-  "ARHA Weather Watch: TEST ONLY",
-  "This is a test message with made up data. It is not real weather.",
-  "Market: Test market",
-  "Hazard: Severe thunderstorm or hail",
-  "Level: WARNING. Happening now or about to.",
-  "Homes at risk, booked or not (1):",
-  plainHomeLine("TEST HOME 1 (not a real home)", "Test city"),
-  "Next action: none. No reply is needed.",
+/**
+ * The connection test: a short made-up winterization preview built from the same title,
+ * escaping and home line as a real alert. Sent and edited as Telegram HTML.
+ */
+const sampleSection = (name: string, homes: [label: string, note: string][]) => [
+  "",
+  `<b>${esc(name)} · ${homesN(homes.length)}</b>`,
+  ...homes.map(([label, note]) => homeBullet(label, ` · ${esc(note)}`)),
+];
+export const TEST_HTML = [
+  `<b>${esc(`OKC · ${TITLE.freeze}`)}</b>`,
+  "<i>Sample only. No action needed.</i>",
+  "",
+  `<b>31°F</b> expected Thursday morning`,
+  ...sampleSection("Winterization list", [
+    ["Sample Oak House", "9 unbooked nights"],
+    ["Sample Maple House", "12 unbooked nights"],
+  ]),
+  ...sampleSection("Confirm occupancy", [["Sample Pine House", "calendar hold"]]),
 ].join("\n");
 
 /* ------------------------------ decisions ---------------------------- */

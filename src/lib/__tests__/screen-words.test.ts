@@ -67,6 +67,9 @@ const FROZEN: Record<string, Record<string, number>> = {
   },
   // Recovery policy version stamp. It is saved on every refund and credit record, so
   // renaming it would split their history.
+  // Weather Watch connection test (Dec 17): the approved wording is "Sample only. No action
+  // needed." with three made-up homes named Sample ..., so nobody reads it as a real alert.
+  "src/lib/weather-watch/plan.ts": { sample: 4 },
   "src/lib/recovery-policy.ts": { threshold: 1, longDash: 1 },
   // The previous repair policy version stamp, saved on older Work Orders and matched by
   // policyForVersion; renaming it would lose which policy they were decided under.
