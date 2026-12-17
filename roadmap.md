@@ -7,6 +7,7 @@
 - [x] Post-application full regression passed: 5,517 passed, 5 skipped, 0 failed across 612 files; final typecheck passed. Pre-application regression passed with 5,515 passing tests. Publishing approved by Emily Dec 16.
 
 - [ ] Fitzgerald verification on marked test work order 181626407 (Emily, Dec 17): capture had failed on every completed work order (database call lost its client); fixed with a regression check and the test captured. Signed-in send-back passed: review Sent back, Breezeway reopened to In Progress with one delivered comment, no homeowner details published. Approve not tested: the checklist has no individual answers (summary text is not part of the checklist read) and Approve needs at least one checked answer. Waits on Emily: individual answers saved, work order closed again, and approval to publish the capture fix. Scope showed Operations (home handed off, no linked Onboarding Task).
+- [ ] Emily approved publishing the capture fix Dec 17 00:45 UTC. Full suite after the fix: 5,563 passed, 5 skipped, 1 failed (screen wording check on the Weather Watch test message, from a separate change); corrected with identical message text.
 - [x] Publishing requested Dec 16 at 23:36 UTC for smart-stay-support.lovable.app after clean build/typecheck, no running build, zero unfinished email_job_runs and a fresh quick security scan (three warnings, no critical findings). Deployment completion not yet verified.
 
 # Ops Fix 1 of 3: clear stale work (Emily, Dec 15)

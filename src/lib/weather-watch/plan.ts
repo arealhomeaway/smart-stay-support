@@ -434,9 +434,13 @@ export function afterEventText(key: string, w: WarnState): string[] {
   ];
   return chunk(
     header,
-    w.homes.map((h) => `- ${h.label}${h.city ? `, ${h.city}` : ""}`),
+    w.homes.map((h) => plainHomeLine(h.label, h.city)),
     footer,
   );
+}
+/** One home per line; the test message uses it too, so both always read the same. */
+function plainHomeLine(label: string, city?: string | null): string {
+  return `- ${label}${city ? `, ${city}` : ""}`;
 }
 export const TEST_TEXT = [
   "ARHA Weather Watch: TEST ONLY",
@@ -445,7 +449,7 @@ export const TEST_TEXT = [
   "Hazard: Severe thunderstorm or hail",
   "Level: WARNING. Happening now or about to.",
   "Homes at risk, booked or not (1):",
-  "- TEST HOME 1 (not a real home), Test city",
+  plainHomeLine("TEST HOME 1 (not a real home)", "Test city"),
   "Next action: none. No reply is needed.",
 ].join("\n");
 
