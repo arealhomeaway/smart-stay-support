@@ -1,4 +1,11 @@
 # Breezeway review and approved homeowner details (approved plan, Dec 16)
+# Active Owner: 3400 N Fern Avenue two-card unlock (Emily, Dec 29)
+- [ ] Stage `docs/pending/fern-unlock-two-cards` to unlock A26 (floor-plan review) and A39 (homeowner service agreement) for Rachel/Mike Ramsey without touching onboarding tasks, other cards, portal layout, or sending owner notices/emails; isolated PGlite tests passing; waits on `Approved: apply fern-unlock-two-cards`, then verify portal as Rachel and as Mike.
+
+# Active Owner: multi-home enrollment guard fix + Runk enrollment (Emily, Dec 29)
+- [ ] Stage `docs/pending/ao-multi-home-enrollment` to update `guard_owner_enrollment_activation` (allow Directors and automatic enrollment, remove confirmed-closing requirement) and enroll 7408 N 159th East Ave and 6619 S. Aster Ave. into Runk program `f33946eb-ccdb-4466-b045-59994f48c1d6`, closing their `needs_attention` items with zero owner notices/welcome emails; isolated PGlite tests passing; waits on `Approved: apply ao-multi-home-enrollment` before live apply and before publishing.
+
+# Breezeway review and approved homeowner details (approved plan, Dec 16)
 - [x] Confirmed the checklist-response endpoint and read completed tasks without writing property records or Breezeway work.
 - [x] Staged additive capture/mapping/review/owner-publication storage with exact live-function capture, undo, preflight and checksums; top-level SQL parses locally.
 - [x] Built Admin mappings and the department-scoped shared review page over existing guarded actions; staged browser checks show no external writes.
