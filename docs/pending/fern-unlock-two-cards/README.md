@@ -1,6 +1,6 @@
 # Staged change: `fern-unlock-two-cards`
 
-Status: **Staged only — NOT applied to the live database.**
+Status: **APPLIED live Dec 29, 2026, 21:23:26 UTC** after Emily's exact approval. Audit row `9ca1c755-52de-4e32-a66c-d7fd81ea0bcf`. Data change only, no migration. Do not run again.
 Approval phrase to apply: `Approved: apply fern-unlock-two-cards`
 
 ## Purpose

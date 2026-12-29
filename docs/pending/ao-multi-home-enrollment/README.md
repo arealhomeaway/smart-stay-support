@@ -1,6 +1,6 @@
 # Staged change: `ao-multi-home-enrollment`
 
-Status: **Staged only — NOT applied to the live database.**
+Status: **APPLIED live Dec 29, 2026, 21:23:29 UTC** as `drizzle/migrations/0430_ao_multi_home_enrollment.sql` after Emily's exact approval. Audit row `2e049125-f042-4b61-8265-b0c1eecfecea`. Do not run again.
 Approval phrase to apply: `Approved: apply ao-multi-home-enrollment`
 
 ## Purpose

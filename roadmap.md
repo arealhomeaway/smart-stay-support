@@ -1,9 +1,9 @@
 # Breezeway review and approved homeowner details (approved plan, Dec 16)
 # Active Owner: 3400 N Fern Avenue two-card unlock (Emily, Dec 29)
-- [ ] Stage `docs/pending/fern-unlock-two-cards` to unlock A26 (floor-plan review) and A39 (homeowner service agreement) for Rachel/Mike Ramsey without touching onboarding tasks, other cards, portal layout, or sending owner notices/emails; isolated PGlite tests passing; waits on `Approved: apply fern-unlock-two-cards`, then verify portal as Rachel and as Mike.
+- [x] Applied `fern-unlock-two-cards` Dec 29 after exact approval: A26 and A39 open, the two onboarding tasks still open, other cards unchanged, 0 notices/emails, no reminder set. Read as each homeowner account in the database and through the read-only homeowner preview; neither homeowner's login was used.
 
 # Active Owner: multi-home enrollment guard fix + Runk enrollment (Emily, Dec 29)
-- [ ] Stage `docs/pending/ao-multi-home-enrollment` to update `guard_owner_enrollment_activation` (allow Directors and automatic enrollment, remove confirmed-closing requirement) and enroll 7408 N 159th East Ave and 6619 S. Aster Ave. into Runk program `f33946eb-ccdb-4466-b045-59994f48c1d6`, closing their `needs_attention` items with zero owner notices/welcome emails; isolated PGlite tests passing; waits on `Approved: apply ao-multi-home-enrollment` before live apply and before publishing.
+- [x] Applied `ao-multi-home-enrollment` Dec 29 as 0430 after exact approval: both homes included in the one Runk program, both setup items closed, 0 notices/welcome emails, homeowner preview lists all three homes. Card plans for the two new homes are not started (automatic plan off, as at 13800 N. Avery Ln.). Not published.
 
 # Breezeway review and approved homeowner details (approved plan, Dec 16)
 - [x] Confirmed the checklist-response endpoint and read completed tasks without writing property records or Breezeway work.
