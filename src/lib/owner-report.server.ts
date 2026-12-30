@@ -17,7 +17,10 @@ import { loadOwnerResponseReceipts } from "./owner-response-history.server";
 import { readOwnerParticipation } from "./owner-participation-reader.server";
 import { ownerReportAction } from "./owner-report-action";
 import { loadEntryLabels, loadReportWording } from "./report-v2.server";
-import { labelFor, wordingVersionLabel } from "./report-v2";
+import { EARLIER_ACTIVITY, labelFor, wordingVersionLabel } from "./report-v2";
+import { centralToday } from "./central-today";
+import { usCalendarDate } from "./dates";
+import { toCsv } from "./plan-csv";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { Client } from "./owner-participation.server";
 import { loadProgramAggregate, combinedMinutes } from "./owner-participation.server";
@@ -27,6 +30,8 @@ import {
   aggregateParticipationPeriod,
   countsTowardParticipation,
   participationYearTotals,
+  OWNER_GOAL_HOURS,
+  ownerGoalMet,
 } from "./owner-participation";
 
 export type ReportEntry = {
@@ -102,7 +107,10 @@ export async function buildOwnerReport(supabase: Client, programId: string) {
 
   const superseded = new Set(agg.entries.filter((e) => e.superseded).map((e) => e.id));
   const [labels, wording] = await Promise.all([
-    loadEntryLabels(supabase, agg.entries.map((e) => e.id)),
+    loadEntryLabels(
+      supabase,
+      agg.entries.map((e) => e.id),
+    ),
     loadReportWording(supabase),
   ]);
   const ownerFallback = p.ownerName ?? "Homeowner";
@@ -165,7 +173,9 @@ export async function buildOwnerReport(supabase: Client, programId: string) {
     outsidePeriodMinutes: combinedMinutes(outsidePeriod.filter((e) => e.counts)),
     sharedEntries: countable.filter((e) => e.shared).length,
     generalMinutes: combinedMinutes(countable.filter((e) => e.scope === "General")),
-    propertySpecificMinutes: combinedMinutes(countable.filter((e) => e.scope === "Property-specific")),
+    propertySpecificMinutes: combinedMinutes(
+      countable.filter((e) => e.scope === "Property-specific"),
+    ),
   };
   const windowRows = countable.map((e) => ({ entry_date: e.date, minutes: e.minutes }));
   const yearTotals = participationYearTotals(windowRows, closings, today).map((y) => ({
@@ -237,114 +247,106 @@ export async function buildOwnerReport(supabase: Client, programId: string) {
   };
 }
 
+/** "A26 Review the floor plan" reads "Review the floor plan"; card codes stay out of owner files. */
+function opportunityName(e: ReportEntry) {
+  if (e.opportunity) return e.opportunity;
+  return e.card === EARLIER_ACTIVITY ? "" : e.card.replace(/^[A-Z]{1,3}\d+\s+/, "");
+}
+
+/** Everything the homeowner wrote about one activity, on one line and never cut short. */
+function activityText(e: ReportEntry) {
+  const oneLine = (s: string) => s.replace(/\s+/g, " ").trim();
+  const title = oneLine(opportunityName(e));
+  const note = oneLine(e.activity);
+  const named = !title || note.toLowerCase().startsWith(title.toLowerCase());
+  // Stored files carry a generated prefix; people know them by the name they uploaded.
+  const file = e.evidence.replace(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-?/i, "");
+  return [
+    named ? note : note ? `${title}: ${note}` : title,
+    oneLine(e.detail),
+    file ? `File: ${file}` : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export type ReportLine = {
+  date: string;
+  home: string;
+  activity: string;
+  hours: number;
+  loggedBy: string;
+};
+
+/**
+ * The one layout behind the spreadsheet and the PDF: a short summary, then one
+ * line per activity, oldest first. An entry replaced by a correction is left
+ * out, so the lines account for the whole total.
+ */
+export function reportLayout(report: OwnerReport) {
+  const lines = (entries: ReportEntry[]): ReportLine[] =>
+    entries
+      .filter((e) => e.counts)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((e) => ({
+        date: usCalendarDate(e.date),
+        home: e.properties.join("; ") || "General",
+        activity: activityText(e),
+        hours: e.hours,
+        loggedBy: e.loggedBy,
+      }));
+  const { startedOn, endsOn } = report.program;
+  const summary: [string, string | number][] = [
+    ["Homeowner", report.program.ownerName],
+    [
+      report.properties.length === 1 ? "Home" : "Homes",
+      report.properties.map((p) => p.name).join("; ") || "None yet",
+    ],
+    [
+      "Program dates",
+      startedOn ? `${usCalendarDate(startedOn)} to ${usCalendarDate(endsOn)}` : "Not started",
+    ],
+    ["Total hours", report.totals.reportedHours],
+    ...(report.yearTotals.length > 1
+      ? report.yearTotals.map((y): [string, number] => [`Hours in ${y.year}`, y.hours])
+      : []),
+    ...(report.totals.outsidePeriodHours > 0
+      ? [["Hours outside the program dates", report.totals.outsidePeriodHours] as [string, number]]
+      : []),
+    [
+      `Goal: more than ${OWNER_GOAL_HOURS} hours`,
+      ownerGoalMet(report.totals.reportedMinutes)
+        ? "Goal met"
+        : `${report.totals.reportedHours} of ${OWNER_GOAL_HOURS} hours`,
+    ],
+    ["Report date", usCalendarDate(centralToday(new Date(report.generatedAt)))],
+  ];
+  return { summary, activities: lines(report.entries), outside: lines(report.outsidePeriod) };
+}
+
+const REPORT_COLUMNS = ["Date", "Home", "Activity", "Hours", "Logged by"];
+const ROUNDING_NOTE =
+  "Hours on each line are rounded to two decimals. The total uses the exact minutes.";
+const OUTSIDE_HEADING = "Logged outside the program dates (not in the total)";
+
 export function reportCsv(report: OwnerReport) {
-  const esc = (v: string | number | boolean) => `"${String(v).replace(/"/g, '""')}"`;
-  const head = [
-    "entry_date",
-    "activity",
-    "participation_opportunity",
-    "action_type",
-    "source",
-    "detail",
-    "duration_minutes",
-    "duration_hours",
-    "properties",
-    "shared_activity",
-    "review_status",
-    "counts_toward_reported_hours",
-    "within_program_period",
-    "note",
-    "evidence_file",
-    "entry_scope",
-    "record_type",
-    "record_id",
-    "response_recorded_at",
-    "property_id",
-    "ticket_id",
-    "review_id",
-    "narrative_revision",
-    "logged_by",
-    "library_card",
-  ];
-  const rows = [...report.entries, ...report.outsidePeriod].map((e) =>
+  const { summary, activities, outside } = reportLayout(report);
+  const cells = (l: ReportLine) => [l.date, l.home, l.activity, l.hours, l.loggedBy];
+  return toCsv(
+    [`Hours & Participation Report: ${report.kind === "final" ? "Year-end" : "Progress"}`],
     [
-      e.date,
-      e.activity,
-      e.opportunity,
-      e.action,
-      e.source,
-      e.detail,
-      e.minutes,
-      e.hours,
-      e.properties.join(" | "),
-      e.shared ? "yes" : "no",
-      e.status,
-      e.counts && e.inPeriod ? "yes" : "no",
-      e.inPeriod ? "yes" : "no",
-      e.reason,
-      e.evidence,
-      e.scope,
-      "time_entry",
-      e.id,
-      "",
-      "",
-      "",
-      "",
-      "",
-      e.loggedBy,
-      e.card,
-    ]
-      .map(esc)
-      .join(","),
+      ...summary,
+      [],
+      REPORT_COLUMNS,
+      ...activities.map(cells),
+      ...(outside.length ? [[], [OUTSIDE_HEADING], REPORT_COLUMNS, ...outside.map(cells)] : []),
+      [],
+      ["How to read this report"],
+      [ROUNDING_NOTE],
+      ...report.wording.sentences.map((sentence) => [sentence]),
+      [wordingVersionLabel(report.wording)],
+    ],
   );
-  const responseRows = report.responses.map((receipt) =>
-    [
-      "",
-      "Review response",
-      "",
-      "Review",
-      "Participation history",
-      [receipt.response, reviewedOwnerUpdateText(receipt.ownerUpdate)].filter(Boolean).join(" · "),
-      "",
-      "",
-      receipt.propertyName,
-      "no",
-      "Recorded response",
-      "no",
-      receipt.inPeriod ? "yes" : "no",
-      "Response history only; no participation hours added.",
-      "",
-      "",
-      "review_response",
-      receipt.id,
-      receipt.createdAt,
-      receipt.propertyId ?? "",
-      receipt.ticketId ?? "",
-      receipt.reviewId ?? "",
-      receipt.ownerUpdate?.revision ?? "",
-      "",
-      "",
-    ]
-      .map(esc)
-      .join(","),
-  );
-  const meta = [
-    `# ARHA Hours & Participation Report (${report.kind === "final" ? "end of period" : "progress"})`,
-    `# Owner,${report.program.ownerName}`,
-    `# Program period,${report.program.startedOn ?? "not started"} to ${report.program.endsOn ?? "n/a"}`,
-    `# Figures as of,${report.generatedAt}`,
-    `# Combined hours (each activity once),${report.totals.reportedHours}`,
-    `# Property-specific line items (hours),${report.totals.propertySpecificHours}`,
-    `# General line items (hours),${report.totals.generalHours}`,
-    ...report.yearTotals.map((y) => `# Shared participation total: ${y.year} (each activity once),${y.hours}`),
-    `# Progress toward more than 100 hours; not a tax qualification result`,
-    `# Awaiting review hours,${report.totals.pendingHours}`,
-    `# Returned hours (not counted),${report.totals.returnedHours}`,
-    `# Superseded hours (not counted),${report.totals.supersededHours}`,
-    `# Report wording,${wordingVersionLabel(report.wording)}`,
-    ...report.wording.sentences.map((n) => `# ${n.replace(/,/g, ";")}`),
-  ];
-  return [...meta, head.join(","), ...rows, ...responseRows].join("\n");
 }
 
 const TEAL = rgb(0.075, 0.455, 0.478);
@@ -393,7 +395,21 @@ export async function reportPdf(report: OwnerReport) {
   const wrap = (s: string, width: number, size: number, f = font) => {
     const out: string[] = [];
     let line = "";
-    for (const word of clean(s).split(" ")) {
+    // A link or other unbroken text wider than its column is split so it stays inside it.
+    const words = clean(s)
+      .split(" ")
+      .flatMap((word) => {
+        const parts: string[] = [];
+        let part = "";
+        for (const c of word) {
+          if (part && f.widthOfTextAtSize(part + c, size) > width) {
+            parts.push(part);
+            part = c;
+          } else part += c;
+        }
+        return [...parts, part];
+      });
+    for (const word of words) {
       const next = line ? `${line} ${word}` : word;
       if (f.widthOfTextAtSize(next, size) > width && line) {
         out.push(line);
@@ -446,188 +462,101 @@ export async function reportPdf(report: OwnerReport) {
   });
   y = H - 120;
 
+  const { summary, activities, outside } = reportLayout(report);
   text(report.program.ownerName, { size: 14, f: bold });
-  space(16);
-  text(
-    `Program period: ${report.program.startedOn ?? "not started"} to ${report.program.endsOn ?? "n/a"} · Day ${report.program.day} of ${report.program.totalDays}`,
-    { size: 9, color: MUTED },
-  );
-  space(13);
-  text(`Figures as of: ${report.generatedAt.replace("T", " ").slice(0, 16)} UTC`, {
-    size: 9,
-    color: MUTED,
-  });
-
-  heading("Participating properties");
-  if (report.properties.length === 0) para("No properties are attached to this program yet.");
-  for (const prop of report.properties) {
-    space(13);
-    text(`• ${prop.name}${prop.address ? ` · ${prop.address}` : ""}`, { size: 9.5 });
-  }
-
-  heading("Totals");
-  const totals: [string, string, string][] = [
-    [
-      "Combined hours",
-      `${report.totals.reportedHours}`,
-      "All recorded activities in the period, each counted once",
-    ],
-    [
-      "Returned entries",
-      `${report.totals.returnedHours}`,
-      "Not counted until the homeowner corrects and resubmits",
-    ],
-    [
-      "Superseded by corrections",
-      `${report.totals.supersededHours}`,
-      "Replaced by an amending entry; never counted twice",
-    ],
-    [
-      "Outside program period",
-      `${report.totals.outsidePeriodHours}`,
-      "Listed separately; excluded from the totals above",
-    ],
-  ];
-  for (const [label, value, note] of totals) {
-    space(14);
-    text(label, { size: 9.5, f: bold });
-    text(`${value} hrs`, { size: 9.5, f: bold, x: 210 });
-    text(note, { size: 8.5, color: MUTED, x: 275 });
-  }
-  space(14);
-  text("Of which General", { size: 9.5 });
-  text(`${report.totals.generalHours} hrs`, { size: 9.5, x: 210 });
-  text("Not tagged to a home", { size: 8.5, color: MUTED, x: 275 });
-  if (report.yearTotals.length) {
-    heading("Shared participation total by calendar year");
-    for (const y of report.yearTotals) {
+  space(6);
+  for (const [label, value] of summary.slice(1)) {
+    wrap(String(value), W - M - 190, 9.5).forEach((line, i) => {
       space(14);
-      text(`${y.year} participation year`, { size: 9.5, f: bold });
-      text(`${y.hours} hrs`, { size: 9.5, f: bold, x: 210 });
-      text("All homes closing that year; each activity once", { size: 8.5, color: MUTED, x: 275 });
-    }
-    space(14);
-    text("Progress toward more than 100 hours. Not a tax qualification result.", { size: 8.5, color: MUTED });
+      if (i === 0) text(label, { size: 9.5, color: MUTED });
+      text(line, { size: 9.5, f: bold, x: 190 });
+    });
   }
 
-  heading("Participation detail");
-  para(
-    `${report.entries.length} entries within the program period. Shared activities (${report.totals.sharedEntries}) are counted once in the combined total and list every home they covered.`,
-  );
-  space(8);
-  const cols = [M, M + 56, M + 232, M + 316, M + 356, M + 440] as const;
-  const fit = (raw: string, maxWidth: number, size = 8) => {
-    const s = clean(raw);
-    if (font.widthOfTextAtSize(s, size) <= maxWidth) return s;
-    let out = s;
-    while (out.length > 1 && font.widthOfTextAtSize(`${out}...`, size) > maxWidth) {
-      out = out.slice(0, -1);
-    }
-    return `${out}...`;
-  };
-
-  const shortStatus = (s: string) => (s.startsWith("Superseded") ? "Superseded" : s);
+  const cols = [
+    { x: M, w: 54 },
+    { x: M + 60, w: 96 },
+    { x: M + 162, w: 232 },
+    { x: M + 406, w: 34 },
+    { x: M + 446, w: 70 },
+  ] as const;
   const rowHead = () => {
     space(14);
-    text("Date", { size: 8, f: bold, x: cols[0] });
-    text("Activity", { size: 8, f: bold, x: cols[1] });
-    text("Type", { size: 8, f: bold, x: cols[2] });
-    text("Hours", { size: 8, f: bold, x: cols[3] });
-    text("Homes", { size: 8, f: bold, x: cols[4] });
-    text("Status", { size: 8, f: bold, x: cols[5] });
+    REPORT_COLUMNS.forEach((label, i) => text(label, { size: 8, f: bold, x: cols[i]!.x }));
+    space(4);
   };
-  rowHead();
-  for (const e of report.entries) {
-    space(12);
-    text(e.date, { size: 8, x: cols[0] });
-    text(fit(e.activity, 168), { size: 8, x: cols[1] });
-    text(fit(`${e.action} · ${e.source}`, 78), { size: 8, color: MUTED, x: cols[2] });
-    text(String(e.hours), { size: 8, x: cols[3] });
-    text(e.shared ? `${e.properties.length} shared` : fit(e.properties[0] ?? "-", 78), {
-      size: 8,
-      x: cols[4],
-    });
-    text(fit(shortStatus(e.status), 84), {
-      size: 8,
-      x: cols[5],
-      color: e.counts ? INK : MUTED,
-    });
-    space(10);
-    text(fit(`${e.card} · Logged by ${e.loggedBy}`, W - M * 2 - 56, 7), { size: 7, color: MUTED, x: cols[1] });
-  }
-
-  if (report.entries.length === 0) para("No entries recorded in this period yet.");
-
-  if (report.outsidePeriod.length > 0) {
-    heading("Entries outside the program period");
-    para(
-      "Recorded by the homeowner but dated outside the configured window. Excluded from all totals above.",
-    );
+  /** Full notes: cells wrap, and a long note continues on the next page under the same headings. */
+  const table = (lines: ReportLine[]) => {
     rowHead();
-    for (const e of report.outsidePeriod) {
-      space(12);
-      text(e.date, { size: 8, x: cols[0] });
-      text(fit(e.activity, 168), { size: 8, x: cols[1] });
-      text(fit(`${e.action} · ${e.source}`, 78), { size: 8, color: MUTED, x: cols[2] });
-      text(String(e.hours), { size: 8, x: cols[3] });
-      text("Not set", { size: 8, x: cols[4] });
-      text("Outside period", { size: 8, x: cols[5], color: MUTED });
-      space(10);
-      text(fit(`${e.card} · Logged by ${e.loggedBy}`, W - M * 2 - 56, 7), { size: 7, color: MUTED, x: cols[1] });
+    for (const l of lines) {
+      const cells = [l.date, l.home, l.activity, String(l.hours), l.loggedBy].map((value, i) =>
+        wrap(value, cols[i]!.w, 8),
+      );
+      const height = Math.max(...cells.map((c) => c.length));
+      const fits = height * 10 <= H - M * 2 - 60;
+      if (fits && y - height * 10 - 4 < M + 24) {
+        newPage();
+        rowHead();
+      }
+      space(4);
+      for (let i = 0; i < height; i += 1) {
+        if (y - 10 < M + 24) {
+          newPage();
+          rowHead();
+        }
+        space(10);
+        cells.forEach((c, k) => {
+          const line = c[i];
+          if (line) text(line, { size: 8, x: cols[k]!.x });
+        });
+      }
+    }
+  };
+
+  heading("Activities");
+  if (activities.length) table(activities);
+  else para("No activities logged yet.");
+  if (outside.length) {
+    heading(OUTSIDE_HEADING);
+    table(outside);
+  }
+
+  // Answers the homeowner gave on their opportunities. A record only; they never add hours.
+  const answers = [
+    ...report.responses.map((r) => ({
+      date: r.createdAt.slice(0, 10),
+      title: r.propertyName,
+      body:
+        [r.response, reviewedOwnerUpdateText(r.ownerUpdate)].filter(Boolean).join(" · ") ||
+        "Reviewed",
+      inPeriod: r.inPeriod,
+    })),
+    ...report.actions
+      .filter((a) => a.kind === "owner decision")
+      .map((a) => ({
+        date: a.date,
+        title: "",
+        body: [a.summary.replace(/ · responded$/, ""), a.document].filter(Boolean).join(" · "),
+        inPeriod: true,
+      })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  if (answers.length) {
+    heading("Your answers and decisions");
+    para("These are kept for your records and do not add hours.");
+    for (const a of answers) {
+      space(4);
+      para(
+        [usCalendarDate(a.date), a.title, a.inPeriod ? "" : "Outside program dates", a.body]
+          .filter(Boolean)
+          .join(" · "),
+        8.5,
+        INK,
+      );
     }
   }
-
-  const reviewedEntries = [...report.entries, ...report.outsidePeriod].filter(
-    (entry) => entry.reviewedUpdate,
-  );
-  if (reviewedEntries.length) {
-    heading("Owner updates retained with participation");
-    for (const entry of reviewedEntries) {
-      para(`${entry.date} · ${entry.activity} · ${entry.status}`, 9);
-      para(entry.reviewedUpdate!, 9);
-    }
-  }
-
-  heading("Recorded participation actions");
-  para(
-    "Approvals, returns, corrections and owner decisions. These are a record of review activity and never generate hours.",
-  );
-  for (const a of report.actions) {
-    para(`${a.date} · ${a.kind}: ${a.summary}`, 9);
-    if (a.document) para(a.document, 8);
-  }
-  if (report.actions.length === 0) para("No review actions recorded yet.");
-
-  heading("Retained owner review responses");
-  para(
-    "These responses retain the narrative reviewed at the time. They add no participation hours.",
-  );
-  for (const receipt of report.responses) {
-    const paragraphs: [string, number][] = [
-      [
-        `${receipt.createdAt.slice(0, 10)} · ${receipt.propertyName}${receipt.inPeriod ? "" : " · Outside program period"}`,
-        9,
-      ],
-      ...(receipt.ticketId ? [[`Ticket: ${receipt.ticketId}`, 8] as [string, number]] : []),
-      [receipt.response || "Review acknowledged without a note.", 9],
-      [
-        reviewedOwnerUpdateText(receipt.ownerUpdate) ||
-          "No narrative revision was retained with this response.",
-        9,
-      ],
-    ];
-    const height = paragraphs.reduce(
-      (total, [value, size]) => total + wrap(value, W - M * 2, size).length * (size + 3),
-      8,
-    );
-    // Keep short receipts together; long narratives may continue across pages without truncation.
-    if (height <= H - M * 2 - 24 && y - height < M + 24) newPage();
-    for (const [value, size] of paragraphs) para(value, size);
-    space(8);
-  }
-  if (report.responses.length === 0) para("No review responses recorded yet.");
 
   heading("How to read this report");
+  para(`• ${ROUNDING_NOTE}`, 8.5);
   for (const n of report.wording.sentences) para(`• ${n}`, 8.5);
   para(wordingVersionLabel(report.wording), 7.5);
 

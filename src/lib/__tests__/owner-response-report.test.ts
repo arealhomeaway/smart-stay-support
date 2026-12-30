@@ -6,6 +6,7 @@ import {
 import { expect, it } from "bun:test";
 import { buildOwnerReport, reportCsv, reportPdf } from "../owner-report.server";
 import { PDFDocument } from "pdf-lib";
+import { pdfText } from "./pdf-text";
 
 function reportDatabase(includePrivateEvents = false) {
   const events = Array.from({ length: 205 }, (_, i) => ({
@@ -107,13 +108,19 @@ it("exports all response revisions without creating time entries or substituting
   expect(report.totals.reportedHours).toBe(0);
   expect(report.entries.length).toBe(0);
   expect(report.actions.length).toBe(0);
+  // Dec 30: the spreadsheet is a summary plus one row per activity; responses stay in the PDF.
   const csv = reportCsv(report);
-  expect(csv).toContain("Original outcome 204");
-  expect(csv).toContain('"review_response","receipt-204"');
   expect(csv.includes("LATEST TEXT")).toBe(false);
   expect(csv.includes("PRIVATE")).toBe(false);
-  const pdf = await PDFDocument.load(await reportPdf(report));
+  const bytes = await reportPdf(report);
+  const pdf = await PDFDocument.load(bytes);
   expect(pdf.getPageCount() > 1).toBe(true);
+  const text = (await pdfText(bytes)).replace(/\s+/g, " ");
+  for (let i = 0; i < 205; i += 1) expect(text).toContain(`I reviewed item ${i} `);
+  expect(text).toContain("Original outcome 204");
+  expect(text.includes("receipt-204")).toBe(false);
+  expect(text.includes("LATEST TEXT")).toBe(false);
+  expect(text.includes("PRIVATE")).toBe(false);
 });
 
 it("excludes private program audit narratives from the complete owner report", async () => {

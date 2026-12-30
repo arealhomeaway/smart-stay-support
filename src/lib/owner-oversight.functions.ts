@@ -33,7 +33,8 @@ export const ownerOversight = createServerFn({ method: "GET" })
       entityType: "owner_program_oversight",
       recordCount: result.rows.length,
     });
-    return result;
+    const { withHomeCleaning } = await import("./cleaning-comparison.server");
+    return { ...result, rows: await withHomeCleaning(result.rows) };
   });
 
 /** Read the alert thresholds for the oversight screen. */

@@ -1,4 +1,5 @@
 import { programLengthDays } from "./owner-participation";
+import type { HomeCleaning } from "./cleaning-comparison";
 import { matchesPropertySearch, type PropertyLabelFields } from "./property-label";
 /**
  * Supervisor oversight for the Active Owner participation program.
@@ -36,7 +37,8 @@ export type OversightInput = {
   openTasks: number;
   lastOwnerActivityAt: string | null;
   lastNotificationAt: string | null;
-  properties: (PropertyLabelFields & { id: string; name: string })[];
+  /** `cleaning` is staff only; null means it could not be read. */
+  properties: (PropertyLabelFields & { id: string; name: string; cleaning?: HomeCleaning | null })[];
 };
 
 export type OversightRow = OversightInput & {

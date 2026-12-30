@@ -1,6 +1,8 @@
 # Active Owner report downloads (Emily, Dec 30)
-- [x] PDF stopped on line breaks or symbols in an activity note (Linder, Loutos, Syska, Ramsey). Fixed; publish needs Emily's approval.
-- [ ] Waiting for Emily's approval of the plan: readable CSV and matching PDF for homeowners, cleaning hours beside homeowner hours for staff only on Program oversight.
+- [x] PDF stopped on line breaks or symbols in an activity note (Linder, Loutos, Syska, Ramsey). Fixed; Emily approved publishing and the assistant published it Dec 30.
+- [x] Built after Emily's approval Dec 30: homeowner CSV and PDF share one layout (short summary, one row per activity, full notes); cleaning hours beside homeowner hours on Program oversight and its three downloads, staff only. No database change.
+- [ ] Publish the report build: waits on Emily's approval.
+- [ ] Before final reports are released: a Director or Admin reviews the cleaning time in STR cleaner time and marks D&A General Services LLC and ModMaids as companies, otherwise the final report counts their repeated time.
 
 # Delete 13800 N. Avery Ln., contract fell through (Emily, Dec 30)
 - [x] Found the exact refusal reasons with the live check: OwnerRez ID, one empty budget, Active Owner and other linked records.

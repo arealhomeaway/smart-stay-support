@@ -9,6 +9,8 @@
 
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { usDate } from "./dates";
+import { programLengthDays } from "./owner-participation";
+import { cleaningFigures, cleaningStatus } from "./cleaning-comparison";
 import { oversightSummary, daysSinceContact, type OversightRow } from "./owner-oversight";
 
 function cell(value: string | number | null | undefined): string {
@@ -31,6 +33,33 @@ function checkpointLabel(row: OversightRow): string {
   return `Day ${row.nextCheckpoint.day} in ${row.nextCheckpoint.daysAway} days`;
 }
 
+type Home = OversightRow["properties"][number];
+
+/** Cleaning columns for one home; blank figures always come with the reason. */
+function cleaningCells(home: Home | null): (string | number)[] {
+  if (!home) return ["", "", "", ""];
+  const f = cleaningFigures(home.cleaning);
+  return [
+    f?.all ?? "",
+    f?.highest ?? "",
+    cleaningStatus(home.cleaning),
+    home.cleaning?.trackedFrom ? usDate(home.cleaning.trackedFrom) : "",
+  ];
+}
+
+/** Each home's cleaning hours in words, for the one-line-per-homeowner file. */
+function cleaningByHome(row: OversightRow): string {
+  return row.properties
+    .map((home) => {
+      const f = cleaningFigures(home.cleaning);
+      const status = cleaningStatus(home.cleaning);
+      return f
+        ? `${home.name}: all cleaners ${f.all} hrs, highest single cleaner ${f.highest} hrs (${status})`
+        : `${home.name}: ${status}`;
+    })
+    .join("; ");
+}
+
 /** One line per enrolled homeowner — the dashboard as a spreadsheet. */
 export function oversightCsv(rows: OversightRow[], now: Date = new Date()): string {
   return toCsv(
@@ -41,7 +70,8 @@ export function oversightCsv(rows: OversightRow[], now: Date = new Date()): stri
       "Enrolled",
       "Day in program",
       "Days left",
-      "Hours reported",
+      "Homeowner hours",
+      "Cleaning hours by home",
       "Target hours",
       "Pace benchmark today",
       "Pacing",
@@ -61,6 +91,7 @@ export function oversightCsv(rows: OversightRow[], now: Date = new Date()): stri
       r.day,
       r.daysLeft,
       r.reportedHours,
+      cleaningByHome(r),
       r.targetHours,
       r.benchmark,
       r.health.label,
@@ -79,16 +110,18 @@ export function oversightCsv(rows: OversightRow[], now: Date = new Date()): stri
 export function oversightPropertiesCsv(rows: OversightRow[], now: Date = new Date()): string {
   const lines: (string | number | null)[][] = [];
   for (const r of rows) {
-    const homes = r.properties.length ? r.properties : [{ id: "", name: "No home linked yet" }];
+    const homes: (Home | null)[] = r.properties.length ? r.properties : [null];
     for (const home of homes) {
       lines.push([
-        home.name,
+        home?.name ?? "No home linked yet",
         r.ownerName ?? "Unnamed homeowner",
         r.ownerEmail ?? "",
         r.startedOn ? usDate(r.startedOn) : "",
         r.day,
         r.daysLeft,
         r.reportedHours,
+        r.properties.length > 1 ? "Yes" : "No",
+        ...cleaningCells(home),
         r.targetHours,
         r.health.label,
         checkpointLabel(r),
@@ -105,7 +138,12 @@ export function oversightPropertiesCsv(rows: OversightRow[], now: Date = new Dat
       "Enrolled",
       "Day in program",
       "Days left",
-      "Hours reported",
+      "Homeowner hours",
+      "Homeowner hours shared across homes",
+      "Cleaning hours (all cleaners)",
+      "Cleaning hours (highest single cleaner)",
+      "Cleaning hours status",
+      "Cleaning tracked since",
       "Target hours",
       "Pacing",
       "Next checkpoint",
@@ -134,7 +172,7 @@ export async function oversightPdf(
   const summary = oversightSummary(rows);
 
   let page = pdf.addPage([792, 612]);
-  let y = 560;
+  let y = 546;
   const header = () => {
     page.drawRectangle({ x: 0, y: 566, width: 792, height: 46, color: navy });
     page.drawText("ACTIVE OWNER PROGRAM OVERSIGHT", {
@@ -164,8 +202,8 @@ export async function oversightPdf(
   );
   y -= 26;
 
-  const cols = [38, 220, 330, 415, 500, 600] as const;
-  const heads = ["Homeowner / homes", "Hours", "Day", "Pacing", "Next checkpoint", "Last contact"];
+  const cols = [38, 220, 325, 395, 485, 620] as const;
+  const heads = ["Homeowner / homes", "Homeowner hours", "Day", "Pacing", "Next checkpoint", "Last contact"];
   const drawHeadRow = () => {
     heads.forEach((h, i) => {
       page.drawText(h, { x: cols[i]!, y, size: 9, font: bold, color: navy });
@@ -182,16 +220,17 @@ export async function oversightPdf(
   drawHeadRow();
 
   for (const r of rows) {
-    if (y < 60) {
+    // Keep a homeowner and their homes together on one page.
+    if (y < 60 + r.properties.length * 13) {
       page = pdf.addPage([792, 612]);
-      y = 560;
+      y = 546;
       header();
       drawHeadRow();
     }
     const values = [
       ascii(r.ownerName ?? "Unnamed homeowner").slice(0, 34),
       `${r.reportedHours} / ${r.targetHours} hrs`,
-      `${r.day} of 90`,
+      `${r.day} of ${programLengthDays(r.startedOn)}`,
       ascii(r.health.label),
       ascii(checkpointLabel(r)).slice(0, 26),
       ascii(contactLabel(r, now)).slice(0, 24),
@@ -204,7 +243,20 @@ export async function oversightPdf(
       r.openTasks > 0 ? ` · ${r.openTasks} waiting on the owner` : ""
     }`;
     page.drawText(ascii(sub).slice(0, 96), { x: 38, y, size: 8.5, font: regular, color: muted });
-    y -= 16;
+    for (const home of r.properties) {
+      const f = cleaningFigures(home.cleaning);
+      y -= 13;
+      page.drawText(ascii(home.name).slice(0, 34), { x: 50, y, size: 8.5, font: regular });
+      page.drawText(
+        ascii(
+          f
+            ? `All cleaners ${f.all} hrs  |  Highest single cleaner ${f.highest} hrs  |  ${cleaningStatus(home.cleaning)}`
+            : cleaningStatus(home.cleaning),
+        ),
+        { x: 220, y, size: 8.5, font: regular },
+      );
+    }
+    y -= 20;
   }
 
   if (!rows.length) {

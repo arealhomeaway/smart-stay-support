@@ -6,8 +6,7 @@
  * Synthetic data only — no real program, homeowner or record.
  */
 import { expect, it } from "bun:test";
-import { inflateSync } from "node:zlib";
-import { PDFDocument } from "pdf-lib";
+import { pdfText } from "./pdf-text";
 import { ownerProgramFixture, ownerEnrollmentFixture } from "./owner-program-reader-fixture";
 import { loadProgramAggregate } from "../owner-participation.server";
 import {
@@ -137,29 +136,6 @@ function database() {
   };
 }
 
-/** Text drawn in the PDF (content streams inflated, hex strings decoded). */
-async function pdfText(bytes: Uint8Array) {
-  const doc = await PDFDocument.load(bytes);
-  let out = "";
-  for (const page of doc.getPages()) {
-    const contents = page.node.Contents();
-    const streams = contents && "asArray" in contents ? (contents as { asArray(): unknown[] }).asArray() : [contents];
-    for (const ref of streams) {
-      const stream = doc.context.lookup(ref as never) as { contents?: Uint8Array } | undefined;
-      if (!stream?.contents) continue;
-      let raw: Buffer;
-      try {
-        raw = inflateSync(stream.contents);
-      } catch {
-        raw = Buffer.from(stream.contents);
-      }
-      for (const m of raw.toString("latin1").matchAll(/<([0-9A-Fa-f]+)>\s*Tj/g))
-        out += Buffer.from(m[1]!, "hex").toString("latin1") + "\n";
-    }
-  }
-  return out;
-}
-
 const MINUTES = 530;
 const HOURS = hoursFromMinutes(MINUTES); // 8.83
 
@@ -217,16 +193,43 @@ it("CSV: 530 total; in-period flags on entries and homeowner responses", async (
   expect(flags).toEqual({ "resp-in": true, "resp-out": false });
 
   const csv = reportCsv(report);
-  expect(csv).toContain(`# Combined hours (each activity once),${HOURS}`);
-  expect(csv).toContain(`# Shared participation total: 2026 (each activity once),${HOURS}`);
+  expect(csv).toContain(`Total hours,${HOURS}`);
+  expect(csv).toContain("Hours outside the program dates,0.75");
+  // One row per effective entry, adding up to the total; the replaced original is left out.
+  const rows = csv.split("\r\n").filter((l) => /^\d\d\/\d\d\/2026,/.test(l));
+  expect(rows.length).toBe(7);
+  expect(csv.includes("e4-original")).toBe(false);
+  expect(csv.indexOf("06/01/2025") > csv.indexOf("not in the total")).toBe(true);
 });
 
 it("PDF: same 530 total; prior-year response marked outside the period", async () => {
   const report = await buildOwnerReport(database() as never, PROGRAM);
   const text = await pdfText(await reportPdf(report));
   expect(text).toContain(String(HOURS));
-  expect(/2025-06-02[^\n]*Outside program period/.test(text)).toBe(true);
-  expect(/2026-10-08[^\n]*Outside program period/.test(text)).toBe(false);
+  expect(/06\/02\/2025[^\n]*Outside program dates/.test(text)).toBe(true);
+  expect(/10\/08\/2026[^\n]*In-year response/.test(text)).toBe(true);
+  expect(/10\/08\/2026[^\n]*Outside program dates/.test(text)).toBe(false);
+});
+
+it("PDF and CSV: a long note is kept in full and card codes are left out", async () => {
+  const report = await buildOwnerReport(database() as never, PROGRAM);
+  const first = report.entries[0]!;
+  const note = `${Array.from({ length: 900 }, (_, i) => `word${i}`).join(" ")} https://example.test/${"x".repeat(300)} last words`;
+  const long = {
+    ...report,
+    entries: [
+      { ...first, activity: note, card: "A26 Review the floor plan", evidence: "05bf43cd-64ea-4d02-9180-892665b53495-Events.xlsx" },
+      ...report.entries.slice(1),
+    ],
+  };
+  const text = (await pdfText(await reportPdf(long))).replace(/\s+/g, " ");
+  for (const word of ["word0", "word450", "word899"]) expect(text).toContain(word);
+  expect((text.match(/x/g) ?? []).length >= 300).toBe(true);
+  expect(text).toContain("last words");
+  const csv = reportCsv(long);
+  expect(csv).toContain(`Review the floor plan: ${note} · File: Events.xlsx`);
+  expect(csv.includes("A26")).toBe(false);
+  expect(csv.includes("05bf43cd")).toBe(false);
 });
 
 it("PDF: line breaks, emoji and symbols in a homeowner's note never stop the report", async () => {

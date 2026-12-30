@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { ownerOversight } from "@/lib/owner-oversight.functions";
 import { useDemo } from "@/components/DemoProvider";
+import { HomeCleaningHours } from "@/components/owner/HomeCleaningHours";
 import { usDate } from "@/lib/dates";
 import { OWNER_GOAL_HOURS, programLengthDays } from "@/lib/owner-participation";
 import {
@@ -406,6 +407,7 @@ function OwnerOversightPage() {
                       </p>
                     </div>
                   </div>
+                  <HomeCleaningHours homes={row.properties} homeownerHours={row.reportedHours} />
                 </Link>
               </li>
             ))}
