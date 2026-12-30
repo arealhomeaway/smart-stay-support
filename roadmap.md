@@ -1,11 +1,12 @@
 # Delete 13800 N. Avery Ln., contract fell through (Emily, Dec 30)
 - [x] Found the exact refusal reasons with the live check: OwnerRez ID, one empty budget, Active Owner and other linked records.
 - [x] Staged and practiced `property-delete-fell-through` (rule) and `avery-delete` (this home) on an isolated full-structure copy, with undo.
-- [ ] Waiting for Emily: `Approved: apply property-delete-fell-through`, then `Approved: apply avery-delete`. On apply, update register H9 and the saved deletion rule. Nothing to publish.
-- [ ] Waiting for Emily: who turns off OwnerRez listing 505149 and Breezeway home 1596953; keep the Runk program start at Jan 8, 2027 or move it; start opportunity plans for the other two Runk homes.
+- [x] Applied `property-delete-fell-through` (0431) and `avery-delete` Dec 30 after exact approvals: Avery removed via the checked Delete property action (`property.deleted` audit `0213080e-6876-4145-ad01-b53c31fec9d0`), permanent snapshot saved, Runk program active starting Jan 8, 2027 with main home moved to 7408 N 159th East Ave and both remaining homes untouched, 0 new notices/emails, homeowner preview shows 0 open cards and no Avery. Updated register H9 and saved deletion rule. Nothing to publish.
+- [x] Emily answered the three Avery questions (Dec 30): Kati will turn off Avery in OwnerRez and Breezeway; Runk keeps its Jan 8, 2027 start date; start opportunity plans for 7408 N 159th East Ave and 6619 S. Aster Ave.
+- [ ] Staged `runk-start-opportunity-plans` (7408 N 159th East Ave and 6619 S. Aster Ave., 69 cards each, silent start with zero notices/emails per Emily's Dec 30 instruction). Isolated SQL tests pass. Waiting for Emily: `Approved: apply runk-start-opportunity-plans`.
 
 # Active Owner: 3400 N Fern Avenue service-agreement staff closure (Emily, Dec 30)
-- [ ] Staged `fern-close-service-agreement` for approval: close only A39 through the canonical staff-close action, leave the DocuSign task open, no owner response/hours/notices/emails, no other cards or layout changes. Isolated apply/repeat/undo and both-homeowner-view practice passed; typecheck passed. Nothing applied live or published.
+- [x] Applied `fern-close-service-agreement` Dec 30 after exact approval: A39 closed by staff (`closed_at` and `expired_at` set, `owner_completed_at`/response/hours empty), A26 still open, DocuSign task still open, 0 notices/emails, audit row `99a34702-c356-4df7-a262-5406b5fa915d` written. Verified in the read-only homeowner preview for 3400 N Fern Avenue (both Rachel and Mike are active members of the program). Not published.
 
 # Breezeway review and approved homeowner details (approved plan, Dec 16)
 # Active Owner: 3400 N Fern Avenue two-card unlock (Emily, Dec 29)

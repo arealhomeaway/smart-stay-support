@@ -15481,6 +15481,46 @@ export type Database = {
           },
         ]
       }
+      property_deletion_records: {
+        Row: {
+          deletion_id: string
+          former_address: string
+          former_program_id: string | null
+          former_property_id: string
+          id: string
+          outcome: string
+          record: NonNullable<Json>
+          recorded_at: string
+          recorded_by: string | null
+          source_table: string
+        }
+        ComputedFields: never
+        Insert: {
+          deletion_id: string
+          former_address: string
+          former_program_id?: string | null
+          former_property_id: string
+          id?: string
+          outcome: string
+          record: NonNullable<Json>
+          recorded_at?: string
+          recorded_by?: string | null
+          source_table: string
+        }
+        Update: {
+          deletion_id?: string
+          former_address?: string
+          former_program_id?: string | null
+          former_property_id?: string
+          id?: string
+          outcome?: string
+          record?: NonNullable<Json>
+          recorded_at?: string
+          recorded_by?: string | null
+          source_table?: string
+        }
+        Relationships: []
+      }
       property_external_links: {
         Row: {
           as_of: string | null

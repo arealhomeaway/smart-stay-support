@@ -10,7 +10,7 @@ H5 Tiers: Below goal, Goal met, Strong, Exceeds. Waiting on someone else never c
 H6 Mobile first, tap targets at least 44px.
 H7 Mockup boards are the master for layout and wording; sample names in a board are placeholders.
 H8 Resolve is the record. Notion is retired; never ask anyone to edit Notion.
-H9 Homes still in Onboarding that pass the safety check can be deleted by the Admin, Director of Operations, and Director of Onboarding. An Admin can always delete. Everything else stays archive-only.
+H9 Homes still in Onboarding that pass the safety check can be deleted by the Admin, Director of Operations, and Director of Onboarding. An Admin can always delete. Everything else stays archive-only. Narrow exception (approved Dec 30, 2026): when an Onboarding home's Status is Contract Fell Through, Admins and Directors may also delete it when it has an OwnerRez ID, an empty budget with no amounts/lines, or an unused Active Owner enrollment in a multi-home program (saving permanent snapshots and moving the program's main home to the earliest-closing remaining home); tickets, homeowner hours/answers/started cards, budget amounts/lines, guest/owner stays, stored files, finished programs and a program's only home still block deletion.
 H10 Door, lock and Wi-Fi codes stay behind a logged Show; if the log fails the code is not shown; never in reports.
 H11 Where a decision says automatic, build it automatic with no button.
 H12 Protect what exists: change only what a decision or request names; list every existing file modified; run the whole suite, type check and build before and after; never weaken a test. A decision overrides old code.
