@@ -1,6 +1,5 @@
 import { readAllRows } from "./read-all-rows";
 import {
-  companyKey,
   summarizeCleaning,
   type CleaningLedgerRow,
   type HomeCleaning,
@@ -24,7 +23,7 @@ export async function loadHomeCleaning(
   const out = new Map<string, HomeCleaning>();
   if (homes.length === 0) return out;
 
-  const [ledger, tracking, companies, links] = await Promise.all([
+  const [ledger, tracking, links] = await Promise.all([
     readAllRows((from, to) =>
       db
         .from("cleaner_exposure_ledger")
@@ -42,14 +41,6 @@ export async function loadHomeCleaning(
       .from("cleaner_hours_properties")
       .select("property_id, tracking_from")
       .in("property_id", homes),
-    readAllRows((from, to) =>
-      db
-        .from("vendor_orgs")
-        .select("id, legal_name, display_name", { count: "exact" })
-        .eq("vendor_class", "company")
-        .order("id")
-        .range(from, to),
-    ),
     db
       .from("owner_program_properties")
       .select("program_id, property_id, closing_date")
@@ -63,11 +54,6 @@ export async function loadHomeCleaning(
     ...row,
     account_type: cleaner_workers?.account_type ?? null,
   }));
-  const names = new Set(
-    companies.data
-      .flatMap((c) => [companyKey(c.legal_name), companyKey(c.display_name)])
-      .filter(Boolean),
-  );
   const trackedFrom = new Map(tracking.data.map((t) => [t.property_id, t.tracking_from]));
 
   for (const program of programs) {
@@ -83,7 +69,6 @@ export async function loadHomeCleaning(
         `${program.id}:${home.id}`,
         summarizeCleaning(
           rows.filter((r) => r.property_id === home.id),
-          names,
           period,
           { tracked: trackedFrom.has(home.id), trackedFrom: trackedFrom.get(home.id) ?? null },
         ),

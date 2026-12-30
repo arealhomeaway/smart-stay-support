@@ -2,7 +2,6 @@ import { describe, expect, it } from "bun:test";
 import {
   cleaningFigures,
   cleaningStatus,
-  companyKey,
   summarizeCleaning,
   type CleaningLedgerRow,
   type HomeCleaning,
@@ -26,11 +25,9 @@ const row = (over: Partial<CleaningLedgerRow>): CleaningLedgerRow => ({
   account_type: null,
   ...over,
 });
-const companies = new Set([companyKey("Bright Homes Services"), companyKey("TidyCo")]);
 const period = { closingDates: ["2026-10-06"], startedOn: "2026-10-06", endsOn: "2026-12-31" };
 const tracked = { tracked: true, trackedFrom: "2026-10-17" };
-const sum = (rows: CleaningLedgerRow[]) =>
-  summarizeCleaning(rows, companies, period, tracked, "2026-12-30");
+const sum = (rows: CleaningLedgerRow[]) => summarizeCleaning(rows, period, tracked, "2026-12-30");
 
 describe("cleaning hours beside homeowner hours", () => {
   it("adds each person's time and finds the highest single cleaner", () => {
@@ -45,19 +42,16 @@ describe("cleaning hours beside homeowner hours", () => {
 
   it("leaves out a company login that repeats its cleaner's time", () => {
     const login = { breezeway_person_id: 9, breezeway_person_name: "Bright Homes Services LLC" };
-    expect(cleaningFigures(sum([row({}), row(login)]))).toEqual({ all: 2, highest: 2 });
-    // Once leadership classifies the account, that decision wins over its name.
-    expect(
-      cleaningFigures(sum([row({}), row({ ...login, account_type: "individual" })]))?.all,
-    ).toBe(4);
-    expect(
-      cleaningFigures(sum([row({}), row({ breezeway_person_id: 7, account_type: "company" })]))
-        ?.all,
-    ).toBe(2);
+    const total = (over: Partial<CleaningLedgerRow>) =>
+      cleaningFigures(sum([row({}), row({ ...login, ...over })]))?.all;
+    expect(total({ account_type: "company" })).toBe(2);
+    expect(total({ attribution_method: "company_account_not_counted" })).toBe(2);
+    // Leadership decides what an account is; its name alone never does.
+    expect(total({})).toBe(4);
   });
 
   it("says so when a cleaning has only a company login", () => {
-    const c = sum([row({ breezeway_person_name: "TidyCo", review_state: "reviewed" })]);
+    const c = sum([row({ account_type: "company", review_state: "reviewed" })]);
     expect(c.unnamedCleans).toBe(1);
     expect(c.allMinutes).toBe(0);
     expect(cleaningStatus(c)).toBe("Not confirmed yet");

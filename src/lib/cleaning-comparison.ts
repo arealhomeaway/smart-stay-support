@@ -47,20 +47,9 @@ const UNCONFIRMED_METHODS = new Set([
   "invalid_duration_needs_review",
 ]);
 
-/** "D&A General Services LLC" and "D&A General Services" are the same company. */
-export function companyKey(name: string | null | undefined) {
-  return (name ?? "")
-    .toLowerCase()
-    .replace(/\b(llc|inc|co|corp|ltd|company)\b\.?/g, " ")
-    .replace(/[^a-z0-9]+/g, "");
-}
-
-/** Leadership's classification decides; until then, a name on the Vendors company list does. */
-export function isCompanyLogin(row: CleaningLedgerRow, companies: ReadonlySet<string>) {
-  if (row.account_type) return row.account_type === "company";
-  if (COMPANY_METHODS.has(row.attribution_method)) return true;
-  const key = companyKey(row.breezeway_person_name);
-  return key !== "" && companies.has(key);
+/** Only leadership's classification decides; an account's name never does. */
+export function isCompanyLogin(row: CleaningLedgerRow) {
+  return row.account_type === "company" || COMPANY_METHODS.has(row.attribution_method);
 }
 
 /** Same rule as the final report: anything still to review is not final. */
@@ -74,7 +63,6 @@ function unconfirmed(row: CleaningLedgerRow) {
 
 export function summarizeCleaning(
   rows: readonly CleaningLedgerRow[],
-  companies: ReadonlySet<string>,
   period: ParticipationPeriod,
   tracking: { tracked: boolean; trackedFrom: string | null },
   today?: string,
@@ -89,7 +77,7 @@ export function summarizeCleaning(
     const clean = String(row.breezeway_task_id ?? row.id);
     const state = cleans.get(clean) ?? { named: false, unconfirmed: false };
     cleans.set(clean, state);
-    if (isCompanyLogin(row, companies)) continue;
+    if (isCompanyLogin(row)) continue;
     state.named = true;
     state.unconfirmed ||= unconfirmed(row);
     const person = String(row.worker_id ?? row.breezeway_person_id ?? row.breezeway_person_name);
