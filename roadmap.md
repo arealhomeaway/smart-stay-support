@@ -1,10 +1,14 @@
+# Active Owner report downloads (Emily, Dec 30)
+- [x] PDF stopped on line breaks or symbols in an activity note (Linder, Loutos, Syska, Ramsey). Fixed; publish needs Emily's approval.
+- [ ] Waiting for Emily's approval of the plan: readable CSV and matching PDF for homeowners, cleaning hours beside homeowner hours for staff only on Program oversight.
+
 # Delete 13800 N. Avery Ln., contract fell through (Emily, Dec 30)
 - [x] Found the exact refusal reasons with the live check: OwnerRez ID, one empty budget, Active Owner and other linked records.
 - [x] Staged and practiced `property-delete-fell-through` (rule) and `avery-delete` (this home) on an isolated full-structure copy, with undo.
 - [x] Applied `property-delete-fell-through` (0431) and `avery-delete` Dec 30 after exact approvals: Avery removed via the checked Delete property action (`property.deleted` audit `0213080e-6876-4145-ad01-b53c31fec9d0`), permanent snapshot saved, Runk program active starting Jan 8, 2027 with main home moved to 7408 N 159th East Ave and both remaining homes untouched, 0 new notices/emails, homeowner preview shows 0 open cards and no Avery. Updated register H9 and saved deletion rule. Nothing to publish.
 - [x] Emily answered the three Avery questions (Dec 30): Kati will turn off Avery in OwnerRez and Breezeway; Runk keeps its Jan 8, 2027 start date; start opportunity plans for 7408 N 159th East Ave and 6619 S. Aster Ave.
 - [x] Applied `runk-start-opportunity-plans` Dec 30 after exact approval (audit `d58ed915-04d0-4ccd-b11f-106ac941b995`): 69 cards per home, 52 open and 17 locked, 0 notices/emails, start date still Jan 8, 2027. Nothing to publish.
-- [ ] Waiting for Emily: hold the Runk emails until the first Resolve meeting? Four card reminders per home come due Jan 1 at 5 PM Central and go out in the Jan 2 morning email; weekly hours email Jan 4; quiet-week nudge from about Jan 8. Nothing built for this.
+- [x] Runk reminder emails: Emily decided Dec 30 not to hold them. She emails the Runks and schedules the meeting. Nothing built.
 
 # Active Owner: 3400 N Fern Avenue service-agreement staff closure (Emily, Dec 30)
 - [x] Applied `fern-close-service-agreement` Dec 30 after exact approval: A39 closed by staff (`closed_at` and `expired_at` set, `owner_completed_at`/response/hours empty), A26 still open, DocuSign task still open, 0 notices/emails, audit row `99a34702-c356-4df7-a262-5406b5fa915d` written. Verified in the read-only homeowner preview for 3400 N Fern Avenue (both Rachel and Mike are active members of the program). Not published.

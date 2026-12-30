@@ -228,3 +228,20 @@ it("PDF: same 530 total; prior-year response marked outside the period", async (
   expect(/2025-06-02[^\n]*Outside program period/.test(text)).toBe(true);
   expect(/2026-10-08[^\n]*Outside program period/.test(text)).toBe(false);
 });
+
+it("PDF: line breaks, emoji and symbols in a homeowner's note never stop the report", async () => {
+  const report = await buildOwnerReport(database() as never, PROGRAM);
+  const first = report.entries[0]!;
+  const text = await pdfText(
+    await reportPdf({
+      ...report,
+      program: { ...report.program, ownerName: "José Tester 🏡" },
+      entries: [{ ...first, activity: "Paid bills\n\n- Café’s → list\t☑ 😀", card: "Card\nTwo", loggedBy: "José\r\nT" }, ...report.entries.slice(1)],
+      actions: [{ date: "2026-10-08", kind: "owner decision", summary: "Chose\nblue 🎨", document: "photo\n1.jpg" }],
+    }),
+  );
+  expect(text).toContain("Paid bills - Caf");
+  expect(text).toContain("José Tester");
+  expect(text).toContain("Chose blue");
+  expect(text).toContain(String(HOURS));
+});

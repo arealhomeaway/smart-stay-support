@@ -356,6 +356,13 @@ export async function reportPdf(report: OwnerReport) {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  // Homeowners type freely: a line break, emoji or symbol the font lacks must never stop the report.
+  const printable = new Set(font.getCharacterSet());
+  const keep = (s: string) => [...s].filter((c) => printable.has(c.codePointAt(0)!)).join("");
+  const clean = (s: string) =>
+    [...s.replace(/\s+/g, " ")]
+      .map((c) => (printable.has(c.codePointAt(0)!) ? c : keep(c.normalize("NFKD"))))
+      .join("");
   const W = 612;
   const H = 792;
   const M = 48;
@@ -375,7 +382,7 @@ export async function reportPdf(report: OwnerReport) {
     opts: { size?: number; f?: typeof font; color?: typeof INK; x?: number } = {},
   ) => {
     const size = opts.size ?? 10;
-    page.drawText(s, {
+    page.drawText(clean(s), {
       x: opts.x ?? M,
       y,
       size,
@@ -386,7 +393,7 @@ export async function reportPdf(report: OwnerReport) {
   const wrap = (s: string, width: number, size: number, f = font) => {
     const out: string[] = [];
     let line = "";
-    for (const word of s.split(/\s+/)) {
+    for (const word of clean(s).split(" ")) {
       const next = line ? `${line} ${word}` : word;
       if (f.widthOfTextAtSize(next, size) > width && line) {
         out.push(line);
@@ -509,7 +516,8 @@ export async function reportPdf(report: OwnerReport) {
   );
   space(8);
   const cols = [M, M + 56, M + 232, M + 316, M + 356, M + 440] as const;
-  const fit = (s: string, maxWidth: number, size = 8) => {
+  const fit = (raw: string, maxWidth: number, size = 8) => {
+    const s = clean(raw);
     if (font.widthOfTextAtSize(s, size) <= maxWidth) return s;
     let out = s;
     while (out.length > 1 && font.widthOfTextAtSize(`${out}...`, size) > maxWidth) {
