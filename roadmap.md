@@ -1,3 +1,6 @@
+# Active Owner: 3400 N Fern Avenue service-agreement staff closure (Emily, Dec 30)
+- [ ] Staged `fern-close-service-agreement` for approval: close only A39 through the canonical staff-close action, leave the DocuSign task open, no owner response/hours/notices/emails, no other cards or layout changes. Isolated apply/repeat/undo and both-homeowner-view practice passed; typecheck passed. Nothing applied live or published.
+
 # Breezeway review and approved homeowner details (approved plan, Dec 16)
 # Active Owner: 3400 N Fern Avenue two-card unlock (Emily, Dec 29)
 - [x] Applied `fern-unlock-two-cards` Dec 29 after exact approval: A26 and A39 open, the two onboarding tasks still open, other cards unchanged, 0 notices/emails, no reminder set. Read as each homeowner account in the database and through the read-only homeowner preview; neither homeowner's login was used.
