@@ -1,6 +1,6 @@
 # Staged change: `runk-start-opportunity-plans`
 
-Status: **STAGED, not applied live**. No owner notices or emails have been sent. Nothing has been published.
+Status: **APPLIED live Dec 30, 2026** after exact approval (audit `d58ed915-04d0-4ccd-b11f-106ac941b995`). The start created no owner notices or emails. Nothing was published. Later card reminders are not held: four per home come due Jan 1, 2027 at 5 PM Central.
 
 Approval phrase to apply: `Approved: apply runk-start-opportunity-plans`
 
