@@ -1,0 +1,5 @@
+cdc9c2183b8ab919f742d9d3731a3f13fee668cc757e73351bbb82ec0e9b4726  docs/pending/ramsey-duplicate-hours/preflight.sql
+06bd2613e4775393e08022c562b988d43f8621ad797e9ceb7c307ecab991082f  docs/pending/ramsey-duplicate-hours/apply.sql
+a18d9c4aafaf8e55c5fcb28847b935f76e424d27a9bf316da3daeb410181ed75  docs/pending/ramsey-duplicate-hours/practice.sql
+7cfe07847f373a4e17001189148aa3071fabbe7182e265f6061c8e29bd4a5d4d  docs/pending/ramsey-duplicate-hours/restore.sql
+ab459b8e7a6ec0438fce06f270ae383d2e43286d7891b5bf8ba86eecb3118f8b  docs/pending/ramsey-duplicate-hours/README.md

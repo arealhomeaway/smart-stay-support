@@ -459,3 +459,7 @@
 - [x] Applied Dec 31 after Emily's approval: 0432_homeowner_history_fix, then 23 repaired entries (16 November links, 7 restored versions), 23 audit rows; Ramsey still 72 current entries and 122.33 hours; repair guard confirmed no notices, emails, chat, answers, hours, dates or wording changed
 - [ ] Publish the homeowner history fix: waits on Emily's separate approval
 - [ ] After release: check as Rachel and Mike that links and older files open
+
+## Ramsey duplicate hours (Emily, Dec 31)
+- [x] Archived only eight confirmed Nov 23–24 repeats, audited and recoverable; kept Nov 28 and every other entry/link/file unchanged. Live 64 entries / 109.75 hours. Zero homeowner notices/emails.
+- [x] Checked published Home and My History as Rachel; privately built CSV/PDF with writes blocked: 64 activity rows, 109.75 hours, kept original links. No publishing.
