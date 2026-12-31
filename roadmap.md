@@ -456,5 +456,6 @@
 ## Homeowner history fix (Emily, Dec 31)
 - [x] Build and test: every edit keeps the opportunity, links and files; Home and My history show title, what was asked, links, named files and notes; hours report lists each entry's links and files
 - [x] Practice on a private copy of the real entries; undo checked
-- [ ] Waits on Emily: "Approved: apply homeowner-history-fix" (rules, then 23 repaired entries), then publish
+- [x] Applied Dec 31 after Emily's approval: 0432_homeowner_history_fix, then 23 repaired entries (16 November links, 7 restored versions), 23 audit rows; Ramsey still 72 current entries and 122.33 hours; repair guard confirmed no notices, emails, chat, answers, hours, dates or wording changed
+- [ ] Publish the homeowner history fix: waits on Emily's separate approval
 - [ ] After release: check as Rachel and Mike that links and older files open

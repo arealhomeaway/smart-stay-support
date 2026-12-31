@@ -23172,6 +23172,10 @@ export type Database = {
         Args: { _actor_id?: string; _document_id: string }
         Returns: boolean
       }
+      owner_entry_file_path: {
+        Args: { _entry: string; _index: number }
+        Returns: string
+      }
       owner_home_work_orders: {
         Args: {
           _preview?: boolean

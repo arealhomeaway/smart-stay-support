@@ -1,6 +1,6 @@
 # Homeowner history: opportunity, links and files stay with every entry
 
-**Staged only. Not applied.** Apply only on **Approved: apply homeowner-history-fix**. The app code is saved but not published.
+**Applied Dec 31, 2026 after Emily's approval.** Migration `0432_homeowner_history_fix` and all 23 repairs are live. The app code is saved but not published.
 
 ## What was wrong
 1. An edit from "Your hours" on Home made a new version without the opportunity, link and files saved with it.
@@ -8,13 +8,16 @@
 3. Homeowners could not open files sent through the older hours form: only staff may read the row behind them. 23 real entries in 6 households carry such files.
 4. The November form never saved which opportunity an entry answered.
 
-## Apply, in order
-1. `preflight.sql` (read only; every row says ok)
-2. `rules.sql` as a migration
-3. `repair.sql` as one data change
-4. Publish the app
+## Applied, in order (Dec 31)
+1. `preflight.sql`: 26 of 26 checks said ok.
+2. `rules.sql`: applied as `0432_homeowner_history_fix`.
+3. `repair.sql`: 23 connections and 23 audit rows added; 16 November links and 7 restored versions.
+4. Publish the app: not done; needs Emily's separate approval.
 
-The published app keeps working between the steps.
+## Live result
+- Rachel Ramsey's two missing document links are on the latest saved records again.
+- The Ramseys still have 72 current entries and 7,340 minutes (122.33 hours).
+- The repair's transaction guard confirmed that owner notices, emails, chat messages, saved answers, hours rows, dates and wording did not change.
 
 ## Rules changed (`rules.sql`)
 - `owner_update_time_entry`: copies the saved opportunity, links and files to the new version. The full save form still writes its own record, so a link or file the homeowner removes stays removed.
