@@ -19,6 +19,8 @@ import { REOPEN_COPY, hoursChangeProblem } from "@/lib/homeowner-reopen";
 import { saveHoursChange } from "@/lib/homeowner-reopen.data";
 import { HOURS_REPEAT_COPY, isAlreadySaved } from "@/lib/hours-repeat";
 import { shortDate } from "@/lib/owner-opportunity-board";
+import { SavedEntryDetails } from "@/components/owner/SavedEntryDetails";
+import type { WorkHistoryRow } from "@/lib/owner-work-history";
 import { centralToday } from "@/lib/central-today";
 import { OWNER_ACTIVITY_MAX, activityCounter, ownerSaveMessage } from "@/lib/owner-save-error";
 
@@ -41,6 +43,7 @@ export function HourEntryChangeDialog({
   onClose,
   onSaved,
   initial,
+  saved = null,
 }: {
   entry: ChangeableEntry;
   mode: "edit" | "add";
@@ -49,6 +52,8 @@ export function HourEntryChangeDialog({
   onSaved: () => void;
   /** Nov 21: what she typed in Log your time, carried over when she chose Update. */
   initial?: { activity: string; entryDate: string; minutes: string; files: File[] };
+  /** The opportunity, links and files saved with this entry. They stay with it. */
+  saved?: WorkHistoryRow | null;
 }) {
   const [activity, setActivity] = useState(initial?.activity ?? entry.activity);
   const [entryDate, setEntryDate] = useState(initial?.entryDate ?? entry.entry_date);
@@ -112,7 +117,7 @@ export function HourEntryChangeDialog({
 
   return (
     <Dialog open onOpenChange={(v) => { if (!v && !save.isPending) onClose(); }}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{mode === "edit" ? "Edit your hours" : "Add more to your hours"}</DialogTitle>
           <DialogDescription>
@@ -120,6 +125,12 @@ export function HourEntryChangeDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
+          {saved ? (
+            <div>
+              {saved.kind === "Card" ? <p className="break-words font-semibold">{saved.title}</p> : null}
+              <SavedEntryDetails row={saved} shownText={entry.activity} />
+            </div>
+          ) : null}
           {mode === "edit" ? (
             <>
               <div className="space-y-1">

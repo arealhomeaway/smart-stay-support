@@ -16,12 +16,13 @@ import { reviewedOwnerUpdateText } from "./owner-reviewed-update";
 import { loadOwnerResponseReceipts } from "./owner-response-history.server";
 import { readOwnerParticipation } from "./owner-participation-reader.server";
 import { ownerReportAction } from "./owner-report-action";
-import { loadEntryLabels, loadReportWording } from "./report-v2.server";
+import { loadEntryLabels, loadReportWording, loadSavedWork } from "./report-v2.server";
+import { entryFiles, savedFileName, savedLinks } from "./owner-work-history";
 import { EARLIER_ACTIVITY, labelFor, wordingVersionLabel } from "./report-v2";
 import { centralToday } from "./central-today";
 import { usCalendarDate } from "./dates";
 import { toCsv } from "./plan-csv";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, PDFString, StandardFonts, rgb } from "pdf-lib";
 import type { Client } from "./owner-participation.server";
 import { loadProgramAggregate, combinedMinutes } from "./owner-participation.server";
 import {
@@ -53,8 +54,10 @@ export type ReportEntry = {
   /** Onboarding, Operations, Program — or "Legacy" for pre-opportunity records. */
   source: string;
   opportunity: string;
-  /** Receipt or photo the homeowner attached when logging this entry. */
-  evidence: string;
+  /** Every link saved with this entry. */
+  links: string[];
+  /** Every file sent with this entry, by the name the homeowner uploaded. */
+  files: string[];
   /** "Property-specific" when tagged to a home, otherwise "General". */
   scope: "Property-specific" | "General";
   /** Who logged the entry. Attribution only; totals sum every member. */
@@ -106,12 +109,13 @@ export async function buildOwnerReport(supabase: Client, programId: string) {
   const opportunities = new Map(agg.reviews.map((r) => [r.id, r] as const));
 
   const superseded = new Set(agg.entries.filter((e) => e.superseded).map((e) => e.id));
-  const [labels, wording] = await Promise.all([
+  const [labels, wording, savedWork] = await Promise.all([
     loadEntryLabels(
       supabase,
       agg.entries.map((e) => e.id),
     ),
     loadReportWording(supabase),
+    loadSavedWork(supabase, programId),
   ]);
   const ownerFallback = p.ownerName ?? "Homeowner";
   // Homes closing in the same calendar year share one participation total.
@@ -126,6 +130,7 @@ export async function buildOwnerReport(supabase: Client, programId: string) {
   const entries: ReportEntry[] = agg.entries.map((e) => {
     const isSuperseded = superseded.has(e.id);
     const opp = e.review_id ? opportunities.get(e.review_id) : undefined;
+    const saved = savedWork.get(e.id);
     // Logged time counts immediately; only a later correction replaces it.
     const counts = !isSuperseded;
     const inPeriod = inAnyWindow(e.entry_date);
@@ -147,8 +152,13 @@ export async function buildOwnerReport(supabase: Client, programId: string) {
       inPeriod,
       action: opp ? actionLabel(opp.owner_action_type) : (e.activity_category ?? "Participation"),
       source: opp ? sourceLabel(opp.source_type) : "Legacy / Unlinked",
-      opportunity: opp ? opp.title : "",
-      evidence: e.attachment_path ? e.attachment_path.split("/").pop()! : "",
+      opportunity: opp?.title ?? (saved?.kind === "Card" ? saved.title : ""),
+      links: savedLinks({ activity: e.activity, values: saved?.values ?? {} }),
+      files: saved
+        ? [...saved.files.map((f) => f.name || "File"), ...entryFiles(saved).map((f) => f.name)]
+        : e.attachment_path
+          ? [savedFileName(e.attachment_path)]
+          : [],
       scope: e.propertyIds.length ? "Property-specific" : "General",
       ...labelFor(labels, e.id, ownerFallback),
     };
@@ -259,13 +269,7 @@ function activityText(e: ReportEntry) {
   const title = oneLine(opportunityName(e));
   const note = oneLine(e.activity);
   const named = !title || note.toLowerCase().startsWith(title.toLowerCase());
-  // Stored files carry a generated prefix; people know them by the name they uploaded.
-  const file = e.evidence.replace(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}-?/i, "");
-  return [
-    named ? note : note ? `${title}: ${note}` : title,
-    oneLine(e.detail),
-    file ? `File: ${file}` : "",
-  ]
+  return [named ? note : note ? `${title}: ${note}` : title, oneLine(e.detail)]
     .filter(Boolean)
     .join(" · ");
 }
@@ -276,6 +280,8 @@ export type ReportLine = {
   activity: string;
   hours: number;
   loggedBy: string;
+  links: string[];
+  files: string[];
 };
 
 /**
@@ -294,6 +300,8 @@ export function reportLayout(report: OwnerReport) {
         activity: activityText(e),
         hours: e.hours,
         loggedBy: e.loggedBy,
+        links: e.links,
+        files: e.files,
       }));
   const { startedOn, endsOn } = report.program;
   const summary: [string, string | number][] = [
@@ -325,21 +333,30 @@ export function reportLayout(report: OwnerReport) {
 }
 
 const REPORT_COLUMNS = ["Date", "Home", "Activity", "Hours", "Logged by"];
+const RECORDS_COLUMN = "Links and files";
 const ROUNDING_NOTE =
   "Hours on each line are rounded to two decimals. The total uses the exact minutes.";
 const OUTSIDE_HEADING = "Logged outside the program dates (not in the total)";
 
 export function reportCsv(report: OwnerReport) {
   const { summary, activities, outside } = reportLayout(report);
-  const cells = (l: ReportLine) => [l.date, l.home, l.activity, l.hours, l.loggedBy];
+  const columns = [...REPORT_COLUMNS, RECORDS_COLUMN];
+  const cells = (l: ReportLine) => [
+    l.date,
+    l.home,
+    l.activity,
+    l.hours,
+    l.loggedBy,
+    [...l.links, ...l.files].join("; "),
+  ];
   return toCsv(
     [`Hours & Participation Report: ${report.kind === "final" ? "Year-end" : "Progress"}`],
     [
       ...summary,
       [],
-      REPORT_COLUMNS,
+      columns,
       ...activities.map(cells),
-      ...(outside.length ? [[], [OUTSIDE_HEADING], REPORT_COLUMNS, ...outside.map(cells)] : []),
+      ...(outside.length ? [[], [OUTSIDE_HEADING], columns, ...outside.map(cells)] : []),
       [],
       ["How to read this report"],
       [ROUNDING_NOTE],
@@ -353,6 +370,12 @@ const TEAL = rgb(0.075, 0.455, 0.478);
 const INK = rgb(0.067, 0.09, 0.098);
 const MUTED = rgb(0.42, 0.45, 0.46);
 const GOLD = rgb(0.722, 0.573, 0.306);
+
+/** A link the PDF can open, with the characters a PDF address cannot hold written as codes. */
+function webAddress(value: string): { href?: string } {
+  if (!/^https?:/i.test(value) || !URL.canParse(value)) return {};
+  return { href: new URL(value).href.replace(/[()\\]/g, (c) => `%${c.charCodeAt(0).toString(16)}`) };
+}
 
 export async function reportPdf(report: OwnerReport) {
   const doc = await PDFDocument.create();
@@ -425,6 +448,18 @@ export async function reportPdf(report: OwnerReport) {
       text(line, { size, color });
     }
   };
+  const linkTo = (href: string, x: number, width: number) =>
+    page.node.addAnnot(
+      doc.context.register(
+        doc.context.obj({
+          Type: "Annot",
+          Subtype: "Link",
+          Rect: [x, y - 2, x + width, y + 8],
+          Border: [0, 0, 0],
+          A: { Type: "Action", S: "URI", URI: PDFString.of(href) },
+        }),
+      ),
+    );
   const heading = (s: string) => {
     if (y - 56 < M + 24) newPage();
     space(24);
@@ -490,8 +525,20 @@ export async function reportPdf(report: OwnerReport) {
     rowHead();
     for (const l of lines) {
       const cells = [l.date, l.home, l.activity, String(l.hours), l.loggedBy].map((value, i) =>
-        wrap(value, cols[i]!.w, 8),
+        wrap(value, cols[i]!.w, 8).map((line): { line: string; href?: string } => ({ line })),
       );
+      // Links and files sit under the note they belong to; a link opens from any of its lines.
+      const more: { value: string; href?: string }[] = [
+        ...l.links.filter((href) => !l.activity.includes(href)).map((value) => ({ value, ...webAddress(value) })),
+        ...(l.files.length ? [{ value: `${l.files.length === 1 ? "File" : "Files"}: ${l.files.join("; ")}` }] : []),
+      ];
+      for (const m of more)
+        cells[2]!.push(
+          ...wrap(m.value, cols[2].w, 8).map((line) => ({
+            line,
+            ...(m.href ? { href: m.href } : {}),
+          })),
+        );
       const height = Math.max(...cells.map((c) => c.length));
       const fits = height * 10 <= H - M * 2 - 60;
       if (fits && y - height * 10 - 4 < M + 24) {
@@ -506,8 +553,10 @@ export async function reportPdf(report: OwnerReport) {
         }
         space(10);
         cells.forEach((c, k) => {
-          const line = c[i];
-          if (line) text(line, { size: 8, x: cols[k]!.x });
+          const cell = c[i];
+          if (!cell) return;
+          text(cell.line, { size: 8, x: cols[k]!.x, ...(cell.href ? { color: TEAL } : {}) });
+          if (cell.href) linkTo(cell.href, cols[k]!.x, font.widthOfTextAtSize(cell.line, 8));
         });
       }
     }

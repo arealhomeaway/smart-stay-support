@@ -3,14 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { OwnerWorkForm, SavedWorkFile } from '@/components/owner/OwnerWorkForm';
+import { OwnerWorkForm } from '@/components/owner/OwnerWorkForm';
+import { AskedText, SavedEntryDetails } from '@/components/owner/SavedEntryDetails';
 import { DeleteHoursButton } from '@/components/owner/DeleteHoursButton';
 import { LinkedText } from '@/components/owner/LinkedText';
 import { archiveOwnerDuplicateTimeEntry, readOwnerWorkHistory } from '@/lib/owner-work-history.functions';
-import { duplicateHistoryIds, duplicateRemovalIds, historyTotals, historyYearTotals, type WorkHistoryRow } from '@/lib/owner-work-history';
+import { duplicateHistoryIds, duplicateRemovalIds, entryFiles, historyTotals, historyYearTotals, savedLinks, type WorkHistoryRow } from '@/lib/owner-work-history';
 import { shortDate } from '@/lib/owner-opportunity-board';
-import { linkCount, linkCountLabel } from '@/lib/owner-links';
-import { participationEvidenceUrlFn } from '@/lib/owner-evidence.functions';
+import { linkCountLabel } from '@/lib/owner-links';
 import { toast } from 'sonner';
 
 export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly=true,goalYears}:{programId:string;propertyId?:string|null;userId?:string|null;readOnly?:boolean;goalYears?:string[]}) {
@@ -48,9 +48,9 @@ export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly
   {yearTotals.length?<ul className="flex flex-wrap gap-3" aria-label="Hours by work year">{yearTotals.map(y=><li key={y.year} className="rounded-md border px-3 py-2 text-sm"><span className="text-muted-foreground">{y.year} work year</span><span className="numeric ml-2 font-semibold">{(y.minutes/60).toFixed(1)} hrs</span></li>)}</ul>:null}
   {q.isError?<p role="alert">Your history could not load. <Button variant="link" onClick={()=>void q.refetch()}>Try again</Button></p>:q.isPending?<p>Loading...</p>:!rows.length?<p>No work saved yet.</p>:null}
   <ul className="divide-y">{rows.map(r=><li key={r.id} className="space-y-2 py-4" data-history-row={r.id}>
-   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold break-words">{r.title}</p><p className="text-xs text-muted-foreground">{r.kind} · Work {shortDate(r.date)} · Saved {shortDate(r.savedAt)}{r.superseded?' · Original kept':''} · {r.files.length+r.paths.length} {r.files.length+r.paths.length===1?'file':'files'}{linkCount(r.activity)?` · ${linkCountLabel(linkCount(r.activity))}`:''}</p></div><p className="numeric shrink-0">{(r.minutes/60).toFixed(1)} hrs</p></div>
+   <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold break-words">{r.title}</p><p className="text-xs text-muted-foreground">{r.kind} · Work {shortDate(r.date)} · Saved {shortDate(r.savedAt)}{r.superseded?' · Original kept':''} · {r.files.length+entryFiles(r).length} {r.files.length+entryFiles(r).length===1?'file':'files'}{savedLinks(r).length?` · ${linkCountLabel(savedLinks(r).length)}`:''}</p></div><p className="numeric shrink-0">{(r.minutes/60).toFixed(1)} hrs</p></div>
    <LinkedText text={r.activity} className="whitespace-pre-wrap break-words text-sm"/>
-   {r.files.map(f=><SavedWorkFile key={f.document_id} file={f}/>)}{r.paths.map((_,i)=><HistoryEvidence key={i} entryId={r.entryId??r.id} index={i}/>)}
+   <SavedEntryDetails row={r} shownText={r.activity}/>
    {!readOnly&&(r.actorId===userId||r.entryId)?<div className="flex flex-wrap gap-2">{r.actorId===userId?<Button variant="outline" className="min-h-11" onClick={()=>setEditing(r)}>Edit</Button>:null}{r.entryId?<DeleteHoursButton entryId={r.entryId} label={`${(r.minutes/60).toFixed(1)} hrs on ${shortDate(r.date)}: ${(r.activity??'').slice(0,120)}`} onDeleted={()=>void q.refetch()}/>:null}</div>:null}
    {duplicates.has(r.id)&&!kept.has(r.id)?<div className="space-y-2 border-l-2 border-warning pl-3">
     <p className="text-sm">This looks like a duplicate. Keep both or remove one?</p>
@@ -60,7 +60,7 @@ export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly
     </div>:null}
    </div>:null}
   </li>)}</ul>
-  {(adding||editing)&&!readOnly?<Dialog open onOpenChange={v=>{if(!v){setAdding(false);setEditing(null);}}}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{editing?'Edit':'Add work'}</DialogTitle></DialogHeader><OwnerWorkForm programId={programId} propertyId={editing?.propertyIds[0]??propertyId} source={editing?.source??'work'} cardId={editing?.cardId??null} title={editing?.title??'Added work'} initial={editing} onSaved={()=>{setAdding(false);setEditing(null);}}/></DialogContent></Dialog>:null}
+  {(adding||editing)&&!readOnly?<Dialog open onOpenChange={v=>{if(!v){setAdding(false);setEditing(null);}}}><DialogContent className="max-h-[90dvh] overflow-y-auto"><DialogHeader><DialogTitle>{editing?'Edit':'Add work'}</DialogTitle></DialogHeader>{editing?.kind==='Card'?<div><p className="break-words font-semibold">{editing.title}</p><AskedText asked={editing.asked}/></div>:null}<OwnerWorkForm programId={programId} propertyId={editing?.propertyIds[0]??propertyId} source={editing?.source??'work'} cardId={editing?.cardId??null} title={editing?.title??'Added work'} initial={editing} onSaved={()=>{setAdding(false);setEditing(null);}}/></DialogContent></Dialog>:null}
   <Dialog open={Boolean(archiveCandidate)} onOpenChange={open=>{if(!open&&!archiving)setArchiveCandidate(null);}}>
    <DialogContent>
     <DialogHeader><DialogTitle>Remove duplicate?</DialogTitle></DialogHeader>
@@ -72,9 +72,4 @@ export function OwnerWorkHistory({programId,propertyId=null,userId=null,readOnly
    </DialogContent>
   </Dialog>
  </section>;
-}
-function HistoryEvidence({entryId,index}:{entryId:string;index:number}) {
- const get=useServerFn(participationEvidenceUrlFn);
- const open=async()=>{try{const r=await get({data:{entryId,index}});window.open(r.url,'_blank','noopener,noreferrer');}catch{toast.error('This file could not open. Please try again.');}};
- return <Button variant="link" className="min-h-11" onClick={()=>void open()}>File {index+1}</Button>;
 }

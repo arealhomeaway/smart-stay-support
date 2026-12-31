@@ -6,6 +6,7 @@
  * Synthetic data only — no real program, homeowner or record.
  */
 import { expect, it } from "bun:test";
+import { PDFDocument } from "pdf-lib";
 import { pdfText } from "./pdf-text";
 import { ownerProgramFixture, ownerEnrollmentFixture } from "./owner-program-reader-fixture";
 import { loadProgramAggregate } from "../owner-participation.server";
@@ -84,6 +85,17 @@ const enrollment = ownerEnrollmentFixture({
   added_on: "2026-10-01",
 });
 
+const first = ENTRIES[0]!;
+/** What My history shows for the first entry: its opportunity, a link and two files. */
+const SAVED_WORK = [
+  {
+    id: first.id, entryId: first.id, kind: "Card", title: "Build a referral contact list", activity: "x", paths: [],
+    values: { activity: "x", link: "https://docs.example.test/list", more: "https://a.example.test/1; https://a.example.test/2" },
+    files: [{ document_id: "d1", name: "Plan.docx" }],
+    evidence: [{ entryId: first.id, index: 0, path: "owner_participation/p/05bf43cd-64ea-4d02-9180-892665b53495-Events.xlsx" }],
+  },
+];
+
 /** One fake that serves the staff (table) and homeowner (RPC) read paths. */
 function database() {
   const tables: Record<string, Record<string, unknown>[]> = {
@@ -128,6 +140,7 @@ function database() {
         return Promise.resolve({ data: [{ id: PROGRAM, program: programRow }], error: null });
       if (name === "read_owner_program_properties")
         return query([{ id: enrollment.id, enrollment }]);
+      if (name === "read_owner_work_history") return Promise.resolve({ data: SAVED_WORK, error: null });
       const section = { reviews: [], entries: ENTRIES, badges: [], events: EVENTS }[
         args._section as "entries"
       ] as Record<string, unknown>[] | undefined;
@@ -211,25 +224,33 @@ it("PDF: same 530 total; prior-year response marked outside the period", async (
   expect(/10\/08\/2026[^\n]*Outside program dates/.test(text)).toBe(false);
 });
 
-it("PDF and CSV: a long note is kept in full and card codes are left out", async () => {
+it("PDF and CSV: each entry lists its links and files; a long note is kept in full and card codes are left out", async () => {
   const report = await buildOwnerReport(database() as never, PROGRAM);
   const first = report.entries[0]!;
   const note = `${Array.from({ length: 900 }, (_, i) => `word${i}`).join(" ")} https://example.test/${"x".repeat(300)} last words`;
   const long = {
     ...report,
     entries: [
-      { ...first, activity: note, card: "A26 Review the floor plan", evidence: "05bf43cd-64ea-4d02-9180-892665b53495-Events.xlsx" },
+      { ...first, activity: note, opportunity: "", card: "A26 Review the floor plan", links: ["https://docs.example.test/doc(1)", "see my email"], files: ["Events.xlsx"] },
       ...report.entries.slice(1),
     ],
   };
-  const text = (await pdfText(await reportPdf(long))).replace(/\s+/g, " ");
+  const bytes = await reportPdf(long);
+  const text = (await pdfText(bytes)).replace(/\s+/g, " ");
   for (const word of ["word0", "word450", "word899"]) expect(text).toContain(word);
   expect((text.match(/x/g) ?? []).length >= 300).toBe(true);
   expect(text).toContain("last words");
   const csv = reportCsv(long);
-  expect(csv).toContain(`Review the floor plan: ${note} · File: Events.xlsx`);
+  expect(csv).toContain("Date,Home,Activity,Hours,Logged by,Links and files");
+  expect(csv).toContain(`Review the floor plan: ${note}`);
+  expect(csv).toContain("https://docs.example.test/doc(1); see my email; Events.xlsx");
+  expect(text).toContain("https://docs.example.test/doc(1)");
+  expect(text).toContain("File: Events.xlsx");
+  // The link opens from the PDF.
+  const pdf = await PDFDocument.load(bytes);
+  const targets = pdf.context.enumerateIndirectObjects().map(([, o]) => String(o)).filter((o) => o.includes("/URI"));
+  expect(targets.some((t) => t.includes("https://docs.example.test/doc%281%29"))).toBe(true);
   expect(csv.includes("A26")).toBe(false);
-  expect(csv.includes("05bf43cd")).toBe(false);
 });
 
 it("PDF: line breaks, emoji and symbols in a homeowner's note never stop the report", async () => {
@@ -247,4 +268,13 @@ it("PDF: line breaks, emoji and symbols in a homeowner's note never stop the rep
   expect(text).toContain("José Tester");
   expect(text).toContain("Chose blue");
   expect(text).toContain(String(HOURS));
+});
+
+it("the report reads each entry's opportunity, links and files from My history", async () => {
+  const report = await buildOwnerReport(database() as never, PROGRAM);
+  const entry = report.entries.find((e) => e.id === SAVED_WORK[0]!.id)!;
+  expect(entry.opportunity).toBe("Build a referral contact list");
+  expect(entry.links).toEqual(["https://docs.example.test/list", "https://a.example.test/1", "https://a.example.test/2"]);
+  expect(entry.files).toEqual(["Plan.docx", "Events.xlsx"]);
+  expect(report.totals.reportedMinutes).toBe(MINUTES);
 });

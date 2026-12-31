@@ -10,6 +10,7 @@ import {
   type EntryLabelRow,
   type ReportWording,
 } from "./report-v2";
+import type { WorkHistoryRow } from "./owner-work-history";
 
 type Res = { data: unknown; error: { code?: string; message?: string } | null };
 type Sb = { rpc: (fn: string, args?: Record<string, unknown>) => PromiseLike<Res> };
@@ -34,6 +35,14 @@ export async function loadEntryLabels(client: unknown, entryIds: string[]): Prom
     throw new Error(res.error.message ?? "Could not label report entries.");
   }
   return buildEntryLabels(Array.isArray(res?.data) ? (res.data as EntryLabelRow[]) : []);
+}
+
+/** The opportunity, links and files saved with each entry: the same record the homeowner sees in My history. */
+export async function loadSavedWork(client: unknown, programId: string): Promise<Map<string, WorkHistoryRow>> {
+  const res = await sb(client).rpc("read_owner_work_history", { _program: programId });
+  if (res?.error) throw new Error(res.error.message ?? "Could not read the saved links and files.");
+  const rows = Array.isArray(res?.data) ? (res.data as WorkHistoryRow[]) : [];
+  return new Map(rows.filter((r) => r.entryId).map((r) => [r.entryId!, r]));
 }
 
 /** Records which wording version a downloaded file used. Skipped until the wording record exists. */

@@ -217,6 +217,7 @@ function OwnerHubBody({
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ["owner-home"] });
     void qc.invalidateQueries({ queryKey: ["owner-report"] });
+    void qc.invalidateQueries({ queryKey: ["owner-work-history"] });
   };
 
   const { program, properties, reviews, badges, alerts, tickets, snapshot } = data;

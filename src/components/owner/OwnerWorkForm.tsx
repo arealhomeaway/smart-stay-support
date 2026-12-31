@@ -89,7 +89,7 @@ export function OwnerWorkForm({programId, source='work', cardId=null, propertyId
   <div className="grid grid-cols-2 gap-3"><div><Label htmlFor="work-hours">Hours</Label><Input id="work-hours" type="number" value={hours} onChange={e=>setHours(e.target.value)}/></div><div><Label htmlFor="work-minutes">Minutes</Label><Input id="work-minutes" type="number" value={minutes} onChange={e=>setMinutes(e.target.value)}/></div></div>
   <div><Label htmlFor="work-date">Date</Label><Input id="work-date" type="date" value={day} onChange={e=>setDay(e.target.value)}/></div>
   <div><Label htmlFor="work-link">Link or file (optional)</Label><Input id="work-link" value={link} onChange={e=>setLink(e.target.value)}/></div>
-  {files.map(f=><SavedWorkFile key={f.document_id} file={f}/>)}
+  {files.map(f=><div key={f.document_id} className="flex items-center justify-between gap-2"><SavedWorkFile file={f}/><Button type="button" variant="ghost" size="sm" className="min-h-11 shrink-0" aria-label={`Remove ${f.name||'file'}`} onClick={()=>setFiles(v=>v.filter(x=>x.document_id!==f.document_id))}>Remove</Button></div>)}
   {propertyId?<MultiFileUpload label="Add file" autoStart upload={upload} onBusyChange={setBusy} onResults={r=>setFiles(v=>[...v,...r.filter(x=>!v.some(f=>f.document_id===x.document_id))])}/>:null}
   {repeating?<label className="flex min-h-11 items-center gap-3 rounded-md border p-3 text-sm"><Checkbox checked={closeSeries} onCheckedChange={checked=>setCloseSeries(checked===true)}/>{repeatCloseLabel(repeatRule)}</label>:null}
   </fieldset>
